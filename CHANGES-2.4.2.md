@@ -54,3 +54,9 @@ spot-checked match the game XML.
   With 2.x data it ran out of memory (OutOfMemoryException in the log), and the failed allocations showed up as
   random model decode errors. It now builds as AnyCPU without "prefer 32-bit", so it runs 64-bit on 64-bit Windows.
 - Model loading retries a failed part once and skips the primitive/collision step cleanly when the visual is missing.
+
+## Update 4: startup race conditions
+- The parallel tank preload could corrupt shared tables (a nation's module registry, battle-tier rules), so
+  sometimes the database failed to load and nothing worked. Tanks now load one thread per nation, the registry
+  is locked, and the battle-tier rules are built completely before they're published. The full load passed six
+  runs in a row with 12 simulated cores.

@@ -258,7 +258,8 @@ namespace Smellyriver.TankInspector.Modeling
 
 		internal void RegisterModule(Module module)
 		{
-			_allLoadedModules.Add(module.ObjectKey, module);
+			lock (_allLoadedModules)
+				_allLoadedModules[module.ObjectKey] = module;
 		}
 
 		internal void RegisterModules(IEnumerable<Module> modules)

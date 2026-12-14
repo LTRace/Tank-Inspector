@@ -48,28 +48,42 @@ namespace Smellyriver.TankInspector.Modeling
             Serializer.Serialize(this, file);
         }
 
+        private readonly object _rulesLock = new object();
+
         internal void AnalyseRules()
         {
-            _regularRules = new Dictionary<int, Dictionary<TankClass, BattleTierSpan>>();
+            var regularRules = new Dictionary<int, Dictionary<TankClass, BattleTierSpan>>();
 
             foreach (var regularRule in this.Regular)
             {
-				_regularRules.GetOrCreate(regularRule.VehicleTier, out Dictionary<TankClass, BattleTierSpan> classDict);
+				regularRules.GetOrCreate(regularRule.VehicleTier, out Dictionary<TankClass, BattleTierSpan> classDict);
 				classDict[regularRule.Class] = regularRule.BattleTier;
             }
 
-            _specialRules = new Dictionary<string, BattleTierSpan>();
+            var specialRules = new Dictionary<string, BattleTierSpan>();
 
             foreach (var specialRule in this.Special)
             {
-                _specialRules[specialRule.Vehicle] = specialRule.BattleTier;
+                specialRules[specialRule.Vehicle] = specialRule.BattleTier;
+            }
+            lock (_rulesLock)
+            {
+                _specialRules = specialRules;
+                _regularRules = regularRules;
             }
         }
+
 
         internal BattleTierSpan GetBattleTiers(Tank tank)
         {
             if (_regularRules == null)
-                this.AnalyseRules();
+            {
+                lock (_rulesLock)
+                {
+                    if (_regularRules == null)
+                        this.AnalyseRules();
+                }
+            }
 
 			if (_specialRules.TryGetValue(tank.ColonFullKey, out BattleTierSpan battleTier))
 				return battleTier;

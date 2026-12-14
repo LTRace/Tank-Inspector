@@ -210,26 +210,30 @@ namespace Smellyriver.TankInspector.Modeling
         private void PreloadTanks()
         {
             var watch = System.Diagnostics.Stopwatch.StartNew();
-            // CopyTo hands out the stored (not yet loaded) tanks; enumerating .Values would load each one in turn
-            var allTanks = this.Nations.Values.SelectMany(n =>
-            {
-                var raw = new KeyValuePair<string, Tank>[n.Tanks.Count];
-                n.Tanks.CopyTo(raw, 0);
-                return raw.Select(kv => kv.Value);
-            }).ToArray();
-            System.Threading.Tasks.Parallel.ForEach(allTanks,
+            // One thread per nation: tanks of a nation share registries (module lists, shared modules),
+            // so loading a nation's tanks on a single thread avoids races there. CopyTo hands out the stored
+            // (not yet loaded) tanks; enumerating .Values would load each one in turn.
+            var total = 0;
+            System.Threading.Tasks.Parallel.ForEach(this.Nations.Values.ToArray(),
                 new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) },
-                tank =>
+                nation =>
                 {
-                    try
+                    var raw = new KeyValuePair<string, Tank>[nation.Tanks.Count];
+                    nation.Tanks.CopyTo(raw, 0);
+                    foreach (var kv in raw)
                     {
-                        tank.EnsureLoaded();
+                        try
+                        {
+                            kv.Value.EnsureLoaded();
+                        }
+                        catch (Exception ex)
+                        {
+                            Log.ErrorFormat("failed to preload tank {0}: {1}", kv.Key, ex.Message);
+                        }
                     }
-                    catch (Exception ex)
-                    {
-                        Log.ErrorFormat("failed to preload tank {0}: {1}", tank.Key, ex.Message);
-                    }
+                    System.Threading.Interlocked.Add(ref total, raw.Length);
                 });
+            var allTanks = new object[total];
             Log.InfoFormat("preloaded {0} tanks in {1} ms", allTanks.Length, watch.ElapsedMilliseconds);
         }
 
