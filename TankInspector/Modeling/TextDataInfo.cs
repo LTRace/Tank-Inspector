@@ -11,7 +11,8 @@ namespace Smellyriver.TankInspector.Modeling
 
         public static TextDataInfo Parse(string info)
         {
-            if (info.First() != '#')
+            info = (info ?? "").Trim();
+            if (info.Length == 0 || info[0] != '#')
             {
                 return new TextDataInfo { BaseName = "", MessageId = info };
             }
@@ -27,7 +28,8 @@ namespace Smellyriver.TankInspector.Modeling
 
             if (infos.Length != 2)
             {
-                throw new InvalidOperationException(@"Text Data Info must Split with ',' ");
+                // not a "#file:key" reference after all: show it as plain text instead of failing the load
+                return new TextDataInfo { BaseName = "", MessageId = info };
             }
 
             var textDataInfo = new TextDataInfo();

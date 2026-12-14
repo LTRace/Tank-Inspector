@@ -108,12 +108,22 @@ namespace Smellyriver.TankInspector
             }
         }
 
+        private static bool _databaseLoadFailureShown;
+
         private static void OnDispatcherUnhandledExceptionThrown(object sender, DispatcherUnhandledExceptionEventArgs e)
         {
             // UI errors (usually data newer than this build understands) are logged to sti.log and
             // swallowed, so one odd vehicle or panel doesn't take the whole application down.
             Log.Error("an unhandled exception occurred in the user interface (ignored): ", e.Exception);
             e.Handled = true;
+
+            // a failed database load leaves nothing to show: tell the user instead of loading forever
+            if (e.Exception.ToString().Contains("database load failed") && !_databaseLoadFailureShown)
+            {
+                _databaseLoadFailureShown = true;
+                MessageBox.Show("Tank Inspector could not load the game data.\nPlease send sti.log (next to the exe) to get this fixed.\n\n"
+                                + e.Exception.GetBaseException().Message, "Tank Inspector");
+            }
         }
 
         private static void OnUnhandledExceptionThrown(object sender, UnhandledExceptionEventArgs e)
