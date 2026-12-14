@@ -86,3 +86,13 @@ spot-checked match the game XML.
 - Effect Begin/BeginPass/EndPass/End stay balanced even when a draw fails, and a failing group is switched off.
   Before, the effect was left "inside a pass" and every later frame failed.
 - Additional DX10 formats: BC4, BC5, RGBA8/BGRA8.
+
+## Update 8: missing hulls, unclickable tanks
+- Big hulls (more than 65535 vertices, e.g. CS-67 Szakal, PTZ-78, Ho-Ri Shugo, Strv 107-12, AT-FV230 Breaker)
+  store 32-bit indices ("list32"). The primitives parser dropped digits from the section type, read it as "list"
+  and decoded the indices as 16-bit, so those hulls rendered as nothing or as stray fragments. The type and
+  vertex-format strings are now read as plain null-terminated ASCII.
+- Multi-track vehicles (M-II-Y..M-VII-Y, Ares series, AHT-7, LTC II) keep track armour in `trackPairParams`.
+  Their chassis had no armour, which crashed tank selection. Armour is now read from the first track pair, and
+  armour lookups are null-safe.
+- DX10 texture arrays (the shared Detail_T2DA detail map) decode their first slice instead of failing.

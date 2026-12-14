@@ -23,6 +23,14 @@ namespace Smellyriver.TankInspector.Graphics
 
     public class ModelPrimitive
     {
+        private static string ReadFixedString(BinaryReader reader, int length)
+        {
+            var bytes = reader.ReadBytes(length);
+            var end = Array.IndexOf(bytes, (byte)0);
+            if (end < 0) end = bytes.Length;
+            return System.Text.Encoding.ASCII.GetString(bytes, 0, end).Trim();
+        }
+
         private static readonly ILog Log = SafeLog.GetLogger(MethodBase.GetCurrentMethod().DeclaringType.Name);
 
         static private Vector3D UnpackNormal(UInt32 packed)
@@ -223,21 +231,9 @@ namespace Smellyriver.TankInspector.Graphics
 
             reader.BaseStream.Seek(section.Offset, SeekOrigin.Begin);
 
-            string indexSizeType = "";
-
-            bool hasZero = false;
-            for (int i = 0; i != 64; ++i)
-            {
-                int @byte = reader.ReadByte();
-                if (@byte == 0)
-                {
-                    hasZero = true;
-                }
-                if (((@byte > 0x40) & (@byte <= 0x7b)) && !hasZero)
-                {
-                    indexSizeType += (char)@byte;
-                }
-            }
+            // the old parser dropped every non-letter, so "list32" (32-bit indices, used by big hulls
+            // with more than 65535 vertices) was read as "list" and decoded as 16-bit garbage
+            string indexSizeType = ModelPrimitive.ReadFixedString(reader, 64);
             int indexSize;
             if (indexSizeType == "list")
             {
@@ -317,21 +313,7 @@ namespace Smellyriver.TankInspector.Graphics
                 reader.BaseStream.Seek(section.Offset + 68, SeekOrigin.Begin);
             }
 
-            string vertexFormat = "";
-
-            bool hasZero = false;
-            for (int i = 0; i != 64; ++i)
-            {
-                int @byte = reader.ReadByte();
-                if (@byte == 0)
-                {
-                    hasZero = true;
-                }
-                if (((@byte > 0x40) & (@byte <= 0x7b)) && !hasZero)
-                {
-                    vertexFormat += (char)@byte;
-                }
-            }
+            string vertexFormat = ModelPrimitive.ReadFixedString(reader, 64);
 
             VertexFormat vf;
 
