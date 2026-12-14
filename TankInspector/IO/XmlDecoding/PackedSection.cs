@@ -144,7 +144,12 @@ namespace Smellyriver.TankInspector.IO.XmlDecoding
                 case 4:
                     number = Convert.ToString(this.ReadLittleEndianInt(reader), CultureInfo.InvariantCulture);
                     break;
+                case 8:
+                    number = Convert.ToString(reader.ReadInt64(), CultureInfo.InvariantCulture);
+                    break;
                 default:
+                    // unknown size: skip it (it used to be left unread, which shifted everything after it)
+                    reader.ReadBytes(lengthInBytes);
                     number = "0";
                     break;
             }
@@ -264,6 +269,7 @@ namespace Smellyriver.TankInspector.IO.XmlDecoding
         public int ReadData(BinaryReader reader, List<string> dictionary, XmlNode element, XmlDocument xDoc, int offset, DataDescriptor dataDescriptor)
         {
             int lengthInBytes = dataDescriptor.End - offset;
+            long valueStart = reader.BaseStream.Position;
             if (dataDescriptor.Type == 0x0)
             {
                 // Element                
@@ -329,6 +335,10 @@ namespace Smellyriver.TankInspector.IO.XmlDecoding
             {
                 throw new ArgumentException("Unknown type of \"" + element.Name + ": " + dataDescriptor.ToString() + " " + this.ReadAndToHex(reader, lengthInBytes));
             }
+
+            // always continue exactly after this value, whatever was (or wasn't) consumed while decoding it
+            if (dataDescriptor.Type != 0x0 && lengthInBytes >= 0)
+                reader.BaseStream.Position = valueStart + lengthInBytes;
 
             return dataDescriptor.End;
         }

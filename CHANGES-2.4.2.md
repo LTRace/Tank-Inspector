@@ -60,3 +60,10 @@ spot-checked match the game XML.
   sometimes the database failed to load and nothing worked. Tanks now load one thread per nation, the registry
   is locked, and the battle-tier rules are built completely before they're published. The full load passed six
   runs in a row with 12 simulated cores.
+
+## Update 5: models that never loaded
+- Some 2.x model files (e.g. the AMX 29 Bélier hull, WZ-219, Yongshi parts) failed to decode every time with
+  "end of stream". The packed-XML decoder read strings as UTF-8 characters instead of bytes, skipped 8-byte
+  integers without consuming them, and threw on unusual booleans, so one odd value desynced the rest of the file.
+  Values are now read byte-exact, and the decoder always continues at the next value's offset. Its output was
+  checked against an independent decoder.
