@@ -110,15 +110,10 @@ namespace Smellyriver.TankInspector
 
         private static void OnDispatcherUnhandledExceptionThrown(object sender, DispatcherUnhandledExceptionEventArgs e)
         {
-            if (_hasDumped) return;
-            var dumpFileName = Program.DumpProcess();
-
-            Log.Fatal("an unhandled exception occurre in the user interface : ", e.Exception);
-
-            var trace = new StackTrace(e.Exception);
-            MessageBox.Show(
-	            $"An unhandled exception occurred in the user interface, application will be terminated.\nException information :\n {e.Exception.ToInformationString()}\nStackTrace :\n {trace.ToString()}\nCheck {dumpFileName} for more information.");
-            Application.Current.Shutdown();
+            // UI errors (usually data newer than this build understands) are logged to sti.log and
+            // swallowed, so one odd vehicle or panel doesn't take the whole application down.
+            Log.Error("an unhandled exception occurred in the user interface (ignored): ", e.Exception);
+            e.Handled = true;
         }
 
         private static void OnUnhandledExceptionThrown(object sender, UnhandledExceptionEventArgs e)

@@ -22,7 +22,7 @@ namespace Smellyriver.TankInspector.UIComponents
 
         public override string Name => Accessory.Name;
 
-	    public override string Description => Regex.Replace(Accessory.Description, @"\{\w+\}", "");
+	    public override string Description => Regex.Replace(Accessory.Description ?? "", @"\{\w+\}", "");
 
 	    public override bool IsLoadCapable => this.Owner.IsLoadCapableIfReplacedWith(this);
 
@@ -40,7 +40,8 @@ namespace Smellyriver.TankInspector.UIComponents
         {
             this.Accessory = accessory;
             this.Price = new PriceViewModel(accessory.Price, accessory.CurrencyType);
-            this.Icon = "gui" + accessory.Icon.Substring(2);
+            var icon = accessory.Icon ?? "";
+            this.Icon = icon.StartsWith("..") ? "gui" + icon.Substring(2) : icon;
 
         }
         public void NotifyIsEquippedChanged()

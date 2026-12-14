@@ -37,11 +37,25 @@ namespace Smellyriver.TankInspector.IO
             if (candidates.Count == 0)
                 return null;
 
-            var selected = candidates[RandomInstances.Standard.Next(candidates.Count)];
-            using (var zipStream = new PackageStream(selected.Key, selected.Value))
+            // try a few random images; some login backgrounds can't be decoded by WPF
+            for (var attempt = 0; attempt < 5; ++attempt)
             {
-                return BitmapImageEx.FromStream(zipStream).ChangeDPI(96);
+                var selected = candidates[RandomInstances.Standard.Next(candidates.Count)];
+                try
+                {
+                    using (var zipStream = new PackageStream(selected.Key, selected.Value))
+                    {
+                        var memory = new MemoryStream();
+                        zipStream.CopyTo(memory);
+                        memory.Position = 0;
+                        return BitmapImageEx.FromStream(memory).ChangeDPI(96);
+                    }
+                }
+                catch (System.Exception)
+                {
+                }
             }
+            return null;
 
         }
     }

@@ -33,13 +33,21 @@ namespace Smellyriver.TankInspector.Modeling
                 case "description":
                     reader.ReadLocalized(this.Database, out _description);
                     return true;
+                case "longDescriptionSpecial":      // 1.10+ equipment: no <description>, only special descriptions
+                    reader.ReadLocalized(this.Database, out string longDescription);
+                    if (string.IsNullOrEmpty(_description) || _description.StartsWith("$missing"))
+                        _description = longDescription;
+                    return true;
                 case "icon":
                     string icon;
                     reader.Read(out icon);
+                    icon = (icon ?? "").Trim();
                     if (icon.EndsWith(" 0 0"))
-                        this.Icon = icon.Substring(0, icon.Length - 4);
-                    else
-                        this.Icon = icon;
+                        icon = icon.Substring(0, icon.Length - 4);
+                    // 1.x+: a bare icon name ("improvedVentilation") instead of "../maps/icons/artefact/x.png"
+                    if (icon.Length > 0 && !icon.Contains("/"))
+                        icon = "../maps/icons/artefact/" + icon + ".png";
+                    this.Icon = icon;
                     return true;
                 case "vehicleFilter":
                     reader.Read(out _vehicleFilter);
