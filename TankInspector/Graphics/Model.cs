@@ -93,7 +93,7 @@ namespace Smellyriver.TankInspector.Graphics
             _tankObject = tankObject;
             DispatchUniqueProperty();
 
-            var model = this.ModelObject.Model.Undamaged;
+            var model = this.ModelObject.Model.GetUndamaged(modelViewerViewModel?.ModelSet);
 
             LoadingTask = Task.Factory.StartNew(() =>
             {

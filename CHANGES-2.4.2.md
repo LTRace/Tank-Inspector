@@ -103,3 +103,10 @@ spot-checked match the game XML.
   after changing it.
 - DX10/BC7 decoding runs block rows in parallel, so large HD textures don't slow tank loading as much.
   Output is unchanged (verified byte-identical).
+
+## Update 10: 3D styles
+- Vehicle parts' `<models><sets>` (3D style model sets, 237 tanks) are now read.
+- The hangar shows a "3D Style" picker next to the model button when the tank has 3D styles. Picking one reloads
+  hull, chassis, turret and gun from the style's `_skins/...` models; parts without a styled version keep their
+  standard model. Style names come from the game's vehicle_customization texts (e.g. "Erlang Shen").
+- Cache folder suffix bumped ("-2") so cached module data is regenerated with the style sets.

@@ -1,4 +1,6 @@
-﻿using System.Windows;
+﻿using System.Collections.Generic;
+using System.Linq;
+using System.Windows;
 using System.Windows.Data;
 using System.Windows.Media.Media3D;
 using Smellyriver.TankInspector.Graphics;
@@ -125,6 +127,8 @@ namespace Smellyriver.TankInspector.UIComponents
                 NationName = value.NationKey;
                 _tank = value;
 
+                this.UpdateAvailableStyles();
+
                 TankRebind(value, HullProperty);
                 TankRebind(value, TurretProperty);
                 TankRebind(value, GunProperty);
@@ -224,6 +228,100 @@ namespace Smellyriver.TankInspector.UIComponents
 
 
 
+
+        internal class StyleOption
+        {
+            public string Name { get; set; }
+            public string ModelSet { get; set; }
+            public override string ToString() => this.Name;
+        }
+
+        private List<StyleOption> _availableStyles = new List<StyleOption>();
+        public List<StyleOption> AvailableStyles
+        {
+            get => _availableStyles;
+            private set
+            {
+                _availableStyles = value;
+                this.RaisePropertyChanged(() => this.AvailableStyles);
+                this.RaisePropertyChanged(() => this.HasStyles);
+            }
+        }
+
+        public bool HasStyles => _availableStyles.Count > 1;
+
+        /// <summary>The 3D style model set used for new models (null = the tank's standard models).</summary>
+        public string ModelSet { get; private set; }
+
+        private StyleOption _selectedStyle;
+        public StyleOption SelectedStyle
+        {
+            get => _selectedStyle;
+            set
+            {
+                if (value == null || value == _selectedStyle)
+                    return;
+                _selectedStyle = value;
+                var changed = this.ModelSet != value.ModelSet;
+                this.ModelSet = value.ModelSet;
+                this.RaisePropertyChanged(() => this.SelectedStyle);
+
+                if (changed && _tank != null)
+                {
+                    // recreate the part models with the chosen set
+                    TankRebind(_tank, HullProperty);
+                    TankRebind(_tank, TurretProperty);
+                    TankRebind(_tank, GunProperty);
+                    TankRebind(_tank, ChassisProperty);
+                }
+            }
+        }
+
+        private void UpdateAvailableStyles()
+        {
+            var styles = new List<StyleOption> { new StyleOption { Name = "Standard", ModelSet = null } };
+            try
+            {
+                var tank = _tank?.Tank;
+                var setNames = new SortedSet<string>();
+                if (tank != null)
+                {
+                    var parts = new List<object> { tank.Hull };
+                    parts.AddRange(tank.AvailableChassis.Values);
+                    parts.AddRange(tank.AvailableTurrets.Values);
+                    foreach (var part in parts.OfType<IHasModel>())
+                        if (part.Model?.Sets != null)
+                            foreach (var name in part.Model.Sets.Keys)
+                                setNames.Add(name);
+                }
+
+                foreach (var name in setNames)
+                    styles.Add(new StyleOption { Name = this.GetStyleDisplayName(name), ModelSet = name });
+            }
+            catch (System.Exception)
+            {
+                // styles are cosmetic: never let them break loading a tank
+            }
+
+            _selectedStyle = styles[0];
+            this.ModelSet = null;
+            this.AvailableStyles = styles;
+            this.RaisePropertyChanged(() => this.SelectedStyle);
+        }
+
+        private string GetStyleDisplayName(string modelSet)
+        {
+            try
+            {
+                var text = this.Tank.Tank.Database.TextData.GetText("#vehicle_customization:special_style/" + modelSet);
+                if (!string.IsNullOrWhiteSpace(text) && !text.StartsWith("$missing") && !text.Contains("special_style/"))
+                    return text;
+            }
+            catch (System.Exception)
+            {
+            }
+            return modelSet.Replace('_', ' ');
+        }
 
         private void TankRebind(TankViewModelBase newTank, DependencyProperty modelProperty)
         {

@@ -203,6 +203,14 @@
                                         
                                     </Grid>
                                     
+                                    <!-- 3D style picker (only shown when the tank has 3D styles) -->
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="300,0,0,32"
+                                                Visibility="{Binding ModelView.HasStyles, Converter={StaticResource BoolToVisibleCollapsedConverter}}">
+                                        <TextBlock Text="3D Style" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="White"/>
+                                        <ComboBox MinWidth="200" ItemsSource="{Binding ModelView.AvailableStyles}"
+                                                  SelectedItem="{Binding ModelView.SelectedStyle, Mode=TwoWay}" DisplayMemberPath="Name"/>
+                                    </StackPanel>
+
                                     <!-- bottom left -->
                                     <Viewbox HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="250" Margin="30,0,0,20" Style="{StaticResource HideOnSniperMode}"
                                              StretchDirection="DownOnly">

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Xml;
 
 namespace Smellyriver.TankInspector.Modeling
@@ -39,6 +40,19 @@ namespace Smellyriver.TankInspector.Modeling
         }
 
 
+        // 3D styles: <sets><StyleSetName><undamaged>...</undamaged>...</StyleSetName></sets>
+        private Dictionary<string, ModelInfo> _sets;
+
+        public Dictionary<string, ModelInfo> Sets => _sets;
+
+        public string GetUndamaged(string modelSet)
+        {
+            if (!string.IsNullOrEmpty(modelSet) && _sets != null
+                && _sets.TryGetValue(modelSet, out ModelInfo set) && !string.IsNullOrEmpty(set.Undamaged))
+                return set.Undamaged;
+            return _undamaged;
+        }
+
         public void Deserialize(XmlReader reader)
         {
             SectionDeserializableImpl.Deserialize(this, reader);
@@ -56,6 +70,19 @@ namespace Smellyriver.TankInspector.Modeling
                     return true;
                 case "exploded":
                     reader.Read(out _exploded);
+                    return true;
+                case "sets":
+                    while (reader.IsStartElement())
+                    {
+                        var setName = reader.Name;
+                        reader.ReadStartElement();
+                        var set = new ModelInfo();
+                        set.Deserialize(reader);
+                        reader.ReadEndElement();
+                        if (_sets == null)
+                            _sets = new Dictionary<string, ModelInfo>();
+                        _sets[setName] = set;
+                    }
                     return true;
                 default:
                     return false;

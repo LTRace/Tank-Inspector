@@ -36,7 +36,8 @@ namespace Smellyriver.TankInspector.IO
 
         private static string GetApplicationVersion()
         {
-            return Assembly.GetExecutingAssembly().GetName().Version.ToString();
+            // suffix bumped whenever the cached data layout changes (2: 3D style model sets)
+            return Assembly.GetExecutingAssembly().GetName().Version.ToString() + "-2";
         }
 
         private static bool LoadCheck(string folderName, string name, string extName, out string filename)
