@@ -48,6 +48,25 @@ namespace Smellyriver.TankInspector.Graphics
 
         private static readonly ILog Log = SafeLog.GetLogger(MethodBase.GetCurrentMethod().DeclaringType.Name);
 
+        /// <summary>One retry for transient failures (e.g. memory pressure while several parts load at once).</summary>
+        private static T WithRetry<T>(Func<T> load)
+        {
+            try
+            {
+                return load();
+            }
+            catch (FileNotFoundException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                Log.Info("model load failed, retrying once: " + ex.Message);
+                GC.Collect();
+                return load();
+            }
+        }
+
         private PackageStream OpenVisualFile(string modelFile)
         {
             var visualFile = Path.ChangeExtension(modelFile, ".visual");    // pre 10.0
@@ -82,10 +101,11 @@ namespace Smellyriver.TankInspector.Graphics
                 {
                     using (Diagnostics.PotentialExceptionRegion)
                     {
-                        using (var visualStream = this.OpenVisualFile(model))
+                        this.Visual = Model.WithRetry(() =>
                         {
-                            this.Visual = ModelVisual.ReadFrom(visualStream);
-                        }
+                            using (var visualStream = this.OpenVisualFile(model))
+                                return ModelVisual.ReadFrom(visualStream);
+                        });
                     }
                 }
                 catch (Exception e)
@@ -98,9 +118,13 @@ namespace Smellyriver.TankInspector.Graphics
                 {
                     using (Diagnostics.PotentialExceptionRegion)
                     {
-                        using (var modelStream = this.OpenPrimitiveFile(model))
+                        if (this.Visual != null)
                         {
-                            this.Primitive = ModelPrimitive.ReadFrom(modelStream, this.Visual, false);
+                            this.Primitive = Model.WithRetry(() =>
+                            {
+                                using (var modelStream = this.OpenPrimitiveFile(model))
+                                    return ModelPrimitive.ReadFrom(modelStream, this.Visual, false);
+                            });
                         }
                     }
                 }
@@ -153,9 +177,12 @@ namespace Smellyriver.TankInspector.Graphics
                 {
                     using (Diagnostics.PotentialExceptionRegion)
                     {
-                        using (var modelStream = OpenPrimitiveFile(collisionModel))
+                        if (this.CollisionVisual != null)
                         {
-                            this.CollisionPrimitive = ModelPrimitive.ReadFrom(modelStream, CollisionVisual, true);
+                            using (var modelStream = OpenPrimitiveFile(collisionModel))
+                            {
+                                this.CollisionPrimitive = ModelPrimitive.ReadFrom(modelStream, CollisionVisual, true);
+                            }
                         }
                     }
                 }

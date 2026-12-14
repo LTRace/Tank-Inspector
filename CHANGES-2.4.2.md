@@ -46,3 +46,11 @@ spot-checked match the game XML.
 - **Faster startup**: all ~1,300 vehicle definitions are parsed in parallel (sti.log reports the time), the package
   index is built in parallel without keeping ~230 packages open, and it is cached in a plain-text file instead of
   the slow binary serializer. The cache is invalidated when any package changes.
+
+## Update 3: tanks failing to load / missing parts
+- **Viewing a tank a second time failed**: Hull.TurretPosition was a queue whose getter dequeued, so every read
+  consumed the value and the next read crashed with "Queue empty". It now reads without consuming (original bug).
+- **Random missing parts / tanks not loading**: the app was built as a 32-bit process (about 2 GB of address space).
+  With 2.x data it ran out of memory (OutOfMemoryException in the log), and the failed allocations showed up as
+  random model decode errors. It now builds as AnyCPU without "prefer 32-bit", so it runs 64-bit on 64-bit Windows.
+- Model loading retries a failed part once and skips the primitive/collision step cleanly when the visual is missing.

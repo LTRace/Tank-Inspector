@@ -28,11 +28,24 @@ namespace Smellyriver.TankInspector.Modeling
 	        set => _armor = value;
         }
 
-        private Queue<Vector3D> _turretPosition=new Queue<Vector3D>();
+        // the hull lists one position per turret slot; the getter used to Dequeue(), so every read
+        // (e.g. viewing the same tank a second time) consumed it and later reads crashed with "Queue empty"
+        private readonly List<Vector3D> _turretPositions = new List<Vector3D>();
         public Vector3D TurretPosition
         {
-            get => _turretPosition.Dequeue();
-            set => _turretPosition.Enqueue(value);
+            get
+            {
+                lock (_turretPositions)
+                    return _turretPositions.Count > 0 ? _turretPositions[0] : default(Vector3D);
+            }
+            set
+            {
+                lock (_turretPositions)
+                {
+                    _turretPositions.Clear();
+                    _turretPositions.Add(value);
+                }
+            }
         }
 
         private PrimaryArmorKeys _primaryArmorKeys;
@@ -79,7 +92,8 @@ namespace Smellyriver.TankInspector.Modeling
                         reader.ReadStartElement(reader.Name);
                         Vector3D pos;
                         reader.Read(out pos);
-                        _turretPosition.Enqueue(pos);
+                        lock (_turretPositions)
+                            _turretPositions.Add(pos);
                         reader.ReadEndElement();
                     }
                     return true;
