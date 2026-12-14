@@ -414,7 +414,7 @@ namespace Smellyriver.TankInspector.Graphics.Scene
 
                                         if (property.Name == "normalMap" && !renderGroup.UseNormalBc1)
                                         {
-                                            if (texture.ImageInformation.Format == Format.Dxt1)
+                                            if (texture.Format == Format.Dxt1)
                                             {
                                                 renderGroup.UseNormalBc1 = true;
                                             }

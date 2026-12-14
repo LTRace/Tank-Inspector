@@ -67,3 +67,11 @@ spot-checked match the game XML.
   integers without consuming them, and threw on unusual booleans, so one odd value desynced the rest of the file.
   Values are now read byte-exact, and the decoder always continues at the next value's offset. Its output was
   checked against an independent decoder.
+
+## Update 6: tier XI tanks
+- Tier XI vehicles use BC7 textures (DDS with a DX10 header), which Direct3D 9 / D3DX9 cannot load. A new CPU
+  decoder (Graphics/DdsDecoder.cs: BC7, plus BC1/BC3 inside DX10 headers) turns them into A8R8G8B8 textures with
+  all mip levels. On real tier XI textures (CS-67 Szakal, WZ-219) its output is bit-identical to an independent
+  reference decoder.
+- An exception in the middle of a frame left the Direct3D scene open, so every later frame failed with
+  D3DERR_INVALIDCALL and the 3D view broke. The frame now always ends the scene.

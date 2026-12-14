@@ -1170,7 +1170,10 @@ namespace Smellyriver.TankInspector.Graphics.Scene
             }
 
             device.BeginScene();
-            
+            // always close the scene: an exception mid-frame used to leave it open, and from then on every
+            // BeginScene failed with D3DERR_INVALIDCALL (blank/crashing 3D view)
+            try
+            {
             RenderGBuffer();
 
             if (ApplicationSettings.Default.SMAAEnabled)
@@ -1263,8 +1266,11 @@ namespace Smellyriver.TankInspector.Graphics.Scene
             }
 
             UpdateHitTest();
-
-            Renderer.Device.EndScene();
+            }
+            finally
+            {
+                Renderer.Device.EndScene();
+            }
         }
 
         private void UpdateHitTest()
