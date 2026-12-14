@@ -232,63 +232,166 @@ struct PixelShaderOutput
 	float4 Color : COLOR0;
 };
 
+// ---------------------------------------------------------------------------------------------------------
+// Physically based lighting (GGX / Smith / Schlick) for WoT "PBS" materials.
+// Inputs from the G-buffer: albedo (linear) + gloss, normal + metallic, position + ambient occlusion.
+// Reflections come from a procedural studio environment, so metal surfaces reflect something instead of
+// rendering black. Output is tone mapped (ACES fit) and gamma encoded.
+// ---------------------------------------------------------------------------------------------------------
+static const float PI = 3.14159265;
+
+float exposure = 1.35;
+float environmentIntensity = 1.0;
+float directLightIntensity = 0.85;
+
+// studio environment colours (linear); tuned with an offline render of the same maths against real WoT
+// materials (Erlang Shen 3D style = mostly metal, CS-67 = painted) so both metal and paint look right
+float3 envSkyColor     = float3(0.72, 0.72, 0.72);
+float3 envHorizonColor = float3(0.85, 0.81, 0.76);
+float3 envGroundColor  = float3(0.24, 0.21, 0.18);
+float3 envSoftboxColor = float3(3.20, 3.05, 2.85);
+
+// key / side / fill / front lights, travel directions as in the classic shader (world space, Y up)
+float3 pbrKeyDir   = float3(0.12, -1.1, 0.55);
+float3 pbrKeyColor = float3(2.9, 2.85, 2.75);
+float3 pbrSideDir   = float3(1.0, -0.5, 0.2);
+float3 pbrSideColor = float3(1.3, 1.25, 1.2);
+float3 pbrFillDir   = float3(-0.5, 0.1, 0.0);
+float3 pbrFillColor = float3(0.45, 0.5, 0.55);
+float3 pbrFrontDir   = float3(0.05, 0.0, 0.5);
+float3 pbrFrontColor = float3(0.7, 0.7, 0.72);
+
+float3 EnvironmentRadiance(float3 dir)
+{
+	float y = dir.y;
+	float3 c;
+	if (y >= 0)
+		c = lerp(envHorizonColor, envSkyColor, pow(saturate(y), 0.6));
+	else
+		c = lerp(envHorizonColor, envGroundColor, pow(saturate(-y), 0.4));
+
+	// a wide overhead softbox and two side panels give metal something to reflect
+	float softbox = saturate(1.0 - abs(y - 0.6) * 5.0) * saturate(1.0 - abs(dir.x) * 1.2);
+	float panels  = pow(saturate(abs(dir.x)), 6.0) * saturate(1.0 - abs(y) * 2.0);
+	c += envSoftboxColor * (softbox + 0.45 * panels);
+	return c * environmentIntensity;
+}
+
+float3 EnvironmentIrradiance(float3 n)
+{
+	// cosine-weighted average of the environment, approximated as a sky/ground hemisphere blend
+	float3 up   = envSkyColor * 0.8 + envHorizonColor * 0.4 + envSoftboxColor * 0.18;
+	float3 down = envGroundColor * 0.9 + envHorizonColor * 0.25;
+	return lerp(down, up, saturate(0.5 + 0.5 * n.y)) * environmentIntensity;
+}
+
+// Karis' analytic approximation of the pre-integrated split-sum environment BRDF
+float3 EnvironmentBrdf(float3 f0, float roughness, float NoV)
+{
+	const float4 c0 = float4(-1.0, -0.0275, -0.572, 0.022);
+	const float4 c1 = float4(1.0, 0.0425, 1.04, -0.04);
+	float4 r = roughness * c0 + c1;
+	float a004 = min(r.x * r.x, exp2(-9.28 * NoV)) * r.x + r.y;
+	float2 ab = float2(-1.04, 1.04) * a004 + r.zw;
+	return f0 * ab.x + ab.y;
+}
+
+float3 DirectLight(float3 travelDir, float3 radiance, float3 N, float3 V, float3 albedo, float metallic,
+                   float roughness, float3 f0)
+{
+	float3 L = normalize(-travelDir);
+	float NoL = saturate(dot(N, L));
+
+	float3 H = normalize(V + L);
+	float NoV = max(dot(N, V), 0.001);
+	float NoH = saturate(dot(N, H));
+	float VoH = saturate(dot(V, H));
+
+	float a = max(roughness * roughness, 0.002);
+	float a2 = a * a;
+	float d = NoH * NoH * (a2 - 1.0) + 1.0;
+	float D = a2 / (PI * d * d);
+
+	float k = (roughness + 1.0) * (roughness + 1.0) / 8.0;
+	float G = (NoV / (NoV * (1.0 - k) + k)) * (NoL / (NoL * (1.0 - k) + k));
+
+	float3 F = f0 + (1.0 - f0) * pow(1.0 - VoH, 5.0);
+
+	float3 specular = D * G * F / (4.0 * NoV * NoL + 0.0001);
+	float3 diffuse = (1.0 - F) * (1.0 - metallic) * albedo / PI;
+	return (diffuse + specular) * radiance * NoL;
+}
+
+float3 ToneMap(float3 x)
+{
+	x *= exposure;
+	// ACES filmic fit (Narkowicz)
+	x = saturate((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14));
+	return pow(x, 1.0 / 2.2);
+}
+
+float ScreenSpaceAmbientOcclusion(float2 uv, float3 position, float3 normal)
+{
+	float2 theta = normalize(tex2Dlod(randomSampler, float4(uv * 8, 0, 0)).xy * 2.0f - 1.0f);
+	float rad = g_sample_rad / length(position - cameraPosition);
+	float2x2 rot = float2x2(theta.x, theta.y, -theta.y, theta.x);
+	float ao = 0;
+	[loop]
+	for (int j = 0; j < 32; ++j)
+	{
+		float2 offset = mul(rot, g_halton[j]) * rad;
+		float3 diff = tex2Dlod(positionSampler, float4(uv + offset, 0, 0)).xyz - position;
+		float len = max(length(diff), 0.0001);
+		ao += max(0.0, dot(normal, diff / len) - g_bias) * (1.0 / (1.0 + len * g_scale)) * g_intensity;
+	}
+	return ao * 0.03125;
+}
+
 PixelShaderOutput PixelShaderFunction(VertexShaderOutput input)
 {
-	PixelShaderOutput output = (PixelShaderOutput)0;	
-	float3 specular;
-	float4 outfloat;
+	PixelShaderOutput output = (PixelShaderOutput)0;
 
-	outfloat = tex2D(positionSampler,input.UV);
-	float3 position = outfloat.rgb;
-		specular.b = outfloat.a;
+	float4 colorSample = tex2D(diffuseSampler, input.UV);
+	float4 normalSample = tex2D(normalSampler, input.UV);
+	float4 positionSample = tex2D(positionSampler, input.UV);
 
-	outfloat = tex2D(diffuseSampler,input.UV);
-	float3 diffuse = outfloat.rgb;
-		specular.r = outfloat.a;
+	float3 albedo = colorSample.rgb;
+	float gloss = colorSample.a;
+	float3 N = normalize(normalSample.rgb);
+	float metallic = saturate(normalSample.a);
+	float3 position = positionSample.rgb;
+	float ao = saturate(positionSample.a);
 
-	outfloat = tex2D(normalSampler,input.UV);
-	float3 normal = outfloat.rgb;
-		specular.g = outfloat.a;
+	float3 V = normalize(cameraPosition - position);
+	// back faces seen through gaps would be lit from behind; flip them toward the viewer
+	if (dot(N, V) < 0)
+		N = -N;
 
-	Lighting mainLighting = GetDirectionalLight(mainLight,position-cameraPosition,normal);
-	Lighting sideLighting = GetDirectionalLight(sideLight,position-cameraPosition,normal);
-	Lighting highLighting = GetDirectionalLight(highLight,position-cameraPosition,normal);
-	Lighting fillLighting = GetDirectionalLight(fillLight,position-cameraPosition,normal);
+	float roughness = clamp(1.0 - gloss, 0.04, 1.0);
+	float3 f0 = lerp(float3(0.04, 0.04, 0.04), albedo, metallic);
+	float NoV = max(dot(N, V), 0.001);
 
+	float3 direct = 0;
+	direct += DirectLight(pbrKeyDir, pbrKeyColor, N, V, albedo, metallic, roughness, f0);
+	direct += DirectLight(pbrSideDir, pbrSideColor, N, V, albedo, metallic, roughness, f0);
+	direct += DirectLight(pbrFillDir, pbrFillColor, N, V, albedo, metallic, roughness, f0);
+	direct += DirectLight(pbrFrontDir, pbrFrontColor, N, V, albedo, metallic, roughness, f0);
+	direct *= directLightIntensity;
 
-	float  detailFactor = specular.g;
-	float  detail = specular.b;
+	float3 R = reflect(-V, N);
+	float3 specularEnv = lerp(EnvironmentRadiance(R), EnvironmentIrradiance(R), saturate(roughness * roughness * 1.3));
+	float3 envBrdf = EnvironmentBrdf(f0, roughness, NoV);
+	float3 ambientSpecular = specularEnv * envBrdf;
+	float3 ambientDiffuse = EnvironmentIrradiance(N) * albedo * (1.0 - metallic) * (1.0 - envBrdf);
 
-	float3 specularRate = specular.r;
+	float occlusion = ao;
+	if (useSSAO)
+		occlusion *= saturate(1.0 - 1.5 * ScreenSpaceAmbientOcclusion(input.UV, position, N));
 
-		diffuse = (1 - detailFactor)*diffuse + detailFactor * ( detail - 0.5 );
+	float3 color = direct * lerp(1.0, occlusion, 0.5) + (ambientDiffuse + ambientSpecular) * occlusion;
 
-	float3 main = mainLighting.Diffuse*diffuse + mainLighting.Specular*specularRate ;
-		float3 side = sideLighting.Diffuse*diffuse + sideLighting.Specular*specularRate ;
-		float3 high = highLighting.Diffuse*diffuse + highLighting.Specular*specularRate ;
-		float3 fill = fillLighting.Diffuse*diffuse + fillLighting.Specular*specularRate ;
-
-		float ao = 0.0f;  
-
-	if(useSSAO)
-	{
-		float2 theta = getRandom(input.UV);
-		float rad = g_sample_rad / length(position-cameraPosition);  
-		float2x2 rot 	= float2x2(theta.x,theta.y,-theta.y,theta.x);
-
-		for (int j = 0; j < g_haltonIterations; ++j)  
-		{  		
-			float2 coord1 = mul(rot,g_halton[j])*rad;
-			ao += doAmbientOcclusion(input.UV,coord1, position, normal);  
-		}   
-
-		ao *= 0.03125;
-	}
+	output.Color.rgb = ToneMap(color);
 	output.Color.a = 1;
-	output.Color.rgb =  main + side + high + fill - ao ;
-	//output.Color.rgb = side - ao;
-	//output.Color.rgb = (normal + 1) / 2.0;
-	//output.Color.rgb = specularRate;
 	return output;
 }
 

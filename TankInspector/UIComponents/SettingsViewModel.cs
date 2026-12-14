@@ -62,6 +62,16 @@ namespace Smellyriver.TankInspector.UIComponents
             }
         }
 
+        public bool PbrLightingEnabled
+        {
+            get => ApplicationSettings.Default.PbrLightingEnabled;
+	        set
+            {
+                ApplicationSettings.Default.PbrLightingEnabled = value;
+                ApplicationSettings.Default.Save();
+            }
+        }
+
         public bool HdTexturesEnabled
         {
             get => ApplicationSettings.Default.HdTexturesEnabled;

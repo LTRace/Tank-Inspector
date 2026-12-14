@@ -1,4 +1,4 @@
-float4x4 viewProj;
+﻿float4x4 viewProj;
 float4x4 world;
 
 bool useDiffuse = false;
@@ -9,6 +9,11 @@ bool spacingArmor = false;
 bool useNormalPackDXT1 = false;
 bool useMetallicDetail = false;
 bool useNormalBC1 = true;
+
+// PBR (WoT "PBS" materials): metallicGlossMap = R gloss, G metallic; excludeMaskAndAOMap G = ambient occlusion
+bool usePBS = false;
+bool useAOMap = false;
+float detailPowerGloss = 0.35;
 
 int maxAnisotropy = 16;
 float armorValue;
@@ -63,6 +68,16 @@ sampler2D metallicDetailSampler : register(S3)=
     MINFILTER = ANISOTROPIC;
     MIPFILTER = ANISOTROPIC;
 	MaxAnisotropy = maxAnisotropy;
+    AddressU = Wrap;
+    AddressV = Wrap;
+};
+
+sampler2D aoSampler : register(S4)=
+	sampler_state
+{
+    MAGFILTER = LINEAR;
+    MINFILTER = LINEAR;
+    MIPFILTER = LINEAR;
     AddressU = Wrap;
     AddressV = Wrap;
 };
@@ -148,7 +163,7 @@ PS_OUT TracerPixelShaderFunction(TRACER_PS_IN input)
 	output.normal.a = specular.g;
 
 	output.position.rgb  = input.pointPosition;                  
-	output.position.a = specular.b;
+	output.position.a = 1.0;
 
     return output;
 }
@@ -183,19 +198,25 @@ PS_OUT PixelShaderFunction(PS_IN input)
 {
     PS_OUT output = (PS_OUT)0;
 
+	// G-buffer layout (PBR):
+	//   COLOR0 rgb = albedo in linear space (armour mode: packed armour values), a = gloss
+	//   COLOR1 rgb = world normal,                                              a = metallic
+	//   COLOR2 rgb = world position,                                            a = ambient occlusion
 	float3 color = 0;
+	bool armorMode = false;
 
 	if(useDiffuse)
 	{
-		
-		float4 diffuseColor = tex2D(diffuseSampler,input.uv);            //output Color
-		if( alphaTestEnable && diffuseColor.a < alphaReference )
+		float4 albedoSample = tex2D(diffuseSampler,input.uv);
+		if( alphaTestEnable && albedoSample.a < alphaReference )
 			discard;
 
-		color = diffuseColor.rgb;
+		// textures are sRGB-encoded; light in linear space
+		color = pow(abs(albedoSample.rgb), 2.2);
 	}
 	else if(useArmor)
 	{
+		armorMode = true;
 		if(spacingArmor)
 		{
 			color.g = armorValue;
@@ -210,35 +231,51 @@ PS_OUT PixelShaderFunction(PS_IN input)
 	}
 	else
 	{
-		color = diffuseColor.rgb;
+		color = pow(abs(diffuseColor.rgb), 2.2);
 	}
 
-	float3 specular;
+	float gloss = 0.3;
+	float metallic = 0.0;
 	if(useSpecular)
-		specular = tex2D(specularSampler,input.uv);            
-	else
-		specular = specularColor.rgb;
+	{
+		float4 specularSample = tex2D(specularSampler, input.uv);
+		if(usePBS)
+		{
+			gloss = specularSample.r;
+			metallic = specularSample.g;
+		}
+		else
+		{
+			// legacy specular map: treat brightness as glossiness of a painted (non-metal) surface
+			gloss = saturate(dot(specularSample.rgb, float3(0.333, 0.333, 0.333)) * 1.2);
+		}
+	}
 
 	if(useMetallicDetail)
 	{
-		float detail = tex2D(metallicDetailSampler, input.uv * detailUVTiling);
-		specular.b = pow((detail-0.5),detailPower) + 0.5;
+		// fine surface detail (the shared Details_map) only nudges the gloss
+		float detail = tex2D(metallicDetailSampler, input.uv * detailUVTiling.xy).r;
+		gloss = saturate(gloss + (detail - 0.5) * detailPowerGloss);
 	}
-	else
+
+	float ao = 1.0;
+	if(useAOMap)
+		ao = tex2D(aoSampler, input.uv).g;
+
+	if(armorMode)
 	{
-		specular.g = 0;
+		gloss = 0;
+		metallic = 0;
+		ao = 1;
 	}
-
-
 
 	output.color.rgb = color;
-	output.color.a = specular.r;
+	output.color.a = gloss;
 
 	float3 normal;
 	if(useNormal)
     {
 		float3 normalMap;
-		//We sample the normal map
 		if(useNormalBC1)
 		{
 			float4 normalPackMap = tex2D(normalSampler, input.uv);
@@ -251,11 +288,9 @@ PS_OUT PixelShaderFunction(PS_IN input)
 			if (alphaTestEnable && normalPackMap.r < alphaReference)
 				discard;
 			normalPackMap = 2.0f * normalPackMap - 1.0f;
-			normalMap = float3(normalPackMap.a, normalPackMap.g, sqrt(1 - normalPackMap.a*normalPackMap.a - normalPackMap.g*normalPackMap.g));
+			normalMap = float3(normalPackMap.a, normalPackMap.g, sqrt(saturate(1 - normalPackMap.a*normalPackMap.a - normalPackMap.g*normalPackMap.g)));
 		}
 
-		//normalMap = normalize(normalMap);
-		//And use the TangentToWorld matrix to transform the sample to world space
 		normal = normalize(mul(normalMap, input.tangentToWorld));
 	}
 	else
@@ -263,10 +298,10 @@ PS_OUT PixelShaderFunction(PS_IN input)
 
 	normal = normalize(normal);
 	output.normal.rgb = normal;
-	output.normal.a = specular.g;
+	output.normal.a = metallic;
 
-	output.position.rgb  = input.pointPosition;                  
-	output.position.a = specular.b;
+	output.position.rgb  = input.pointPosition;
+	output.position.a = ao;
 
     return output;
 }

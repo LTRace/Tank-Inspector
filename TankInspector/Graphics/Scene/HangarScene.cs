@@ -646,6 +646,26 @@ namespace Smellyriver.TankInspector.Graphics.Scene
         private Effect _lightingTankEffect;
         private Effect _buildArmorColorEffect;
 
+        // _renderGBufferEffect/_lightingTankEffect point at one of these pairs, chosen each frame
+        private Effect _renderGBufferEffectPbr;
+        private Effect _lightingTankEffectPbr;
+        private Effect _renderGBufferEffectClassic;
+        private Effect _lightingTankEffectClassic;
+
+        /// <summary>
+        /// Picks the PBR shaders when enabled and they compiled, otherwise the classic (original) ones, and passes
+        /// the per-frame lighting inputs.
+        /// </summary>
+        private void SelectLightingEffects()
+        {
+            var usePbr = ApplicationSettings.Default.PbrLightingEnabled
+                         && _renderGBufferEffectPbr != null && _lightingTankEffectPbr != null;
+            _renderGBufferEffect = usePbr ? _renderGBufferEffectPbr : _renderGBufferEffectClassic;
+            _lightingTankEffect = usePbr ? _lightingTankEffectPbr : _lightingTankEffectClassic;
+            // the classic shader assumed a fixed camera; specular and reflections need the real one
+            _lightingTankEffect.SetValue("cameraPosition", this.CameraPosition);
+        }
+
         private SMAA _smaa;
         private int _width;
         private int _height;
@@ -748,6 +768,7 @@ namespace Smellyriver.TankInspector.Graphics.Scene
             Log.InfoFormat("hangar scene shot to picture ({0},{1}) ", width, height);
 
             var device = Renderer.Device;
+            this.SelectLightingEffects();
 
             var proj = Matrix.PerspectiveFovLH((float)Math.PI / 4.0f, (float)width / (float)height, 0.1f, 707.0f);
             var viewProj = Matrix.Multiply(_view, proj);
@@ -1093,9 +1114,26 @@ namespace Smellyriver.TankInspector.Graphics.Scene
             
             _clearGBufferEffect = Effect.FromFile(device, @"Graphics\Effect\ClearGBuffer.fx", ShaderFlags.None);
 
-            _renderGBufferEffect = Effect.FromFile(device, @"Graphics\Effect\RenderGBuffer.fx", ShaderFlags.None);
+            _renderGBufferEffectClassic = Effect.FromFile(device, @"Graphics\Effect\RenderGBufferClassic.fx", ShaderFlags.None);
 
-            _lightingTankEffect = Effect.FromFile(device, @"Graphics\Effect\LightingTank.fx", ShaderFlags.None);
+            _lightingTankEffectClassic = Effect.FromFile(device, @"Graphics\Effect\LightingTankClassic.fx", ShaderFlags.None);
+
+            // PBR shaders: if they fail to compile on this machine, log the compiler output and keep the classic ones
+            try
+            {
+                _renderGBufferEffectPbr = Effect.FromFile(device, @"Graphics\Effect\RenderGBuffer.fx", ShaderFlags.None);
+                _lightingTankEffectPbr = Effect.FromFile(device, @"Graphics\Effect\LightingTank.fx", ShaderFlags.None);
+                Log.Info("PBR lighting shaders compiled");
+            }
+            catch (Exception e)
+            {
+                Log.Error("PBR lighting shaders failed to compile, using classic lighting: " + e.Message, e);
+                Disposer.RemoveAndDispose(ref _renderGBufferEffectPbr);
+                Disposer.RemoveAndDispose(ref _lightingTankEffectPbr);
+            }
+
+            _renderGBufferEffect = _renderGBufferEffectClassic;
+            _lightingTankEffect = _lightingTankEffectClassic;
 
             _buildArmorColorEffect = Effect.FromFile(device, @"Graphics\Effect\BuildArmorColor.fx", ShaderFlags.None);
 
@@ -1141,8 +1179,12 @@ namespace Smellyriver.TankInspector.Graphics.Scene
             //effect
             Disposer.RemoveAndDispose(ref _showGBufferEffect);
             Disposer.RemoveAndDispose(ref _clearGBufferEffect);
-            Disposer.RemoveAndDispose(ref _renderGBufferEffect);
-            Disposer.RemoveAndDispose(ref _lightingTankEffect);
+            _renderGBufferEffect = null;
+            _lightingTankEffect = null;
+            Disposer.RemoveAndDispose(ref _renderGBufferEffectPbr);
+            Disposer.RemoveAndDispose(ref _lightingTankEffectPbr);
+            Disposer.RemoveAndDispose(ref _renderGBufferEffectClassic);
+            Disposer.RemoveAndDispose(ref _lightingTankEffectClassic);
             Disposer.RemoveAndDispose(ref _buildArmorColorEffect);
             //other
             Disposer.RemoveAndDispose(ref _armorColorMap);
@@ -1160,6 +1202,7 @@ namespace Smellyriver.TankInspector.Graphics.Scene
 
 
             var device = Renderer.Device;
+            this.SelectLightingEffects();
             device.Clear(ClearFlags.Target | ClearFlags.ZBuffer | ClearFlags.Stencil, new SharpDX.Color(0, 0, 0, 0), 1.0f, 0);
 
             var dst = device.GetRenderTarget(0);

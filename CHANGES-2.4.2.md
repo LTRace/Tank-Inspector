@@ -119,3 +119,18 @@ spot-checked match the game XML.
 - Textures that ship with a single mip level (many HD/style textures) are decoded and given a generated mip chain,
   as D3DX used to do; decoding verified pixel-identical to a reference decoder for DXT1, DXT5 and BC7.
 - The remaining D3DX path (other formats) is guarded so a crash there skips that texture instead of the app.
+
+## Update 12: PBR lighting
+- New physically based lighting (Settings > "PBR Lighting", on by default):
+  - G-buffer: linear albedo + gloss, normal + metallic, position + ambient occlusion (the materials' AO map,
+    which was never used before). Channel meanings checked on real files (GMM: R gloss, G metallic; AO map: G).
+  - Lighting: GGX / Smith / Schlick BRDF for four studio lights, reflections from a procedural studio
+    environment (split-sum, Karis' analytic environment BRDF), ACES tone mapping, gamma output.
+  - The camera position is now passed to the shader (it was never set; specular assumed a fixed camera).
+- Why metal 3D styles rendered black: the classic shader blended a material's colour toward the detail map
+  value using the metallic channel, so metal pixels became near-black.
+- Defaults tuned with an offline render of the identical maths on real game files (Erlang Shen 3D style and CS-67).
+- The original shaders are kept as RenderGBufferClassic.fx / LightingTankClassic.fx: used when PBR is turned off,
+  or automatically if the PBR shaders fail to compile (the compiler output is written to sti.log).
+- Per-draw material state is reset (a group without a detail map used to inherit the previous group's settings);
+  newer materials' g_detailUVTiling / g_detailPowerGloss are read.

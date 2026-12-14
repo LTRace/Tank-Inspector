@@ -116,32 +116,44 @@ namespace Smellyriver.TankInspector.Graphics.Scene
                     effect.SetValue("useNormal", false);
                 }
 
+                // effect parameters persist between draws: reset everything per group (previously a group without a
+                // detail map inherited the previous group's detail settings)
+                effect.SetValue("useSpecular", false);
+                effect.SetValue("useMetallicDetail", false);
+                effect.SetValue("usePBS", false);
+
                 if (ApplicationSettings.Default.SpecularTextureEnabled)
                 {
                     if(Textures.ContainsKey("specularMap"))
                     {
                         device.SetTexture(2, Textures["specularMap"].Texture);
                         effect.SetValue("useSpecular", true);
-                        effect.SetValue("useMetallicDetail", false);
-
                     }
                     else if (Textures.ContainsKey("metallicGlossMap"))
                     {
                         device.SetTexture(2, Textures["metallicGlossMap"].Texture);
                         effect.SetValue("useSpecular", true);
+                        effect.SetValue("usePBS", true);
                         if (Textures.ContainsKey("metallicDetailMap") && DetailPower > 0.0f)
                         {
                             device.SetTexture(3, Textures["metallicDetailMap"].Texture);
                             effect.SetValue("useMetallicDetail", true);
                             effect.SetValue("detailUVTiling", this.DetailUvTiling);
                             effect.SetValue("detailPower", DetailPower);
+                            effect.SetValue("detailPowerGloss", this.DetailPowerGloss);
                         }
                     }
-                    
+                }
+
+                // ambient occlusion (G channel of excludeMaskAndAOMap), used by the PBR shader
+                if (Textures.ContainsKey("excludeMaskAndAOMap"))
+                {
+                    device.SetTexture(4, Textures["excludeMaskAndAOMap"].Texture);
+                    effect.SetValue("useAOMap", true);
                 }
                 else
                 {
-                    effect.SetValue("useSpecular", false);
+                    effect.SetValue("useAOMap", false);
                 }
 
 
@@ -171,6 +183,8 @@ namespace Smellyriver.TankInspector.Graphics.Scene
             public float DetailPower { get; set; }
 
             public Vector4 DetailUvTiling { get; set; }
+
+            public float DetailPowerGloss { get; set; } = 0.35f;
 
             public int AlphaReference { get; set; }
 
@@ -418,7 +432,11 @@ namespace Smellyriver.TankInspector.Graphics.Scene
                                                 renderGroup.DetailPower = property.FloatValue;
                                                 break;
                                             case "g_metallicDetailUVTiling":
+                                            case "g_detailUVTiling":
                                                 renderGroup.DetailUvTiling = property.Vector4Value;
+                                                break;
+                                            case "g_detailPowerGloss":
+                                                renderGroup.DetailPowerGloss = property.FloatValue;
                                                 break;
                                             case "g_defaultPBSConversionParam":
                                                 break;

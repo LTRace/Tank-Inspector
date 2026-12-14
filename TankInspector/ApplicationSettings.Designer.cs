@@ -159,6 +159,18 @@ namespace Smellyriver.TankInspector {
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        public bool PbrLightingEnabled {
+            get {
+                return ((bool)(this["PbrLightingEnabled"]));
+            }
+            set {
+                this["PbrLightingEnabled"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
         public bool HdTexturesEnabled {
             get {
                 return ((bool)(this["HdTexturesEnabled"]));

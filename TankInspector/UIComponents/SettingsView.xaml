@@ -78,7 +78,7 @@
 
                         <TextBlock x:Uid="QualitySubSection" Text="QUALITY" Style="{StaticResource SubTitle}" Margin="0,0,0,5"/>
                         <TextBlock TextWrapping="Wrap" Margin="0,0,0,5" x:Uid="PerformancePrompt">The following options increases model graphics quality, but may impact performance. If Tank Inspector is running slowly, try to turn part or all of them off.</TextBlock>
-                        <UniformGrid Style="{StaticResource TwoColumnOptionGrid}" Height="75" Margin="0,0,0,5">
+                        <UniformGrid Style="{StaticResource TwoColumnOptionGrid}" Height="100" Margin="0,0,0,5">
                             <CheckBox IsChecked="{Binding SSAOEnabled, Mode=TwoWay}" Grid.Row="0" Grid.Column="0" HorizontalAlignment="Left">
                                 <TextBlock x:Uid="SSAO">SSAO</TextBlock>
                                 <CheckBox.ToolTip>
@@ -134,6 +134,14 @@
                                 <CheckBox.ToolTip>
                                     <ToolTip>
                                         Uses the game's HD textures when a tank has them. Takes effect for tanks loaded after changing it. Uses more memory and loads a little slower.
+                                    </ToolTip>
+                                </CheckBox.ToolTip>
+                            </CheckBox>
+                            <CheckBox IsChecked="{Binding PbrLightingEnabled, Mode=TwoWay}" HorizontalAlignment="Left">
+                                <TextBlock>PBR Lighting</TextBlock>
+                                <CheckBox.ToolTip>
+                                    <ToolTip>
+                                        Modern physically based lighting with metal reflections, like the game. Turn it off for Tank Inspector's original lighting.
                                     </ToolTip>
                                 </CheckBox.ToolTip>
                             </CheckBox>
