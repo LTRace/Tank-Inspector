@@ -32,17 +32,21 @@ namespace Smellyriver.TankInspector.Modeling
 
         private MoData GetData(string baseName)
         {
-			if (!_moDatum.TryGetValue(baseName, out MoData database))
-			{
-				var path = Path.Combine(TextFolder, baseName + ".mo");
-				if (!File.Exists(path))
-					return null;
+            // tanks are loaded in parallel, so the lazily filled .mo cache must be locked
+            lock (_moDatum)
+            {
+			    if (!_moDatum.TryGetValue(baseName, out MoData database))
+			    {
+				    var path = Path.Combine(TextFolder, baseName + ".mo");
+				    if (!File.Exists(path))
+					    return null;
 
-				database = MoData.ReadFrom(path);
+				    database = MoData.ReadFrom(path);
 
-				_moDatum.Add(baseName, database);
-			}
-			return database;
+				    _moDatum.Add(baseName, database);
+			    }
+			    return database;
+            }
         }
 
     }

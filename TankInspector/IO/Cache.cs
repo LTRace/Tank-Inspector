@@ -100,6 +100,18 @@ namespace Smellyriver.TankInspector.IO
             return Cache.SaveCheck(databaseKey.HashString, name, extName, out filename);
         }
 
+        /// <summary>Path of an existing cache file of the given name/extension for this database, if any.</summary>
+        public static bool TryGetCacheFile(DatabaseKey databaseKey, string name, string extName, out string filename)
+        {
+            return Cache.LoadCheck(databaseKey, name, extName, out filename);
+        }
+
+        /// <summary>Path to write a cache file of the given name/extension for this database (folders are created).</summary>
+        public static bool TryGetCacheFileForWrite(DatabaseKey databaseKey, string name, string extName, out string filename)
+        {
+            return Cache.SaveCheck(databaseKey, name, extName, out filename);
+        }
+
         public static bool TryLoadBinary<TObject>(DatabaseKey databaseKey, string name, out TObject result)
         {
             return Cache.TryLoadBinary(databaseKey.HashString, name, out result);

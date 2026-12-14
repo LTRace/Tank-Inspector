@@ -18,9 +18,23 @@ namespace Smellyriver.TankInspector.Modeling
             get
             {
                 if (!_isLoaded)
-                    this.Load();
+                {
+                    lock (_loadLock)
+                    {
+                        if (!_isLoaded)
+                            this.Load();
+                    }
+                }
                 return this;
             }
+        }
+
+        private readonly object _loadLock = new object();
+
+        /// <summary>Loads the vehicle definition now (thread-safe); used to preload all tanks in parallel.</summary>
+        internal void EnsureLoaded()
+        {
+            var _ = ((ILazy<Tank>)this).Value;
         }
 
         protected override bool IsWrapped => false;

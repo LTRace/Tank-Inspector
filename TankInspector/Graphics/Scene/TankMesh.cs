@@ -231,11 +231,16 @@ namespace Smellyriver.TankInspector.Graphics.Scene
                 {
                     if (disposing)
                     {
+                        // groups of one render set share their buffers: dispose each buffer once
+                        var disposed = new HashSet<object>();
                         foreach (var group in _renderGroups)
                         {
-                            group.Indices.Dispose();
-                            group.VertexState.VertexBuffer.Dispose();
-                            group.VertexState.VertexDeclaration.Dispose();
+                            if (group.Indices != null && disposed.Add(group.Indices))
+                                group.Indices.Dispose();
+                            if (group.VertexState?.VertexBuffer != null && disposed.Add(group.VertexState.VertexBuffer))
+                                group.VertexState.VertexBuffer.Dispose();
+                            if (group.VertexState?.VertexDeclaration != null && disposed.Add(group.VertexState.VertexDeclaration))
+                                group.VertexState.VertexDeclaration.Dispose();
 
                             if (group.Textures != null)
                             {
@@ -471,7 +476,7 @@ namespace Smellyriver.TankInspector.Graphics.Scene
             {
                 _undamagedMesh.Dispose(disposing);
             }
-            if (_undamagedMesh != null)
+            if (_collisionMesh != null)     // was checking _undamagedMesh: crashed for parts without a collision model
             {
                 _collisionMesh.Dispose(disposing);
             }

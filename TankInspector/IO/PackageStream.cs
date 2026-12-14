@@ -11,37 +11,114 @@ namespace Smellyriver.TankInspector.IO
 	internal class PackageStream : Stream
     {
         private static readonly ILog Log = SafeLog.GetLogger(MethodBase.GetCurrentMethod().DeclaringType.Name);
-        private static readonly Dictionary<string, ZipFile> SCachedZipFiles;
+        /// <summary>
+        /// An open package: the zip directory plus a case-insensitive name -> entry index map.
+        /// SharpZipLib's ZipFile shares one file handle and is NOT thread-safe, so every read goes through
+        /// <see cref="Sync"/>; reading the same package from several threads at once corrupted entries
+        /// (parts of tank models randomly missing after switching tanks).
+        /// </summary>
+        private sealed class Package
+        {
+            public ZipFile Zip;
+            public Dictionary<string, int> Entries;
+            public readonly object Sync = new object();
+        }
+
+        private static readonly Dictionary<string, Package> SCachedPackages;
         private static readonly object SCachedZipFilesSyncObject = new object();
 
         static PackageStream()
         {
             ZipConstants.DefaultCodePage = System.Text.Encoding.UTF8.CodePage;
-            SCachedZipFiles = new Dictionary<string, ZipFile>();
+            SCachedPackages = new Dictionary<string, Package>();
         }
 
         private Stream _zipStream;
 
-
-        private static ZipFile GetCachedZipFile(string packageFile)
+        private static Package OpenPackage(string packageFile)
         {
+            var stream = new FileStream(packageFile, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, FileOptions.RandomAccess);
+            var zipFile = new ZipFile(stream);
+            var count = (int)zipFile.Count;
+            var entries = new Dictionary<string, int>(count, StringComparer.OrdinalIgnoreCase);
+            for (var i = 0; i < count; ++i)
+            {
+                var name = zipFile[i].Name;
+                if (!entries.ContainsKey(name))
+                    entries.Add(name, i);
+            }
+            return new Package { Zip = zipFile, Entries = entries };
+        }
+
+        private static Package GetCachedPackage(string packageFile)
+        {
+            if (packageFile == null)
+                return null;
+
+            var key = PackageStream.NormalizePath(packageFile);
+
+            lock (SCachedZipFilesSyncObject)
+            {
+                if (SCachedPackages.TryGetValue(key, out Package cached))
+                    return cached;
+            }
+
             if (!File.Exists(packageFile))
                 return null;
 
-            packageFile = PackageStream.NormalizePath(packageFile);
+            var package = PackageStream.OpenPackage(packageFile);
 
-			if (!SCachedZipFiles.TryGetValue(packageFile, out ZipFile zipFile))
-			{
-				var stream = File.OpenRead(packageFile);
+            lock (SCachedZipFilesSyncObject)
+            {
+                if (SCachedPackages.TryGetValue(key, out Package raced))
+                {
+                    package.Zip.Close();
+                    return raced;
+                }
+                SCachedPackages[key] = package;
+            }
+            return package;
+        }
 
-				zipFile = new ZipFile(stream);
+        private static int FindEntry(Package package, string path)
+        {
+            if (package == null || path == null)
+                return -1;
+            if (package.Entries.TryGetValue(path, out int index))
+                return index;
+            if (path.IndexOf('\\') >= 0 && package.Entries.TryGetValue(path.Replace('\\', '/'), out index))
+                return index;
+            return -1;
+        }
 
-				lock (SCachedZipFilesSyncObject)
-					SCachedZipFiles[packageFile] = zipFile;
+        /// <summary>
+        /// Lists the entry names of a package without keeping it open (used to build the global package index,
+        /// so the ~230 game packages don't all stay in memory).
+        /// </summary>
+        public static string[] ReadEntryNames(string packageFile)
+        {
+            lock (SCachedZipFilesSyncObject)
+            {
+                if (SCachedPackages.TryGetValue(PackageStream.NormalizePath(packageFile), out Package cached))
+                    return cached.Entries.Keys.ToArray();
+            }
 
-			}
-
-			return zipFile;
+            using (var stream = new FileStream(packageFile, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, FileOptions.RandomAccess))
+            {
+                var zipFile = new ZipFile(stream);
+                try
+                {
+                    var count = (int)zipFile.Count;
+                    var names = new string[count];
+                    for (var i = 0; i < count; ++i)
+                        names[i] = zipFile[i].Name;
+                    return names;
+                }
+                finally
+                {
+                    zipFile.Close();
+                }
+            }
         }
 
         /// <summary>
@@ -75,8 +152,7 @@ namespace Smellyriver.TankInspector.IO
         {
             foreach (var part in PackageStream.GetPackageParts(packageFile))
             {
-                var zipFile = PackageStream.GetCachedZipFile(part);
-                if (zipFile != null && zipFile.FindEntry(path, true) != -1)
+                if (PackageStream.FindEntry(PackageStream.GetCachedPackage(part), path) != -1)
                     return part;
             }
             return null;
@@ -101,7 +177,7 @@ namespace Smellyriver.TankInspector.IO
             if (parts.Length == 0)
                 return null;
 
-            return parts.SelectMany(p => PackageStream.GetCachedZipFile(p).Cast<ZipEntry>().Select(e => e.Name)).ToArray();
+            return parts.SelectMany(p => PackageStream.GetCachedPackage(p)?.Entries.Keys ?? Enumerable.Empty<string>()).ToArray();
         }
 
         public static string NormalizePath(string path)
@@ -119,15 +195,21 @@ namespace Smellyriver.TankInspector.IO
         {
             Log.InfoFormat("open package file {0} from {1}", path, packageFile);
             var resolvedPackage = PackageStream.ResolvePackage(packageFile, path) ?? packageFile;
-            var zipFile = PackageStream.GetCachedZipFile(resolvedPackage);
-            try
-            {
-                var entryIndex = zipFile.FindEntry(path, true);
-                _zipStream = zipFile.GetInputStream(entryIndex);
-            }
-            catch (Exception)
-            {
+            var package = PackageStream.GetCachedPackage(resolvedPackage);
+            var entryIndex = PackageStream.FindEntry(package, path);
+            if (entryIndex < 0)
                 throw new FileNotFoundException($"cannot find {path} in {packageFile}");
+
+            // decompress the whole entry while holding the package lock, then serve it from memory:
+            // thread-safe, seekable (WPF image decoders need that) and the lock is held only briefly
+            lock (package.Sync)
+            {
+                var entry = package.Zip[entryIndex];
+                var memory = new MemoryStream(entry.Size > 0 && entry.Size < int.MaxValue ? (int)entry.Size : 0);
+                using (var input = package.Zip.GetInputStream(entryIndex))
+                    input.CopyTo(memory);
+                memory.Position = 0;
+                _zipStream = memory;
             }
         }
 

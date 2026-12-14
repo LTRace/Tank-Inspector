@@ -31,3 +31,18 @@ spot-checked match the game XML.
 - Battle tiers come from the bundled `Additional/BattleTiers.xml` (from 0.9.19). Tanks without a rule use tier..tier+2.
 - Wheeled vehicles, siege mode, dual guns and other mechanics added after 2019 are not modeled beyond their base stats.
 - The WPF UI and 3D viewer were not run here, only compiled logic. Model/armor viewing on new-format models is untested.
+
+## Update 2: performance and 3D model fixes
+- **Models randomly missing or misplaced after changing tanks**: every part of a tank (hull, chassis, turret,
+  gun) is loaded on its own thread, and on 2.x clients they all come from the same split package. SharpZipLib's
+  ZipFile shares one file handle and is not thread-safe, so the parallel reads corrupted each other. Package reads
+  are now locked per package and buffered into memory.
+- **Stale parts after quick tank switches**: a slower load for the previous tank could finish last and replace
+  the new tank's part. Each part load now has a request number, and only the latest request is applied.
+- TankMesh.Dispose crashed for parts without a collision model, which skipped cleanup (GPU memory leak).
+- **Faster file lookups**: SharpZipLib's FindEntry scanned every entry of a package (case-insensitive) for each
+  file opened, including the icon check for every tank across all four gui-part packages. Packages now keep a
+  dictionary index.
+- **Faster startup**: all ~1,300 vehicle definitions are parsed in parallel (sti.log reports the time), the package
+  index is built in parallel without keeping ~230 packages open, and it is cached in a plain-text file instead of
+  the slow binary serializer. The cache is invalidated when any package changes.

@@ -190,6 +190,7 @@ namespace Smellyriver.TankInspector.Modeling
             }
 
             this.LoadCommonData();
+            this.PreloadTanks();
 
             this.LoadBenchmarkTanks();
 
@@ -200,6 +201,36 @@ namespace Smellyriver.TankInspector.Modeling
         private void InitializePackages()
         {
             this.PackageDatabase = new PackageDatabase(this);
+        }
+
+        /// <summary>
+        /// Every vehicle definition is needed right after startup (benchmarks, tech trees, gallery), which used to
+        /// parse ~1,300 XML files one by one (~30 s on a 2.x client). Parse them in parallel instead.
+        /// </summary>
+        private void PreloadTanks()
+        {
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            // CopyTo hands out the stored (not yet loaded) tanks; enumerating .Values would load each one in turn
+            var allTanks = this.Nations.Values.SelectMany(n =>
+            {
+                var raw = new KeyValuePair<string, Tank>[n.Tanks.Count];
+                n.Tanks.CopyTo(raw, 0);
+                return raw.Select(kv => kv.Value);
+            }).ToArray();
+            System.Threading.Tasks.Parallel.ForEach(allTanks,
+                new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) },
+                tank =>
+                {
+                    try
+                    {
+                        tank.EnsureLoaded();
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.ErrorFormat("failed to preload tank {0}: {1}", tank.Key, ex.Message);
+                    }
+                });
+            Log.InfoFormat("preloaded {0} tanks in {1} ms", allTanks.Length, watch.ElapsedMilliseconds);
         }
 
         private void LoadBenchmarkTanks()

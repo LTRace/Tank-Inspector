@@ -9,6 +9,7 @@ using System.Windows;
 using Smellyriver.TankInspector.Graphics.Smaa;
 using Smellyriver.TankInspector.Modeling;
 using System.Threading;
+using System.Threading.Tasks;
 using Smellyriver.TankInspector.Design;
 using log4net;
 using System.Reflection;
@@ -70,95 +71,77 @@ namespace Smellyriver.TankInspector.Graphics.Scene
             }
         }
 
-	    private CancellationTokenSource _updateHullCancellationTokenSource = null;
+        // Each part gets a request number; a finished load is only applied if it is still the latest request
+        // for that part. Before, cancelling only stopped continuations that had not started yet, so a slower,
+        // older load could finish last and overwrite (or tear down) the newer tank's part.
+        private readonly object _meshSwapLock = new object();
+        private int _hullRequest, _chassisRequest, _gunRequest, _turretRequest;
+
         private void UpdateHull()
         {
-            var model = Hull;
-            if (model != null)
-            {
-                if (_updateHullCancellationTokenSource != null)
-                {
-                    _updateHullCancellationTokenSource.Cancel();
-
-                }
-                _updateHullCancellationTokenSource = new CancellationTokenSource();
-                model.LoadingTask.ContinueWith((_) =>
-                    {
-                        var mesh = _hullMesh;          
-                        _hullMesh = TankMesh.FromModel(model, Renderer.Device, _textureManager);
-
-                        ClearTracerFrom(mesh);
-                        Disposer.RemoveAndDispose(ref mesh);
-                    },_updateHullCancellationTokenSource.Token);
-            }
+            this.UpdatePart(Hull, () => ++_hullRequest, () => _hullRequest, m => { var old = _hullMesh; _hullMesh = m; return old; });
         }
 
-	    private CancellationTokenSource _updateChassisCancellationTokenSource = null;
         private void UpdateChassis()
         {
-            var model = Chassis;
-            if (model != null)
-            {
-                if (_updateChassisCancellationTokenSource != null)
-                {
-                    _updateChassisCancellationTokenSource.Cancel();
-                }
-                _updateChassisCancellationTokenSource = new CancellationTokenSource();
-                model.LoadingTask.ContinueWith((_) =>
-                {
-                    var mesh = _chassisMesh;
-                    _chassisMesh = TankMesh.FromModel(model, Renderer.Device, _textureManager);
-
-                    ClearTracerFrom(mesh);
-                    Disposer.RemoveAndDispose(ref mesh);
-                }, _updateChassisCancellationTokenSource.Token);
-            }
+            this.UpdatePart(Chassis, () => ++_chassisRequest, () => _chassisRequest, m => { var old = _chassisMesh; _chassisMesh = m; return old; });
         }
 
-	    private CancellationTokenSource _updateGunCancellationTokenSource = null;
         private void UpdateGun()
         {
-            var model = Gun;
-            if (model != null)
-            {
-                if (_updateGunCancellationTokenSource != null)
-                {
-                    _updateGunCancellationTokenSource.Cancel();
-
-                }
-                _updateGunCancellationTokenSource = new CancellationTokenSource();
-                model.LoadingTask.ContinueWith((_) =>
-                {
-                    var mesh = _gunMesh; 
-                   _gunMesh = TankMesh.FromModel(model, Renderer.Device, _textureManager);
-
-                    ClearTracerFrom(mesh);
-                   Disposer.RemoveAndDispose(ref mesh);
-                }, _updateGunCancellationTokenSource.Token);
-            }
+            this.UpdatePart(Gun, () => ++_gunRequest, () => _gunRequest, m => { var old = _gunMesh; _gunMesh = m; return old; });
         }
 
-	    private CancellationTokenSource _updateTurretCancellationTokenSource = null;
         private void UpdateTurret()
         {
-            var model = Turret;
-            if (model != null)
-            {
-                if (_updateTurretCancellationTokenSource != null)
-                {
-                    _updateTurretCancellationTokenSource.Cancel();                 
-                }
-                _updateTurretCancellationTokenSource = new CancellationTokenSource();
-                
-                model.LoadingTask.ContinueWith((_) =>
-                {
-                    var mesh = _turretMesh;            
-                    _turretMesh = TankMesh.FromModel(model, Renderer.Device, _textureManager);
+            this.UpdatePart(Turret, () => ++_turretRequest, () => _turretRequest, m => { var old = _turretMesh; _turretMesh = m; return old; });
+        }
 
-                        ClearTracerFrom(mesh);
-                    Disposer.RemoveAndDispose(ref mesh);
-                }, _updateTurretCancellationTokenSource.Token);
-            }
+        private void UpdatePart(Model model, Func<int> nextRequest, Func<int> currentRequest, Func<TankMesh, TankMesh> swap)
+        {
+            if (model == null)
+                return;
+
+            int request;
+            lock (_meshSwapLock)
+                request = nextRequest();
+
+            model.LoadingTask.ContinueWith(_ =>
+            {
+                lock (_meshSwapLock)
+                {
+                    if (request != currentRequest())
+                        return;     // a newer tank/module was selected meanwhile
+                }
+
+                TankMesh mesh;
+                try
+                {
+                    mesh = TankMesh.FromModel(model, Renderer.Device, _textureManager);
+                }
+                catch (Exception ex)
+                {
+                    Log.Info("failed to build tank mesh", ex);
+                    return;
+                }
+
+                TankMesh old;
+                lock (_meshSwapLock)
+                {
+                    if (request != currentRequest())
+                    {
+                        Disposer.RemoveAndDispose(ref mesh);
+                        return;
+                    }
+                    old = swap(mesh);
+                }
+
+                if (old != null)
+                {
+                    ClearTracerFrom(old);
+                    Disposer.RemoveAndDispose(ref old);
+                }
+            }, TaskScheduler.Default);
         }
 
         private void ClearTracerFrom(TankMesh mesh)
