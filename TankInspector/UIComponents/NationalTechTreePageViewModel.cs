@@ -8,7 +8,7 @@ namespace Smellyriver.TankInspector.UIComponents
 {
 	internal class NationalTechTreePageViewModel : TankGalleryPageViewModel
     {
-        private const int TankTiers = 10;
+        private const int TankTiers = Modeling.Database.MaxTankTier;
 
         public int Rows { get; }
         public int Columns { get; }

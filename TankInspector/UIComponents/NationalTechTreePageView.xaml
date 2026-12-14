@@ -50,7 +50,7 @@
                 <Image x:Name="TechTreeContentSnapshot" Visibility="Collapsed" />
                 <Grid x:Name="TechTreeContent">
                     <Canvas x:Name="LineCanvas" />
-                    <UniformGrid Columns="10" Visibility="{Binding IsLoading, Converter={StaticResource BoolToHiddenVisibleConverter}}">
+                    <UniformGrid Columns="11" Visibility="{Binding IsLoading, Converter={StaticResource BoolToHiddenVisibleConverter}}">
                         <UniformGrid.Resources>
                             <LinearGradientBrush x:Key="AlternatingColumnBackground" StartPoint="0,0" EndPoint="0,1">
                                 <GradientStop Color="Transparent" Offset="0" />
@@ -77,6 +77,7 @@
                         <TextBlock Text="{design:RomanNumber 8}" Grid.Column="7" Style="{StaticResource AlternatingTier}" />
                         <TextBlock Text="{design:RomanNumber 9}" Grid.Column="8" />
                         <TextBlock Text="{design:RomanNumber 10}" Grid.Column="9" Style="{StaticResource AlternatingTier}" />
+                        <TextBlock Text="{design:RomanNumber 11}" Grid.Column="10" />
                     </UniformGrid>
                     <ItemsControl x:Name="TanksContainer" ItemsSource="{Binding Nodes, IsAsync=True}" Style="{StaticResource TankList}" Margin="0,30,0,0">
                         <ItemsControl.ItemsPanel>

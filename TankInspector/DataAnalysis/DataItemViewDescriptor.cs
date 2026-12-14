@@ -58,13 +58,18 @@ namespace Smellyriver.TankInspector.DataAnalysis
 
         public bool ShouldShowFor(TankViewModelBase tank)
         {
-            return this.ShowCondition(tank);
+            try { return this.ShowCondition(tank); }
+            catch (Exception) { return false; }
         }
 
         public override int GetPriority(TankViewModelBase tank)
         {
 	        if (this.PrioritySelector != null)
-                return this.PrioritySelector(tank);
+            {
+                // newer vehicles can lack data an old selector assumes (no shells, no turret, ...): never crash the layout
+                try { return this.PrioritySelector(tank); }
+                catch (Exception) { return _priority; }
+            }
 	        return _priority;
         }
     }
