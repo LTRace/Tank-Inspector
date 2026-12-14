@@ -129,6 +129,14 @@
                                     </ToolTip>
                                 </CheckBox.ToolTip>
                             </CheckBox>
+                            <CheckBox IsChecked="{Binding HdTexturesEnabled, Mode=TwoWay}" HorizontalAlignment="Left">
+                                <TextBlock>HD Textures</TextBlock>
+                                <CheckBox.ToolTip>
+                                    <ToolTip>
+                                        Uses the game's HD textures when a tank has them. Takes effect for tanks loaded after changing it. Uses more memory and loads a little slower.
+                                    </ToolTip>
+                                </CheckBox.ToolTip>
+                            </CheckBox>
                         </UniformGrid>
                         <TextBlock x:Uid="DisplaySubSection" Text="DISPLAY" Style="{StaticResource SubTitle}" Margin="0,10,0,5"/>
                         <UniformGrid Style="{StaticResource TwoColumnOptionGrid}" Height="75">

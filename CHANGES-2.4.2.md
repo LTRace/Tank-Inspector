@@ -96,3 +96,10 @@ spot-checked match the game XML.
   Their chassis had no armour, which crashed tank selection. Armour is now read from the first track pair, and
   armour lookups are null-safe.
 - DX10 texture arrays (the shared Detail_T2DA detail map) decode their first slice instead of failing.
+
+## Update 9: HD textures
+- New setting "HD Textures" (Settings > graphics, on by default): when a tank has the game's `_hd` copy of a
+  texture (in the `*_hd*.pkg` packages), that higher-resolution file is used instead. Applies to tanks loaded
+  after changing it.
+- DX10/BC7 decoding runs block rows in parallel, so large HD textures don't slow tank loading as much.
+  Output is unchanged (verified byte-identical).

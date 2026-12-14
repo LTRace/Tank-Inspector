@@ -62,6 +62,16 @@ namespace Smellyriver.TankInspector.UIComponents
             }
         }
 
+        public bool HdTexturesEnabled
+        {
+            get => ApplicationSettings.Default.HdTexturesEnabled;
+	        set
+            {
+                ApplicationSettings.Default.HdTexturesEnabled = value;
+                ApplicationSettings.Default.Save();
+            }
+        }
+
         public bool NormalTextureEnabled
         {
             get => ApplicationSettings.Default.NormalTextureEnabled;

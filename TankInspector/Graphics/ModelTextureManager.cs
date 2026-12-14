@@ -13,6 +13,7 @@ namespace Smellyriver.TankInspector.Graphics
 
         public ModelTexture LoadTexture(IPackageIndexer packageIndexer,string texturePath,Device device)
         {
+            texturePath = ModelTextureManager.ResolveHdTexture(packageIndexer, texturePath);
             lock (_textures)
             {
                 if (_textures.TryGetValue(texturePath, out ModelTexture cached))
@@ -101,6 +102,24 @@ namespace Smellyriver.TankInspector.Graphics
                     _textures.Remove(texture.TexturePath);
                 }
             }
+        }
+
+        /// <summary>
+        /// The game ships higher-resolution copies of most vehicle textures as separate "_hd" files
+        /// (e.g. CS_67_Szakal_hull_01_AM_hd.dds in vehicles_level_11_hd-part*.pkg). Use them when enabled.
+        /// </summary>
+        private static string ResolveHdTexture(IPackageIndexer packageIndexer, string path)
+        {
+            if (path == null || !ApplicationSettings.Default.HdTexturesEnabled)
+                return path;
+            var ext = Path.GetExtension(path);
+            if (!string.Equals(ext, ".dds", StringComparison.OrdinalIgnoreCase) && !string.Equals(ext, ".tga", StringComparison.OrdinalIgnoreCase))
+                return path;
+            var stem = path.Substring(0, path.Length - ext.Length);
+            if (stem.EndsWith("_hd", StringComparison.OrdinalIgnoreCase))
+                return path;
+            var hd = stem + "_hd.dds";
+            return packageIndexer.GetPackagePath(hd) != null ? hd : path;
         }
 
         private static PackageStream OpenTexture(IPackageIndexer packageIndexer, string path)

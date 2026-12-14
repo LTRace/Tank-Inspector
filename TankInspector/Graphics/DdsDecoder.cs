@@ -89,7 +89,6 @@ namespace Smellyriver.TankInspector.Graphics
 
             var result = new DecodedImage { Width = width, Height = height };
             var offset = 148;
-            var block = new byte[64];
             for (var level = 0; level < mipCount; ++level)
             {
                 var w = Math.Max(1, width >> level);
@@ -100,12 +99,15 @@ namespace Smellyriver.TankInspector.Graphics
                     break;
 
                 var pixels = new byte[w * h * 4];
-                for (var by = 0; by < bh; ++by)
+                var levelOffset = offset;
+                // block rows are independent: decode them in parallel (HD textures are up to 4096x4096)
+                System.Threading.Tasks.Parallel.For(0, bh, by =>
                 {
+                    var block = new byte[64];
+                    var rowOffset = levelOffset + by * bw * blockBytes;
                     for (var bx = 0; bx < bw; ++bx)
                     {
-                        decodeBlock(data, offset, block, 0, 0);
-                        offset += blockBytes;
+                        decodeBlock(data, rowOffset + bx * blockBytes, block, 0, 0);
                         for (var py = 0; py < 4; ++py)
                         {
                             var y = by * 4 + py;
@@ -118,7 +120,8 @@ namespace Smellyriver.TankInspector.Graphics
                             }
                         }
                     }
-                }
+                });
+                offset = levelOffset + bw * bh * blockBytes;
                 result.Mips.Add(pixels);
             }
 
