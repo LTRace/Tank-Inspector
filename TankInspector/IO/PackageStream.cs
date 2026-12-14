@@ -44,13 +44,47 @@ namespace Smellyriver.TankInspector.IO
 			return zipFile;
         }
 
+        /// <summary>
+        /// Newer clients (WoT 1.x/2.x) split large packages into "name-part1.pkg", "name-part2.pkg", ...
+        /// Returns the existing package file(s) that stand in for <paramref name="packageFile"/>:
+        /// the file itself if it exists, otherwise its split parts in order.
+        /// </summary>
+        public static string[] GetPackageParts(string packageFile)
+        {
+            if (packageFile == null)
+                return new string[0];
+
+            if (File.Exists(packageFile))
+                return new[] { packageFile };
+
+            var directory = Path.GetDirectoryName(packageFile);
+            if (string.IsNullOrEmpty(directory) || !Directory.Exists(directory))
+                return new string[0];
+
+            var baseName = Path.GetFileNameWithoutExtension(packageFile);
+            return Directory.GetFiles(directory, baseName + "-part*.pkg")
+                            .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
+                            .ToArray();
+        }
+
+        /// <summary>
+        /// Finds the actual package file (whole or split part) that contains <paramref name="path"/>.
+        /// Returns null if no part contains it.
+        /// </summary>
+        public static string ResolvePackage(string packageFile, string path)
+        {
+            foreach (var part in PackageStream.GetPackageParts(packageFile))
+            {
+                var zipFile = PackageStream.GetCachedZipFile(part);
+                if (zipFile != null && zipFile.FindEntry(path, true) != -1)
+                    return part;
+            }
+            return null;
+        }
+
         public static bool IsFileExisted(string packageFile, string path)
         {
-            if (!File.Exists(packageFile))
-                return false;
-
-            var zipFile = PackageStream.GetCachedZipFile(packageFile);
-            return zipFile.FindEntry(path, true) != -1;
+            return PackageStream.ResolvePackage(packageFile, path) != null;
         }
 
         public static bool IsFileExisted(IPackageIndexer indexer, string path)
@@ -63,11 +97,11 @@ namespace Smellyriver.TankInspector.IO
 
         public static string[] GetFileEntries(string packageFile)
         {
-            if (!File.Exists(packageFile))
+            var parts = PackageStream.GetPackageParts(packageFile);
+            if (parts.Length == 0)
                 return null;
 
-            var zipFile = PackageStream.GetCachedZipFile(packageFile);
-            return zipFile.Cast<ZipEntry>().Select(e => e.Name).ToArray();
+            return parts.SelectMany(p => PackageStream.GetCachedZipFile(p).Cast<ZipEntry>().Select(e => e.Name)).ToArray();
         }
 
         public static string NormalizePath(string path)
@@ -84,7 +118,8 @@ namespace Smellyriver.TankInspector.IO
         public PackageStream(string packageFile, string path)
         {
             Log.InfoFormat("open package file {0} from {1}", path, packageFile);
-            var zipFile = PackageStream.GetCachedZipFile(PackageStream.NormalizePath(packageFile));
+            var resolvedPackage = PackageStream.ResolvePackage(packageFile, path) ?? packageFile;
+            var zipFile = PackageStream.GetCachedZipFile(resolvedPackage);
             try
             {
                 var entryIndex = zipFile.FindEntry(path, true);

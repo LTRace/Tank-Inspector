@@ -10,6 +10,11 @@ namespace Smellyriver.TankInspector.Modeling
 	    private double _mediumGroundResistanceFactor = 1.0;
         public double MediumGroundResistanceFactor => _mediumGroundResistanceFactor;
 
+	    private double _rollingFrictionFactor = 1.0;
+        public double RollingFrictionFactor => _rollingFrictionFactor;
+	    private double _rotationFactor = 1.0;
+        public double RotationFactor => _rotationFactor;
+
 	    public override string[] EffectiveDomains => new[] { "grousers" };
 
 	    public GrousersScript(Database database)
@@ -28,6 +33,14 @@ namespace Smellyriver.TankInspector.Modeling
                 case "mediumGroundResistanceFactor":
                     reader.Read(out _mediumGroundResistanceFactor);
                     return true;
+                case "rollingFrictionFactor":       // 1.10+: applies to all terrain types
+                    reader.Read(out _rollingFrictionFactor);
+                    _softGroundResistanceFactor = _rollingFrictionFactor;
+                    _mediumGroundResistanceFactor = _rollingFrictionFactor;
+                    return true;
+                case "rotationFactor":
+                    reader.Read(out _rotationFactor);
+                    return true;
                 default:
                     return base.DeserializeSection(name, reader);
             }
@@ -38,6 +51,8 @@ namespace Smellyriver.TankInspector.Modeling
         {
             sandbox.SetValue(this.EffectiveDomains[0], "softGroundResistanceFactor", _softGroundResistanceFactor);
             sandbox.SetValue(this.EffectiveDomains[0], "mediumGroundResistanceFactor", _mediumGroundResistanceFactor);
+            sandbox.SetValue(this.EffectiveDomains[0], "hardGroundResistanceFactor", _rollingFrictionFactor);
+            sandbox.SetValue(this.EffectiveDomains[0], "rotationFactor", _rotationFactor);
         }
     }
 }

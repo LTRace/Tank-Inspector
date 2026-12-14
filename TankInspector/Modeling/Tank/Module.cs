@@ -41,10 +41,10 @@ namespace Smellyriver.TankInspector.Modeling
 	        set => _nation = value;
         }
 
-        public IEnumerable<HierachyInfo<TankObject>> Predecessors => this.Nation.TechTree.GetPredecessors<TankObject>(this);
+        public IEnumerable<HierachyInfo<TankObject>> Predecessors => this.Nation?.TechTree?.GetPredecessors<TankObject>(this) ?? System.Linq.Enumerable.Empty<HierachyInfo<TankObject>>();
 
 
-	    public IEnumerable<HierachyInfo<TankObject>> Successors => this.Nation.TechTree.GetSuccessors<TankObject>(this);
+	    public IEnumerable<HierachyInfo<TankObject>> Successors => this.Nation?.TechTree?.GetSuccessors<TankObject>(this) ?? System.Linq.Enumerable.Empty<HierachyInfo<TankObject>>();
 
 	    public Module(Database database)
             : base(database)

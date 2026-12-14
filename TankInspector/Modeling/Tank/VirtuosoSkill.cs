@@ -20,7 +20,7 @@
 
         protected override void Execute(ModificationContext context, double level)
         {
-            context.SetValue(this.EffectiveDomains[0], ChassisRotationSpeedIncrementFactor, this.Parameters["rotationSpeedFactorPerLevel"] * level);
+            context.SetValue(this.EffectiveDomains[0], ChassisRotationSpeedIncrementFactor, this.GetParameter("rotationSpeedFactorPerLevel", 0.0) * level);
         }
 
         protected override void Clear(ModificationContext context)

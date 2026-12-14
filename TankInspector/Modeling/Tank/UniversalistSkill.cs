@@ -23,7 +23,7 @@
 
         protected override void Execute(ModificationContext context, double level)
         {
-            var effectiveLevel = level * this.Parameters["efficiency"];
+            var effectiveLevel = level * this.GetParameter("efficiency", 0.0);
             context.SetValue(this.EffectiveDomains[0], EfficiencySkillKey, effectiveLevel);
         }
 

@@ -20,7 +20,7 @@
 
         protected override void Execute(ModificationContext context, double level)
         {
-            context.SetValue(this.EffectiveDomains[0], RadioDistanceFactorSkillKey, this.Parameters["radioDistanceFactorPerLevel"] * level);
+            context.SetValue(this.EffectiveDomains[0], RadioDistanceFactorSkillKey, this.GetParameter("radioDistanceFactorPerLevel", 0.0) * level);
         }
 
         protected override void Clear(ModificationContext context)

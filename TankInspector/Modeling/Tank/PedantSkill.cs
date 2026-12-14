@@ -19,7 +19,7 @@
         }
         protected override void Execute(ModificationContext context, double level)
         {
-            context.SetValue(this.EffectiveDomains[0], AmmobayHealthFactorSkillKey, this.Parameters["ammoBayHealthFactor"]);
+            context.SetValue(this.EffectiveDomains[0], AmmobayHealthFactorSkillKey, this.GetParameter("ammoBayHealthFactor", 1.0));
         }
 
         protected override void Clear(ModificationContext context)

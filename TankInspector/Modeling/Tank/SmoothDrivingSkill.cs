@@ -21,7 +21,7 @@
 
         protected override void Execute(ModificationContext context, double level)
         {
-            context.SetValue(this.EffectiveDomains[0], ShotDispersionDecrementFactorSkillKey, this.Parameters["shotDispersionFactorPerLevel"] * level);
+            context.SetValue(this.EffectiveDomains[0], ShotDispersionDecrementFactorSkillKey, this.GetParameter("shotDispersionFactorPerLevel", 0.0) * level);
         }
 
         protected override void Clear(ModificationContext context)

@@ -4,6 +4,8 @@
     {
         Credit,
         Gold,
-		Crystal
+		Crystal,
+		EquipCoin,      // 1.18+ modernized equipment
+		Other           // any currency this build doesn't know about yet
     }
 }

@@ -19,7 +19,7 @@
 
         protected override void Execute(ModificationContext context, double level)
         {
-            context.SetValue(this.EffectiveDomains[0], VisionRadiusFactorSkillKey, this.Parameters["visionRadiusFactorPerLevel"] * level);
+            context.SetValue(this.EffectiveDomains[0], VisionRadiusFactorSkillKey, this.GetParameter("visionRadiusFactorPerLevel", 0.0) * level);
         }
 
 

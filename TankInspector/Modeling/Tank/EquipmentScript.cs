@@ -33,8 +33,28 @@ namespace Smellyriver.TankInspector.Modeling
                 case "Grousers":
                     script = new GrousersScript(database);
                     break;
+                // WoT 1.10+ optional devices: generic <factors> list
+                case "StaticOptionalDevice":
+                case "UpgradableStaticDevice":
+                case "UpgradedStaticDevice":
+                case "ImprovedConfiguration":
+                case "UpgradableImprovedConfiguration":
+                case "UpgradedImprovedConfiguration":
+                case "ExtraHealthReserve":
+                case "UpgradableExtraHealthReserve":
+                case "UpgradedExtraHealthReserve":
+                case "RotationMechanisms":
+                case "UpgradableRotationMechanisms":
+                case "UpgradedRotationMechanisms":
+                case "LowNoiseTracks":
+                case "UpgradableLowNoiseTracks":
+                case "UpgradedLowNoiseTracks":
+                    script = new FactorsDeviceScript(database, type);
+                    break;
                 default:
-                    throw new NotSupportedException();
+                    // unknown/new script types: read whatever generic factors they carry instead of failing the whole database
+                    script = new FactorsDeviceScript(database, type);
+                    break;
             }
 
             script.Deserialize(reader);

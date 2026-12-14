@@ -90,33 +90,29 @@ namespace Smellyriver.TankInspector.Modeling
                     _model.Deserialize(reader);
                     return true;
                 case "hitTester":
-                    string collisionModel;
-
-                    if (reader.IsStartElement("collisionModelServer")) // post 9.15
+                    // pre 9.15: <collisionModel>; post 9.15: <collisionModelClient>/<collisionModelServer> in any order;
+                    // newer clients may omit the client model or add extra sections (e.g. per track pair)
+                    string clientModel = null, serverModel = null, legacyModel = null;
+                    while (reader.IsStartElement())
                     {
-                        reader.Skip();
+                        var hitTesterSection = reader.Name;
+                        if (hitTesterSection == "collisionModelClient" || hitTesterSection == "collisionModelServer" || hitTesterSection == "collisionModel")
+                        {
+                            reader.ReadStartElement();
+                            reader.Read(out string modelPath);
+                            while (reader.IsStartElement())
+                                reader.Skip();
+                            reader.ReadEndElement();
+
+                            if (hitTesterSection == "collisionModelClient") clientModel = modelPath;
+                            else if (hitTesterSection == "collisionModelServer") serverModel = modelPath;
+                            else legacyModel = modelPath;
+                        }
+                        else
+                            reader.Skip();
                     }
 
-                    if (reader.IsStartElement("collisionModelClient"))
-                    {
-
-                        reader.ReadStartElement("collisionModelClient");
-                        reader.Read(out collisionModel);
-                        reader.ReadEndElement();
-                    }
-                    else
-                    {
-                        reader.ReadStartElement("collisionModel");
-                        reader.Read(out collisionModel);
-                        reader.ReadEndElement();
-                    }
-
-					if (reader.IsStartElement("collisionModelServer")) // this could either be before or after the client model
-					{
-						reader.Skip();
-					}
-
-					_model.Collision = collisionModel;
+                    _model.Collision = clientModel ?? legacyModel ?? serverModel;
                     return true;
 
                 default:

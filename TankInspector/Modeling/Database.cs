@@ -18,13 +18,13 @@ namespace Smellyriver.TankInspector.Modeling
 
         private static readonly ILog Log = SafeLog.GetLogger(MethodBase.GetCurrentMethod().DeclaringType.Name);
 
-        public const int MaxTankTier = 10;
+        public const int MaxTankTier = 11;
 
         public string Version { get; private set; }
 
         internal static bool ParseVersion(string version, out uint major, out uint minor, out uint build, out uint revision, out bool isCommonTest)
         {
-            var match = Regex.Match(version, @"^\s*v\.(?<major>\d+)\.(?<minor>\d+)\.(?<build>\d+) (?<ct>Common Test )?\#(?<revision>\d+)\s*$");
+            var match = Regex.Match(version, @"^\s*v\.(?<major>\d+)\.(?<minor>\d+)\.(?<build>\d+)(\.(?<patch>\d+))?\s+(?<ct>Common Test\s+)?\#(?<revision>\d+)\s*$");
             if (match.Success)
             {
                 if (uint.TryParse(match.Groups["major"].Value, out major))

@@ -21,6 +21,15 @@ namespace Smellyriver.TankInspector.Modeling
 
         public Dictionary<string, double> Parameters { get; }
 
+        /// <summary>
+        /// Many skill parameters were moved into perk scripts or renamed by the 1.x/2.x crew reworks;
+        /// missing ones fall back to a neutral value instead of throwing.
+        /// </summary>
+        protected double GetParameter(string key, double defaultValue)
+        {
+            return this.Parameters.TryGetValue(key, out double value) ? value : defaultValue;
+        }
+
         public CrewSkillBase()
         {
             this.Parameters = new Dictionary<string, double>();

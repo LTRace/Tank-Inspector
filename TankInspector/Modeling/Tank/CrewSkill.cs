@@ -91,10 +91,14 @@ namespace Smellyriver.TankInspector.Modeling
                     skill = new RetransmitterSkill(database);
                     break;
                 default:
-                    throw new NotSupportedException();
+                    // skills/perks added after 2019 (crew 2.0 rework etc.)
+                    skill = new GenericCrewSkill(database, key);
+                    break;
             }
 
+            skill.Key = key;
             skill.Deserialize(reader);
+            skill.ApplyLocalizationFallbacks();
 
             return skill;
         }
@@ -112,6 +116,50 @@ namespace Smellyriver.TankInspector.Modeling
         public override string Icon => _icon;
 
 	    public Database Database { get; }
+
+        public string Key { get; private set; }
+
+        /// <summary>
+        /// Since the crew rework, tankmen.xml no longer carries userString/description/icon;
+        /// the texts live in crew_perks.mo under "&lt;key&gt;/name" etc. and icons are named after the key.
+        /// </summary>
+        private void ApplyLocalizationFallbacks()
+        {
+            if (string.IsNullOrEmpty(_name) || _name.StartsWith("$missing"))
+                _name = this.LocalizedOrNull($"#crew_perks:{this.Key}/name") ?? this.Key;
+
+            if (string.IsNullOrEmpty(_description) || _description.StartsWith("$missing"))
+            {
+                var description = this.LocalizedOrNull($"#crew_perks:{this.Key}/maxLvlDescription")
+                                  ?? this.LocalizedOrNull($"#crew_perks:{this.Key}/currentLvlDescription")
+                                  ?? "";
+                _description = StripFormatting(description);
+                var shortDescription = this.LocalizedOrNull($"#crew_perks:{this.Key}/shortDescription");
+                _shortDescription = shortDescription != null ? StripFormatting(shortDescription) : _description;
+            }
+
+            if (string.IsNullOrEmpty(_icon))
+                _icon = this.Key + ".png";
+        }
+
+        private string LocalizedOrNull(string key)
+        {
+            try
+            {
+                var text = this.Database?.TextData?.GetText(key);
+                if (string.IsNullOrEmpty(text) || text.StartsWith("$missing"))
+                    return null;
+                var messageId = key.Substring(key.IndexOf(':') + 1);
+                return text == messageId ? null : text;   // gettext returns the id when the entry is missing
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        private static string StripFormatting(string text)
+            => System.Text.RegularExpressions.Regex.Replace(text, @"\{[A-Za-z_]+_(Start|End)\}", "");
 
         public CrewSkill(Database database)
         {
@@ -136,9 +184,11 @@ namespace Smellyriver.TankInspector.Modeling
                 case SectionDeserializableImpl.TitleToken:
                     return false;
                 default:
-                    double value;
-                    reader.Read(out value);
-                    this.Parameters.Add(name, value);
+                    if (name == null || reader.IsStartElement())
+                        return false;   // nested sections such as <UISettings> are skipped by the caller
+                    var text = XmlReaderExtensions.FirstToken(reader.ReadString());
+                    if (double.TryParse(text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double value))
+                        this.Parameters[name] = value;
                     return true;
             }
         }

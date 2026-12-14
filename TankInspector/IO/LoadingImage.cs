@@ -1,4 +1,4 @@
-﻿using ICSharpCode.SharpZipLib.Zip;
+﻿
 using Smellyriver.TankInspector.Modeling;
 using Smellyriver.Wpf.Utilities;
 using System.Collections.Generic;
@@ -20,27 +20,27 @@ namespace Smellyriver.TankInspector.IO
             if (rootPath == null)
                 rootPath = Database.Current.RootPath;
 
-            var packageFile = Path.Combine(Database.Current.RootPath, PackageImage.GuiPackage);
+            var packageFile = Path.Combine(rootPath, PackageImage.GuiPackage);
 
-            using (var fileStream = File.OpenRead(packageFile))
+            // gui.pkg is split into gui-part1..N.pkg on current clients
+            var candidates = new List<KeyValuePair<string, string>>();
+            foreach (var part in PackageStream.GetPackageParts(packageFile))
             {
-                using (var zipFile = new ZipFile(fileStream))
+                foreach (var name in PackageStream.GetFileEntries(part) ?? new string[0])
                 {
-                    var imageEntries = new List<ZipEntry>();
-
-                    foreach (var entryObject in zipFile)
-                    {
-                        var entry = (ZipEntry)entryObject;
-                        if (Path.GetDirectoryName(entry.Name).Replace('\\', '/') == ImageRelativePath && Path.GetFileName(entry.Name) != ExcludedFile)
-                            imageEntries.Add(entry);
-                    }
-
-                    var selectedEntry = imageEntries[RandomInstances.Standard.Next(imageEntries.Count)];
-                    using (var zipStream = zipFile.GetInputStream(selectedEntry))
-                    {
-                        return BitmapImageEx.FromStream(zipStream).ChangeDPI(96);
-                    }
+                    var dir = Path.GetDirectoryName(name);
+                    if (dir != null && dir.Replace('\\', '/') == ImageRelativePath && Path.GetFileName(name) != ExcludedFile)
+                        candidates.Add(new KeyValuePair<string, string>(part, name));
                 }
+            }
+
+            if (candidates.Count == 0)
+                return null;
+
+            var selected = candidates[RandomInstances.Standard.Next(candidates.Count)];
+            using (var zipStream = new PackageStream(selected.Key, selected.Value))
+            {
+                return BitmapImageEx.FromStream(zipStream).ChangeDPI(96);
             }
 
         }

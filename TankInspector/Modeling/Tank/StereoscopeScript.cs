@@ -26,6 +26,7 @@ namespace Smellyriver.TankInspector.Modeling
                     reader.Read(out _activateWhenStillSec);
                     return true;
                 case "circularVisionRadiusFactor":
+                case "circularVisionRadius":        // 1.10+: "1.25 1.275" (normal, specialization)
                     reader.Read(out _circularVisionRadiusFactor);
                     return true;
                 default:

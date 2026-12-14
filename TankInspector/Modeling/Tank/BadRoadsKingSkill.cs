@@ -22,8 +22,8 @@
         }
         protected override void Execute(ModificationContext context, double level)
         {
-            context.SetValue(this.EffectiveDomains[0], SoftGroundResistanceFactorDecrementSkillKey, this.Parameters["softGroundResistanceFactorPerLevel"] * level);
-            context.SetValue(this.EffectiveDomains[0], MediumGroundResistanceFactorDecrementSkillKey, this.Parameters["mediumGroundResistanceFactorPerLevel"] * level);
+            context.SetValue(this.EffectiveDomains[0], SoftGroundResistanceFactorDecrementSkillKey, this.GetParameter("softGroundResistanceFactorPerLevel", 0.0) * level);
+            context.SetValue(this.EffectiveDomains[0], MediumGroundResistanceFactorDecrementSkillKey, this.GetParameter("mediumGroundResistanceFactorPerLevel", 0.0) * level);
         }
 
         protected override void Clear(ModificationContext context)

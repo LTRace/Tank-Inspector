@@ -22,7 +22,7 @@
 
         protected override void Execute(ModificationContext context, double level)
         {
-            context.SetValue(this.EffectiveDomains[0], CrewTrainingLevelIncrementSkillKey, this.Parameters["crewLevelIncrease"]);
+            context.SetValue(this.EffectiveDomains[0], CrewTrainingLevelIncrementSkillKey, this.GetParameter("crewLevelIncrease", 0.0));
         }
 
         protected override void Clear(ModificationContext context)
