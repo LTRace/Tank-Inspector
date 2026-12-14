@@ -110,3 +110,12 @@ spot-checked match the game XML.
   hull, chassis, turret and gun from the style's `_skins/...` models; parts without a styled version keep their
   standard model. Style names come from the game's vehicle_customization texts (e.g. "Erlang Shen").
 - Cache folder suffix bumped ("-2") so cached module data is regenerated with the style sets.
+
+## Update 11: Erlang Shen 3D style crash
+- Windows' crash record showed an access violation inside d3dx9_43.dll (D3DXCreateTextureFromFileInMemory)
+  while loading one of the style's HD textures, which killed the process.
+- Plain DXT1/DXT3/DXT5 DDS files no longer go through D3DX: they are parsed directly and uploaded to the GPU
+  in their compressed format (byte counts verified against real files).
+- Textures that ship with a single mip level (many HD/style textures) are decoded and given a generated mip chain,
+  as D3DX used to do; decoding verified pixel-identical to a reference decoder for DXT1, DXT5 and BC7.
+- The remaining D3DX path (other formats) is guarded so a crash there skips that texture instead of the app.

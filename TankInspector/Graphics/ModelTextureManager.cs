@@ -39,12 +39,26 @@ namespace Smellyriver.TankInspector.Graphics
             {
                 if (!DdsDecoder.TryDecode(data, out DdsDecoder.DecodedImage image))
                     throw new NotSupportedException($"unsupported DX10 DDS texture (DXGI format {DdsDecoder.GetDxgiFormat(data)}): {texturePath}");
+                DdsDecoder.GenerateMips(image);
                 texture = new ModelTexture(texturePath, ModelTextureManager.CreateTexture(device, image), Format.A8R8G8B8);
+            }
+            else if (DdsDecoder.TryParseCompressed(data, out DdsDecoder.CompressedImage compressed))
+            {
+                // upload DXT data directly instead of going through D3DX (which crashed the app on some textures)
+                var format = compressed.FourCC == "DXT1" ? Format.Dxt1 : compressed.FourCC == "DXT3" ? Format.Dxt3 : Format.Dxt5;
+                if (compressed.Mips.Count == 1 && DdsDecoder.TryDecodeTopLevel(compressed, out DdsDecoder.DecodedImage unpacked))
+                {
+                    // no mips in the file: decode, build mips, upload as A8R8G8B8. ModelTexture keeps the original
+                    // format because the shader setup treats DXT1 normal maps differently.
+                    DdsDecoder.GenerateMips(unpacked);
+                    texture = new ModelTexture(texturePath, ModelTextureManager.CreateTexture(device, unpacked), format);
+                }
+                else
+                    texture = new ModelTexture(texturePath, ModelTextureManager.CreateTexture(device, compressed, format), format);
             }
             else
             {
-                var info = ImageInformation.FromMemory(data);
-                texture = new ModelTexture(texturePath, Texture.FromMemory(device, data), info);
+                texture = ModelTextureManager.LoadWithD3DX(device, data, texturePath);
             }
 
             lock (_textures)
@@ -87,6 +101,54 @@ namespace Smellyriver.TankInspector.Graphics
                 }
 
                 var texture = new Texture(device, image.Width, image.Height, levels, Usage.None, Format.A8R8G8B8, Pool.Default);
+                device.UpdateTexture(staging, texture);
+                return texture;
+            }
+        }
+
+        /// <summary>
+        /// D3DX9 can crash with an access violation on unusual files. Without this attribute .NET 4 kills the
+        /// process on such a crash; with it the texture is skipped (the caller logs it) and the app keeps running.
+        /// </summary>
+        [System.Runtime.ExceptionServices.HandleProcessCorruptedStateExceptions]
+        [System.Security.SecurityCritical]
+        private static ModelTexture LoadWithD3DX(Device device, byte[] data, string texturePath)
+        {
+            try
+            {
+                var info = ImageInformation.FromMemory(data);
+                return new ModelTexture(texturePath, Texture.FromMemory(device, data), info);
+            }
+            catch (AccessViolationException e)
+            {
+                throw new InvalidDataException($"D3DX crashed while loading {texturePath}", e);
+            }
+        }
+
+        private static Texture CreateTexture(Device device, DdsDecoder.CompressedImage image, Format format)
+        {
+            var levels = image.Mips.Count;
+            using (var staging = new Texture(device, image.Width, image.Height, levels, Usage.None, format, Pool.SystemMemory))
+            {
+                for (var level = 0; level < levels; ++level)
+                {
+                    var blockRows = (Math.Max(1, image.Height >> level) + 3) / 4;
+                    var rowBytes = (Math.Max(1, image.Width >> level) + 3) / 4 * image.BlockBytes;
+                    var mip = image.Mips[level];
+                    var rect = staging.LockRectangle(level, LockFlags.None);
+                    try
+                    {
+                        // for compressed formats the pitch is the size of one row of 4x4 blocks
+                        for (var row = 0; row < blockRows; ++row)
+                            Marshal.Copy(mip, row * rowBytes, rect.DataPointer + row * rect.Pitch, rowBytes);
+                    }
+                    finally
+                    {
+                        staging.UnlockRectangle(level);
+                    }
+                }
+
+                var texture = new Texture(device, image.Width, image.Height, levels, Usage.None, format, Pool.Default);
                 device.UpdateTexture(staging, texture);
                 return texture;
             }

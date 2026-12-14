@@ -30,6 +30,139 @@ namespace Smellyriver.TankInspector.Graphics
                    && data[84] == 'D' && data[85] == 'X' && data[86] == '1' && data[87] == '0';
         }
 
+        /// <summary>A legacy (non-DX10) DXT1/DXT3/DXT5 DDS file, ready to be copied into a GPU texture as-is.</summary>
+        public sealed class CompressedImage
+        {
+            public int Width;
+            public int Height;
+            public int BlockBytes;          // 8 for DXT1, 16 for DXT3/DXT5
+            public string FourCC;           // "DXT1", "DXT3" or "DXT5"
+            public List<byte[]> Mips = new List<byte[]>();  // block data per level, rows of blocks tightly packed
+        }
+
+        /// <summary>
+        /// Parses a plain DXT1/3/5 DDS without D3DX. D3DX9 (d3dx9_43.dll) crashes with an access violation on some
+        /// newer WoT textures (seen on 3D-style HD textures), which kills the whole process, so these are uploaded
+        /// directly instead. Returns false for anything else (the caller then falls back to D3DX).
+        /// </summary>
+        public static bool TryParseCompressed(byte[] data, out CompressedImage image)
+        {
+            image = null;
+            if (data == null || data.Length < 128 || data[0] != 'D' || data[1] != 'D' || data[2] != 'S' || data[3] != ' ')
+                return false;
+            if (BitConverter.ToInt32(data, 4) != 124)
+                return false;
+            var pfFlags = BitConverter.ToInt32(data, 80);
+            if ((pfFlags & 0x4) == 0)          // DDPF_FOURCC
+                return false;
+            var fourCC = System.Text.Encoding.ASCII.GetString(data, 84, 4);
+            int blockBytes;
+            if (fourCC == "DXT1") blockBytes = 8;
+            else if (fourCC == "DXT3" || fourCC == "DXT5") blockBytes = 16;
+            else return false;
+
+            var flags = BitConverter.ToInt32(data, 8);
+            var height = BitConverter.ToInt32(data, 12);
+            var width = BitConverter.ToInt32(data, 16);
+            var mipCount = (flags & 0x20000) != 0 ? BitConverter.ToInt32(data, 28) : 1;   // DDSD_MIPMAPCOUNT
+            var caps2 = BitConverter.ToInt32(data, 112);
+            if (width <= 0 || height <= 0 || width > 16384 || height > 16384 || (width % 4) != 0 || (height % 4) != 0)
+                return false;
+            if ((caps2 & 0x200) != 0 || (caps2 & 0x200000) != 0)   // cube maps / volume textures: leave to D3DX
+                return false;
+            mipCount = Math.Max(1, Math.Min(mipCount, 16));
+
+            var result = new CompressedImage { Width = width, Height = height, BlockBytes = blockBytes, FourCC = fourCC };
+            long offset = 128;
+            for (var level = 0; level < mipCount; ++level)
+            {
+                var w = Math.Max(1, width >> level);
+                var h = Math.Max(1, height >> level);
+                var size = (long)((w + 3) / 4) * ((h + 3) / 4) * blockBytes;
+                if (offset + size > data.Length)
+                    break;
+                var mip = new byte[size];
+                Buffer.BlockCopy(data, (int)offset, mip, 0, (int)size);
+                result.Mips.Add(mip);
+                offset += size;
+            }
+
+            if (result.Mips.Count == 0)
+                return false;
+            image = result;
+            return true;
+        }
+
+        /// <summary>Decodes the top level of a DXT1/DXT5 image to BGRA8 (used for single-level textures that need mips).</summary>
+        public static bool TryDecodeTopLevel(CompressedImage c, out DecodedImage image)
+        {
+            image = null;
+            if (c == null || c.Mips.Count == 0 || (c.FourCC != "DXT1" && c.FourCC != "DXT5"))
+                return false;
+            int w = c.Width, h = c.Height, bw = (w + 3) / 4, bh = (h + 3) / 4;
+            var src = c.Mips[0];
+            if (src.Length < (long)bw * bh * c.BlockBytes)
+                return false;
+            var pixels = new byte[w * h * 4];
+            var isDxt1 = c.FourCC == "DXT1";
+            System.Threading.Tasks.Parallel.For(0, bh, by =>
+            {
+                var block = new byte[64];
+                for (var bx = 0; bx < bw; ++bx)
+                {
+                    var o = (by * bw + bx) * c.BlockBytes;
+                    if (isDxt1) DecodeBc1Block(src, o, block, 0, true);
+                    else DecodeBc3Block(src, o, block);
+                    for (var py = 0; py < 4; ++py)
+                    {
+                        var y = by * 4 + py;
+                        if (y >= h) break;
+                        for (var px = 0; px < 4; ++px)
+                        {
+                            var x = bx * 4 + px;
+                            if (x >= w) break;
+                            Buffer.BlockCopy(block, (py * 4 + px) * 4, pixels, (y * w + x) * 4, 4);
+                        }
+                    }
+                }
+            });
+            image = new DecodedImage { Width = w, Height = h };
+            image.Mips.Add(pixels);
+            return true;
+        }
+
+        /// <summary>
+        /// Adds a full 2x2 box-filtered mip chain to an image that only has its top level (many HD textures ship
+        /// without mips; D3DX used to generate them, and without mips the model shimmers when zoomed out).
+        /// </summary>
+        public static void GenerateMips(DecodedImage image)
+        {
+            if (image == null || image.Mips.Count != 1)
+                return;
+            int w = image.Width, h = image.Height;
+            var prev = image.Mips[0];
+            while (w > 1 || h > 1)
+            {
+                int nw = Math.Max(1, w / 2), nh = Math.Max(1, h / 2);
+                var next = new byte[nw * nh * 4];
+                var p = prev; int pw = w, ph = h;
+                System.Threading.Tasks.Parallel.For(0, nh, y =>
+                {
+                    int y0 = Math.Min(y * 2, ph - 1), y1 = Math.Min(y * 2 + 1, ph - 1);
+                    for (var x = 0; x < nw; ++x)
+                    {
+                        int x0 = Math.Min(x * 2, pw - 1), x1 = Math.Min(x * 2 + 1, pw - 1);
+                        int a = (y0 * pw + x0) * 4, b = (y0 * pw + x1) * 4, c = (y1 * pw + x0) * 4, d = (y1 * pw + x1) * 4;
+                        var o = (y * nw + x) * 4;
+                        for (var k = 0; k < 4; ++k)
+                            next[o + k] = (byte)((p[a + k] + p[b + k] + p[c + k] + p[d + k] + 2) >> 2);
+                    }
+                });
+                image.Mips.Add(next);
+                prev = next; w = nw; h = nh;
+            }
+        }
+
         public static int GetDxgiFormat(byte[] data)
         {
             return HasDx10Header(data) ? BitConverter.ToInt32(data, 128) : -1;
