@@ -82,7 +82,7 @@ namespace Smellyriver.TankInspector.UIComponents
         public double GetArmorValue(string key)
         {
 			foreach (var armorProvider in this.LoadedModules.Select(m => m.Module).OfType<IHasArmor>())
-				if (armorProvider.Armor.TryGetArmorValue(key, out ArmorGroup armor))
+				if (armorProvider.Armor != null && armorProvider.Armor.TryGetArmorValue(key, out ArmorGroup armor))
 					return armor.Value;
 
 			return 0.0;
@@ -91,7 +91,7 @@ namespace Smellyriver.TankInspector.UIComponents
         public bool GetIsSpacingArmor(string key)
         {
 			foreach (var armorProvider in this.LoadedModules.Select(m => m.Module).OfType<IHasArmor>())
-				if (armorProvider.Armor.TryGetArmorValue(key, out ArmorGroup armor))
+				if (armorProvider.Armor != null && armorProvider.Armor.TryGetArmorValue(key, out ArmorGroup armor))
 					return armor.VehicleDamageFactor == 0;
 
 			return false;
@@ -105,8 +105,9 @@ namespace Smellyriver.TankInspector.UIComponents
             spacingArmorValues.Add(0.0);    // surveying device
 
             foreach (var armorProvider in this.LoadedModules.Where(m => m != null).Select(m => m.Module).OfType<IHasArmor>())
-                foreach (var armor in armorProvider.Armor.ArmorGroups.Values)
+                foreach (var armor in armorProvider.Armor?.ArmorGroups?.Values ?? Enumerable.Empty<ArmorGroup>())
                 {
+                    if (armor == null) continue;
                     if (armor.VehicleDamageFactor > 0)
                         regularArmorValues.Add(armor.Value);
                     else

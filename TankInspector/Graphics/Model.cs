@@ -154,7 +154,7 @@ namespace Smellyriver.TankInspector.Graphics
                                     var material = groupKv.Value.Material;
                                     material.ShowArmor = true;
 
-									if (ArmorObject.Armor.TryGetArmorValue(material.Identifier, out ArmorGroup armor))
+									if (ArmorObject?.Armor != null && ArmorObject.Armor.TryGetArmorValue(material.Identifier, out ArmorGroup armor))
 									{
 										material.Armor = armor;
 									}

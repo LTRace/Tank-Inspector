@@ -73,6 +73,27 @@ namespace Smellyriver.TankInspector.Modeling
                     }
                     return true;
 
+                case "trackPairParams":
+                    // multi-track vehicles (e.g. the Y series, Ares): armour lives per track pair
+                    while (reader.IsStartElement() || reader.HasValue)
+                    {
+                        if (reader.IsStartElement() && reader.Name == "armor" && this.Armor == null)
+                        {
+                            reader.ReadStartElement();
+                            this.Armor = new Armor(((Tank)this.Owner).Nation.Database);
+                            this.Armor.Deserialize(reader);
+                            foreach (var item in this.Armor.ArmorGroups.Keys)
+                            {
+                                this.TrackArmor = this.Armor.ArmorGroups[item].Value;
+                                break;
+                            }
+                            reader.ReadEndElement();
+                        }
+                        else
+                            reader.Skip();
+                    }
+                    return true;
+
                 case "maxClimbAngle":
                     reader.Read(out _maxClimbAngle);
                     return true;

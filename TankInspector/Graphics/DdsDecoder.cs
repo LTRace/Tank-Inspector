@@ -46,7 +46,9 @@ namespace Smellyriver.TankInspector.Graphics
             var mipCount = Math.Max(1, BitConverter.ToInt32(data, 28));
             var dxgi = BitConverter.ToInt32(data, 128);
             var arraySize = BitConverter.ToInt32(data, 140);
-            if (width <= 0 || height <= 0 || arraySize > 1)
+            // texture arrays (e.g. the shared Detail_T2DA detail map): slice 0 comes first, so decoding
+            // just the first slice's mip chain gives a usable 2D texture
+            if (width <= 0 || height <= 0)
                 return false;
 
             int blockBytes;
