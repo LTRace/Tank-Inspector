@@ -75,3 +75,14 @@ spot-checked match the game XML.
   reference decoder.
 - An exception in the middle of a frame left the Direct3D scene open, so every later frame failed with
   D3DERR_INVALIDCALL and the 3D view broke. The frame now always ends the scene.
+
+## Update 7: CS-67 freeze
+- Decoded BC7 textures were created in Pool.Managed, which the app's Direct3D 9Ex device rejects. They now go
+  through a system-memory staging texture and UpdateTexture into Pool.Default. Decoding moved outside the
+  texture-cache lock.
+- Every primitive group's index/vertex ranges are now checked against its buffers before it may be drawn. A draw
+  that reads outside a buffer can hang the GPU, which is the likely cause of the 30-second freeze and the device
+  failure afterwards.
+- Effect Begin/BeginPass/EndPass/End stay balanced even when a draw fails, and a failing group is switched off.
+  Before, the effect was left "inside a pass" and every later frame failed.
+- Additional DX10 formats: BC4, BC5, RGBA8/BGRA8.

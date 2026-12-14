@@ -13,62 +13,82 @@ namespace Smellyriver.TankInspector.Graphics
 
         public ModelTexture LoadTexture(IPackageIndexer packageIndexer,string texturePath,Device device)
         {
+            lock (_textures)
+            {
+                if (_textures.TryGetValue(texturePath, out ModelTexture cached))
+                {
+                    cached.AddRef();
+                    return cached;
+                }
+            }
+
+            // read and decode outside the lock: decoding a large BC7 texture takes a while and used to block
+            // every other texture load (and the UI thread when it unloaded textures)
+            byte[] data;
             using (var stream = ModelTextureManager.OpenTexture(packageIndexer, texturePath))
             {
-                var pos = stream.Position;  
+                data = new byte[stream.Length - stream.Position];
+                stream.Read(data, 0, data.Length);
+            }
 
-                lock(_textures)
+            ModelTexture texture;
+            // D3DX9 can't read DDS files with a DX10 header (BC7 is used by newer tanks, e.g. tier XI):
+            // decode those on the CPU and upload plain A8R8G8B8 pixels instead
+            if (DdsDecoder.HasDx10Header(data))
+            {
+                if (!DdsDecoder.TryDecode(data, out DdsDecoder.DecodedImage image))
+                    throw new NotSupportedException($"unsupported DX10 DDS texture (DXGI format {DdsDecoder.GetDxgiFormat(data)}): {texturePath}");
+                texture = new ModelTexture(texturePath, ModelTextureManager.CreateTexture(device, image), Format.A8R8G8B8);
+            }
+            else
+            {
+                var info = ImageInformation.FromMemory(data);
+                texture = new ModelTexture(texturePath, Texture.FromMemory(device, data), info);
+            }
+
+            lock (_textures)
+            {
+                if (_textures.TryGetValue(texturePath, out ModelTexture raced))
                 {
-					if (!_textures.TryGetValue(texturePath, out ModelTexture texture))
-					{
-						var data = new byte[stream.Length - pos];
-						stream.Seek(pos, SeekOrigin.Begin);
-						stream.Read(data, 0, data.Length);
-
-						// D3DX9 can't read DDS files with a DX10 header (BC7 is used by newer tanks, e.g. tier XI):
-						// decode those on the CPU and upload plain A8R8G8B8 pixels instead
-						if (DdsDecoder.HasDx10Header(data))
-						{
-							if (!DdsDecoder.TryDecode(data, out DdsDecoder.DecodedImage image))
-								throw new NotSupportedException("unsupported DX10 DDS texture: " + texturePath);
-							texture = new ModelTexture(texturePath, ModelTextureManager.CreateTexture(device, image), Format.A8R8G8B8);
-						}
-						else
-						{
-							var info = ImageInformation.FromMemory(data);
-							texture = new ModelTexture(texturePath, Texture.FromMemory(device, data), info);
-						}
-						_textures.Add(texturePath, texture);
-					}
-					else
-					{
-						texture.AddRef();
-					}
-					return texture;
+                    texture.Texture.Dispose();
+                    raced.AddRef();
+                    return raced;
                 }
+                _textures.Add(texturePath, texture);
+                return texture;
             }
         }
 
+        /// <summary>
+        /// The app renders through a Direct3D 9Ex device, which does not allow Pool.Managed (that failed with
+        /// D3DERR_INVALIDCALL). Fill a system-memory texture and copy it into a default-pool texture instead.
+        /// </summary>
         private static Texture CreateTexture(Device device, DdsDecoder.DecodedImage image)
         {
-            var texture = new Texture(device, image.Width, image.Height, image.Mips.Count, Usage.None, Format.A8R8G8B8, Pool.Managed);
-            for (var level = 0; level < image.Mips.Count; ++level)
+            var levels = image.Mips.Count;
+            using (var staging = new Texture(device, image.Width, image.Height, levels, Usage.None, Format.A8R8G8B8, Pool.SystemMemory))
             {
-                var width = Math.Max(1, image.Width >> level);
-                var height = Math.Max(1, image.Height >> level);
-                var pixels = image.Mips[level];
-                var rect = texture.LockRectangle(level, LockFlags.None);
-                try
+                for (var level = 0; level < levels; ++level)
                 {
-                    for (var y = 0; y < height; ++y)
-                        Marshal.Copy(pixels, y * width * 4, rect.DataPointer + y * rect.Pitch, width * 4);
+                    var width = Math.Max(1, image.Width >> level);
+                    var height = Math.Max(1, image.Height >> level);
+                    var pixels = image.Mips[level];
+                    var rect = staging.LockRectangle(level, LockFlags.None);
+                    try
+                    {
+                        for (var y = 0; y < height; ++y)
+                            Marshal.Copy(pixels, y * width * 4, rect.DataPointer + y * rect.Pitch, width * 4);
+                    }
+                    finally
+                    {
+                        staging.UnlockRectangle(level);
+                    }
                 }
-                finally
-                {
-                    texture.UnlockRectangle(level);
-                }
+
+                var texture = new Texture(device, image.Width, image.Height, levels, Usage.None, Format.A8R8G8B8, Pool.Default);
+                device.UpdateTexture(staging, texture);
+                return texture;
             }
-            return texture;
         }
 
         public void UnloadTexture(ModelTexture texture)

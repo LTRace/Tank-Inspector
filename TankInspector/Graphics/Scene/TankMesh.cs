@@ -157,6 +157,9 @@ namespace Smellyriver.TankInspector.Graphics.Scene
 
             public int VerticesCount { get; set; }
 
+            /// <summary>Set when drawing this group failed; it is skipped from then on.</summary>
+            public bool Disabled { get; set; }
+
             public int MinVertexIndex { get; set; }
 
             public IDictionary<string, ModelTexture> Textures { get; set; }
@@ -202,19 +205,37 @@ namespace Smellyriver.TankInspector.Graphics.Scene
 
                         foreach (var group in _renderGroups)
                         {
+                            if (group.Disabled)
+                                continue;
+
                             group.ApplyState(device, effect);
 
                             triangleCount += group.PrimitiveCount;
 
-                            //device.SetRenderState(RenderState.CullMode, Cull.Counterclockwise);
-
-                            var a = group.Triangles;
-
+                            // Begin/End must stay balanced even if the draw fails; otherwise the effect stays
+                            // "inside a pass" and every later frame fails (SetTechnique -> D3DERR_INVALIDCALL)
                             effect.Begin();
-                            effect.BeginPass(0);
-                            device.DrawIndexedPrimitive(PrimitiveType.TriangleList, 0, group.MinVertexIndex, group.VerticesCount, group.StartIndex, group.PrimitiveCount);
-                            effect.EndPass();
-                            effect.End();
+                            try
+                            {
+                                effect.BeginPass(0);
+                                try
+                                {
+                                    device.DrawIndexedPrimitive(PrimitiveType.TriangleList, 0, group.MinVertexIndex, group.VerticesCount, group.StartIndex, group.PrimitiveCount);
+                                }
+                                catch (Exception ex)
+                                {
+                                    group.Disabled = true;    // don't retry a failing draw every frame
+                                    Log.Info("draw failed, group disabled: " + ex.Message);
+                                }
+                                finally
+                                {
+                                    effect.EndPass();
+                                }
+                            }
+                            finally
+                            {
+                                effect.End();
+                            }
                         }
                     }
                     finally
@@ -257,6 +278,28 @@ namespace Smellyriver.TankInspector.Graphics.Scene
                 {
                     Monitor.Exit(this);
                 }
+            }
+
+            /// <summary>
+            /// A draw that reads past its index or vertex buffer can hang the GPU (driver reset, frozen app), so
+            /// every group's ranges are checked against the real buffer contents before it may be drawn.
+            /// </summary>
+            private static bool IsValidRange(RenderGroup group, IList<int> indices, int vertexCount)
+            {
+                if (group.PrimitiveCount <= 0 || group.StartIndex < 0 || group.MinVertexIndex < 0 || group.VerticesCount <= 0)
+                    return false;
+                long end = (long)group.StartIndex + (long)group.PrimitiveCount * 3;
+                if (end > indices.Count)
+                    return false;
+                if ((long)group.MinVertexIndex + group.VerticesCount > vertexCount)
+                    return false;
+                for (var i = group.StartIndex; i < end; ++i)
+                {
+                    var index = indices[i];
+                    if (index < group.MinVertexIndex || index >= group.MinVertexIndex + group.VerticesCount)
+                        return false;
+                }
+                return true;
             }
 
             internal static SubTankMesh FromModel(ModelVisual modelVisual, ModelPrimitive modelPrimitive , IPackageIndexer packageIndexer ,Device device, ModelTextureManager textureManager)
@@ -428,6 +471,13 @@ namespace Smellyriver.TankInspector.Graphics.Scene
                             }
 
                             renderGroup.Textures = textures;
+                        }
+
+                        if (!SubTankMesh.IsValidRange(renderGroup, rawIndices, vState.Count))
+                        {
+                            Log.InfoFormat("skipping primitive group with out-of-range indices in {0} (start {1}, prims {2}, vertices {3}/{4})",
+                                renderSet.Geometry.VerticesName, renderGroup.StartIndex, renderGroup.PrimitiveCount, renderGroup.MinVertexIndex + renderGroup.VerticesCount, vState.Count);
+                            continue;
                         }
 
                         mesh._renderGroups.Add(renderGroup);

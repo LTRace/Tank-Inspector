@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace Smellyriver.TankInspector.Graphics
@@ -18,6 +18,8 @@ namespace Smellyriver.TankInspector.Graphics
             public List<byte[]> Mips = new List<byte[]>();   // BGRA8, tightly packed rows
         }
 
+        private const int DxgiRgba8 = 28, DxgiRgba8Srgb = 29, DxgiBgra8 = 87, DxgiBgra8Srgb = 91,
+                          DxgiBc4 = 80, DxgiBc4Snorm = 81, DxgiBc5 = 83, DxgiBc5Snorm = 84;
         private const int DxgiBc1 = 71, DxgiBc1Srgb = 72, DxgiBc3 = 77, DxgiBc3Srgb = 78, DxgiBc7 = 98, DxgiBc7Srgb = 99;
 
         /// <summary>True if the data is a DDS file with a DX10 extended header (which D3DX9 can't read).</summary>
@@ -26,6 +28,11 @@ namespace Smellyriver.TankInspector.Graphics
             return data != null && data.Length >= 148
                    && data[0] == 'D' && data[1] == 'D' && data[2] == 'S' && data[3] == ' '
                    && data[84] == 'D' && data[85] == 'X' && data[86] == '1' && data[87] == '0';
+        }
+
+        public static int GetDxgiFormat(byte[] data)
+        {
+            return HasDx10Header(data) ? BitConverter.ToInt32(data, 128) : -1;
         }
 
         public static bool TryDecode(byte[] data, out DecodedImage image)
@@ -61,6 +68,19 @@ namespace Smellyriver.TankInspector.Graphics
                     blockBytes = 16;
                     decodeBlock = (s, o, d, a, b) => DecodeBc3Block(s, o, d);
                     break;
+                case DxgiBc4:
+                    blockBytes = 8;
+                    decodeBlock = (s, o, d, a, b) => DecodeBc4Block(s, o, d);
+                    break;
+                case DxgiBc5:
+                    blockBytes = 16;
+                    decodeBlock = (s, o, d, a, b) => DecodeBc5Block(s, o, d);
+                    break;
+                case DxgiRgba8:
+                case DxgiRgba8Srgb:
+                case DxgiBgra8:
+                case DxgiBgra8Srgb:
+                    return TryDecodeUncompressed(data, width, height, mipCount, dxgi == DxgiRgba8 || dxgi == DxgiRgba8Srgb, out image);
                 default:
                     return false;
             }
@@ -104,6 +124,75 @@ namespace Smellyriver.TankInspector.Graphics
                 return false;
             image = result;
             return true;
+        }
+
+        private static bool TryDecodeUncompressed(byte[] data, int width, int height, int mipCount, bool rgbaOrder, out DecodedImage image)
+        {
+            image = new DecodedImage { Width = width, Height = height };
+            var offset = 148;
+            for (var level = 0; level < mipCount; ++level)
+            {
+                var w = Math.Max(1, width >> level);
+                var h = Math.Max(1, height >> level);
+                var size = w * h * 4;
+                if (offset + size > data.Length)
+                    break;
+                var pixels = new byte[size];
+                Buffer.BlockCopy(data, offset, pixels, 0, size);
+                if (rgbaOrder)
+                    for (var i = 0; i < size; i += 4) { var t = pixels[i]; pixels[i] = pixels[i + 2]; pixels[i + 2] = t; }
+                image.Mips.Add(pixels);
+                offset += size;
+            }
+            return image.Mips.Count > 0;
+        }
+
+        // ---------------------------------------------------------------- BC4 / BC5
+
+        private static void DecodeAlphaBlock(byte[] s, int o, int[] outValues)
+        {
+            int a0 = s[o], a1 = s[o + 1];
+            var values = new int[8];
+            values[0] = a0;
+            values[1] = a1;
+            if (a0 > a1)
+                for (var i = 1; i < 7; ++i) values[i + 1] = ((7 - i) * a0 + i * a1) / 7;
+            else
+            {
+                for (var i = 1; i < 5; ++i) values[i + 1] = ((5 - i) * a0 + i * a1) / 5;
+                values[6] = 0;
+                values[7] = 255;
+            }
+            ulong bits = 0;
+            for (var i = 0; i < 6; ++i) bits |= (ulong)s[o + 2 + i] << (8 * i);
+            for (var i = 0; i < 16; ++i)
+                outValues[i] = values[(int)((bits >> (3 * i)) & 7)];
+        }
+
+        private static void DecodeBc4Block(byte[] s, int o, byte[] d)
+        {
+            var r = new int[16];
+            DecodeAlphaBlock(s, o, r);
+            for (var i = 0; i < 16; ++i)
+            {
+                d[i * 4 + 0] = d[i * 4 + 1] = d[i * 4 + 2] = (byte)r[i];
+                d[i * 4 + 3] = 255;
+            }
+        }
+
+        private static void DecodeBc5Block(byte[] s, int o, byte[] d)
+        {
+            var r = new int[16];
+            var g = new int[16];
+            DecodeAlphaBlock(s, o, r);
+            DecodeAlphaBlock(s, o + 8, g);
+            for (var i = 0; i < 16; ++i)
+            {
+                d[i * 4 + 0] = 0;
+                d[i * 4 + 1] = (byte)g[i];
+                d[i * 4 + 2] = (byte)r[i];
+                d[i * 4 + 3] = 255;
+            }
         }
 
         // ---------------------------------------------------------------- BC1 / BC3
