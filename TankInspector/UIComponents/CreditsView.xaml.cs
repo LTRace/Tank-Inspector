@@ -20,8 +20,6 @@ namespace Smellyriver.TankInspector.UIComponents
         public CreditsView()
         {
             InitializeComponent();
-            if (string.IsNullOrEmpty(this.AdditionalLocalizationCredits.Text))
-                this.AdditionalLocalizationCreditsContainer.Visibility = Visibility.Collapsed;
         }
 
         private void UserControl_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
