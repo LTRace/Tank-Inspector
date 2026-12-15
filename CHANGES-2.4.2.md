@@ -179,3 +179,12 @@ spot-checked match the game XML.
   SPG, stun, modern HE etc. all get their own picture), falling back to the plain icon for the shell kind.
   Cache version bumped (shell data now includes the icon name).
 - **Quit** link next to About in the top-right menu.
+
+## Update 18: re-texture 3D styles (Snow Leopard etc.)
+- Some 3D styles only re-texture the tank (Snow Leopard, Kursk Battle, Sirocco, Winged Hussar, Fear Naught): their
+  `_skins/<style>` folder has its own `.visual_processed` but no `.primitives_processed`, because they share the
+  normal model's geometry. Tank Inspector now falls back to the normal model's primitives, so these styles show up
+  instead of an empty hangar (100 model parts across the game were affected).
+- Style names: when the model set name doesn't match the text key (`SnowLeopard` -> `special_style/snow_leopard`,
+  `WingedHussar` -> `special_style/50TP_prototyp_WingedHussar`), the matching key is looked up, so the dropdown shows
+  "Snow Leopard" instead of "SnowLeopard". Names without a text entry are split at capitals ("Kursk Battle").

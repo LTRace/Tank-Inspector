@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Text.RegularExpressions;
 using Smellyriver.TankInspector.Modeling;
 using Smellyriver.TankInspector.IO;
 using Smellyriver.TankInspector.UIComponents;
@@ -81,6 +82,15 @@ namespace Smellyriver.TankInspector.Graphics
             var primitiveFile = Path.ChangeExtension(modelFile, ".primitives");    // pre 10.0
             if (!PackageStream.IsFileExisted(this.Database.PackageDatabase, primitiveFile))
                 primitiveFile = Path.ChangeExtension(modelFile, ".primitives_processed");  // post 10.0
+
+            // some 3D styles (Snow Leopard, Kursk Battle, Winged Hussar...) only re-texture the tank: their _skins
+            // folder has its own .visual but shares the geometry of the normal model
+            if (!PackageStream.IsFileExisted(this.Database.PackageDatabase, primitiveFile))
+            {
+                var baseFile = Regex.Replace(primitiveFile.Replace('\\', '/'), "/_skins/[^/]+/", "/", RegexOptions.IgnoreCase);
+                if (baseFile != primitiveFile && PackageStream.IsFileExisted(this.Database.PackageDatabase, baseFile))
+                    primitiveFile = baseFile;
+            }
 
             return new PackageStream(this.Database.PackageDatabase, primitiveFile);
         }

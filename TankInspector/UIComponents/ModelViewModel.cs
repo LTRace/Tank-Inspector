@@ -310,14 +310,39 @@ namespace Smellyriver.TankInspector.UIComponents
         {
             try
             {
-                var text = this.Tank.Tank.Database.TextData.GetText("#vehicle_customization:special_style/" + modelSet);
+                var textData = this.Tank.Tank.Database.TextData;
+                var text = textData.GetText("#vehicle_customization:special_style/" + modelSet);
                 if (!string.IsNullOrWhiteSpace(text) && !text.StartsWith("$missing") && !text.Contains("special_style/"))
                     return text;
+
+                // the model set name doesn't always match the text key: "SnowLeopard" -> special_style/snow_leopard,
+                // "WingedHussar" -> special_style/50TP_prototyp_WingedHussar
+                string Normalize(string s) => s.Replace("_", string.Empty).ToLowerInvariant();
+                var wanted = Normalize(modelSet);
+                string bestKey = null;
+                foreach (var id in textData.GetMessageIds("vehicle_customization"))
+                {
+                    if (!id.StartsWith("special_style/"))
+                        continue;
+                    var name = id.Substring("special_style/".Length);
+                    if (name.Contains("/") || name.EndsWith("_desc") || name.EndsWith("_description"))
+                        continue;
+                    var normalized = Normalize(name);
+                    if ((normalized == wanted || normalized.EndsWith(wanted)) && (bestKey == null || id.Length < bestKey.Length))
+                        bestKey = id;
+                }
+                if (bestKey != null)
+                {
+                    text = textData.GetText("#vehicle_customization:" + bestKey);
+                    if (!string.IsNullOrWhiteSpace(text) && !text.StartsWith("$missing"))
+                        return text;
+                }
             }
             catch (System.Exception)
             {
             }
-            return modelSet.Replace('_', ' ');
+            // "KurskBattle" -> "Kursk Battle"
+            return System.Text.RegularExpressions.Regex.Replace(modelSet.Replace('_', ' '), "(?<=[a-z])(?=[A-Z])", " ");
         }
 
         private void TankRebind(TankViewModelBase newTank, DependencyProperty modelProperty)

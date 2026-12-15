@@ -30,6 +30,16 @@ namespace Smellyriver.TankInspector.Modeling
             return dataBase.Gettext(info.MessageId);
         }
 
+        /// <summary>All message ids in one .mo file (e.g. "vehicle_customization"), empty if it doesn't exist.</summary>
+        public IEnumerable<string> GetMessageIds(string baseName)
+        {
+            var data = GetData(baseName);
+            if (data == null)
+                return new string[0];
+            lock (_moDatum)
+                return new List<string>(data.StringsTable.Keys);
+        }
+
         private MoData GetData(string baseName)
         {
             // tanks are loaded in parallel, so the lazily filled .mo cache must be locked
