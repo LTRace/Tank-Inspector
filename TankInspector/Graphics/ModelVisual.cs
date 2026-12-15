@@ -15,6 +15,9 @@ namespace Smellyriver.TankInspector.Graphics
             RenderSets = new List<ModelRenderSet>();
         }
 
+        /// <summary>An empty visual, filled in by code (e.g. <see cref="HavokCollisionModel"/>).</summary>
+        internal static ModelVisual Create() => new ModelVisual();
+
 
         public override bool DeserializeSection(string name, XmlReader reader)
         {

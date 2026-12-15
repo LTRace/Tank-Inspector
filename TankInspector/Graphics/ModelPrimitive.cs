@@ -118,6 +118,9 @@ namespace Smellyriver.TankInspector.Graphics
             Indices = new Dictionary<string, IList<int>>();
         }
 
+        /// <summary>An empty primitive set, filled in by code (e.g. <see cref="HavokCollisionModel"/>).</summary>
+        internal static ModelPrimitive Create() => new ModelPrimitive();
+
         internal static ModelPrimitive ReadFrom(Stream stream, ModelVisual visual, bool recalculateNormals)
         {
             var primitive = new ModelPrimitive();

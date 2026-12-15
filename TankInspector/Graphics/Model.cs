@@ -136,6 +136,7 @@ namespace Smellyriver.TankInspector.Graphics
 
 
             var collisionModel = this.ModelObject.Model.Collision;
+            var collisionFromHavok = false;
 
             LoadingTask = LoadingTask.ContinueWith((_) =>
             {
@@ -143,27 +144,32 @@ namespace Smellyriver.TankInspector.Graphics
                 {
                     using (Diagnostics.PotentialExceptionRegion)
                     {
+                        // WoT 1.2x+: the collision .visual/.primitives files are gone; armour is in a Havok file
+                        // next to where the .model used to be (collision_client/Hull.havok)
+                        var havokFile = collisionModel == null ? null : Path.ChangeExtension(collisionModel, ".havok");
+                        if (havokFile != null && PackageStream.IsFileExisted(this.Database.PackageDatabase, havokFile))
+                        {
+                            byte[] havokData;
+                            using (var havokStream = new PackageStream(this.Database.PackageDatabase, havokFile))
+                            using (var buffer = new MemoryStream())
+                            {
+                                havokStream.CopyTo(buffer);
+                                havokData = buffer.ToArray();
+                            }
+
+                            HavokCollisionModel.Build(havokData, out ModelVisual havokVisual, out ModelPrimitive havokPrimitive);
+                            this.AssignArmor(havokVisual);
+                            this.CollisionPrimitive = havokPrimitive;
+                            this.CollisionVisual = havokVisual;
+                            collisionFromHavok = true;
+                            return;
+                        }
 
                         using (var visualStream = this.OpenVisualFile(collisionModel))
                         {
-                            this.CollisionVisual = ModelVisual.ReadFrom(visualStream);
-                            foreach (var rendetSet in CollisionVisual.RenderSets)
-                            {
-                                foreach (var groupKv in rendetSet.Geometry.ModelPrimitiveGroups)
-                                {
-                                    var material = groupKv.Value.Material;
-                                    material.ShowArmor = true;
-
-									if (ArmorObject?.Armor != null && ArmorObject.Armor.TryGetArmorValue(material.Identifier, out ArmorGroup armor))
-									{
-										material.Armor = armor;
-									}
-									else
-									{
-										material.Armor = new ArmorGroup();
-									}
-								}
-                            }
+                            var collisionVisual = ModelVisual.ReadFrom(visualStream);
+                            this.AssignArmor(collisionVisual);
+                            this.CollisionVisual = collisionVisual;
                         }
                     }
                 }
@@ -177,7 +183,7 @@ namespace Smellyriver.TankInspector.Graphics
                 {
                     using (Diagnostics.PotentialExceptionRegion)
                     {
-                        if (this.CollisionVisual != null)
+                        if (this.CollisionVisual != null && !collisionFromHavok)
                         {
                             using (var modelStream = OpenPrimitiveFile(collisionModel))
                             {
@@ -191,6 +197,24 @@ namespace Smellyriver.TankInspector.Graphics
                     Log.Info("exception occurred when load collision primitive", e);
                 }
             });
+        }
+
+        /// <summary>Links each armour group (material identifier "armor_7", "gun", ...) to the part's armour values.</summary>
+        private void AssignArmor(ModelVisual collisionVisual)
+        {
+            foreach (var renderSet in collisionVisual.RenderSets)
+            {
+                foreach (var groupKv in renderSet.Geometry.ModelPrimitiveGroups)
+                {
+                    var material = groupKv.Value.Material;
+                    material.ShowArmor = true;
+
+                    if (ArmorObject?.Armor != null && ArmorObject.Armor.TryGetArmorValue(material.Identifier, out ArmorGroup armor))
+                        material.Armor = armor;
+                    else
+                        material.Armor = new ArmorGroup();
+                }
+            }
         }
 
         private void DispatchUniqueProperty()

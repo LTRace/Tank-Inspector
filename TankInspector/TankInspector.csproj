@@ -183,6 +183,8 @@
     <Compile Include="Graphics\ModelTexture.cs" />
     <Compile Include="Graphics\ModelTextureManager.cs" />
     <Compile Include="Graphics\DdsDecoder.cs" />
+    <Compile Include="Graphics\HavokTagfile.cs" />
+    <Compile Include="Graphics\HavokCollisionModel.cs" />
     <Compile Include="Graphics\Scene\CollisionModelHitTestResult.cs" />
     <Compile Include="Graphics\Scene\HangerScene.HUD.cs" />
     <Compile Include="Graphics\Scene\ProjectileTracerHitTestResult.cs" />

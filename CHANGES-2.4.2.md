@@ -141,3 +141,19 @@ spot-checked match the game XML.
   game's "comp7" tag or "7x7" in its key (41 vehicles in 2.4.2; 5 of them have no tag).
 - Settings > General > "Hide Frontline (FL) tanks in tech trees": same for Frontline vehicles ("epic_battles" tag;
   30 vehicles in 2.4.2, all of which also end in "_FL").
+
+## Update 14: armour (collision) models from Havok files
+- The client no longer ships BigWorld collision models; each part's armour is in
+  `collision_client/<Part>.havok`, a Havok 2020 binary tagfile (TAG0, SDK 20200200, compact revision).
+- New `Graphics/HavokTagfile.cs`: tagfile reader (sections, type names/bodies, item table; in the compact
+  revision every pointer/array/string field is a 32-bit item index; the member count's high bits carry extra
+  information and are masked off).
+- New `Graphics/HavokCollisionModel.cs`: takes the "Collision Physics Data" bodies (one per armour group:
+  s_armor_N, s_gun, s_leftTrack, ...), decodes each hknpCompressedMeshShape's hkcdStaticMeshTree (quads/triangles;
+  shared vertices 21/21/22-bit over the mesh domain, packed vertices 11/11/10-bit per section), and builds the same
+  ModelVisual/ModelPrimitive the old loader produced (material identifier = armour key, material kind from
+  HKBodyFlagsData). Armour colouring, the thickness readout under the cursor and hit testing are unchanged.
+- Model.cs uses the .havok file when present and falls back to the old .visual/.primitives otherwise.
+- Verified: decoded triangle counts equal Havok's own numTriangles for every group; the C# reader matches an
+  independent Python decoder on all 36 groups of 4 parts (names, counts, vertex sums); a thickness-coloured render
+  of the VK 72.01 (K) matches its known armour layout; geometry sits in the same frame as the visual models.
