@@ -104,13 +104,15 @@ namespace Smellyriver.TankInspector.Modeling
         {
             return this.MatchKeyword(tank.Name, keyword)
                 || this.MatchKeyword(tank.ShortName, keyword)
-                || this.MatchKeyword(Database.GetPinyinString(tank.Name), keyword);
+                || (tank.Name != null && this.MatchKeyword(Database.GetPinyinString(tank.Name), keyword));
         }
 
         private bool MatchKeyword(string name, string keyword)
         {
             if (keyword.Length == 0)
                 return true;
+            if (name == null)
+                return false;
 
             name = name.ToLowerInvariant();
             keyword = keyword.ToLowerInvariant();

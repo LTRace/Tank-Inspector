@@ -157,3 +157,10 @@ spot-checked match the game XML.
 - Verified: decoded triangle counts equal Havok's own numTriangles for every group; the C# reader matches an
   independent Python decoder on all 36 groups of 4 parts (names, counts, vertex sums); a thickness-coloured render
   of the VK 72.01 (K) matches its known armour layout; geometry sits in the same frame as the visual models.
+
+## Update 15: tank search, style picker
+- Search (including the reference-tank search) returned nothing: usa/list.xml contains an <xmlref> node that was
+  parsed as a nameless tank, and the first null name threw inside the search. Non-vehicle nodes are now skipped
+  when reading list.xml and the keyword match is null-safe. Verified: "obj" 52 results, "260" Object 260, "m10" 5.
+- 3D style picker showed a blank entry: the selection is re-applied after the ComboBox processes its new item list,
+  and items render through an explicit template (StyleOption is now a public type).

@@ -116,7 +116,10 @@ namespace Smellyriver.TankInspector.Modeling
 					{
 						var tankInfo = new TankInfo(this);
 						tankInfo.Deserialize(reader);
-						this.TankInfoCollection.Add(tankInfo);
+						// list.xml can contain non-vehicle nodes (e.g. <xmlref> in usa/list.xml); they have no name and
+						// used to break the tank search with a NullReferenceException
+						if (tankInfo.Name != null && tankInfo.Key != "xmlref")
+							this.TankInfoCollection.Add(tankInfo);
 					}
 
 					reader.ReadEndElement();

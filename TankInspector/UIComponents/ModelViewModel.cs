@@ -229,13 +229,6 @@ namespace Smellyriver.TankInspector.UIComponents
 
 
 
-        internal class StyleOption
-        {
-            public string Name { get; set; }
-            public string ModelSet { get; set; }
-            public override string ToString() => this.Name;
-        }
-
         private List<StyleOption> _availableStyles = new List<StyleOption>();
         public List<StyleOption> AvailableStyles
         {
@@ -307,6 +300,10 @@ namespace Smellyriver.TankInspector.UIComponents
             this.ModelSet = null;
             this.AvailableStyles = styles;
             this.RaisePropertyChanged(() => this.SelectedStyle);
+            // replacing a ComboBox's ItemsSource clears its selection; re-apply ours once it has processed the list
+            System.Windows.Threading.Dispatcher.CurrentDispatcher.BeginInvoke(
+                new System.Action(() => this.RaisePropertyChanged(() => this.SelectedStyle)),
+                System.Windows.Threading.DispatcherPriority.Background);
         }
 
         private string GetStyleDisplayName(string modelSet)
@@ -511,5 +508,13 @@ namespace Smellyriver.TankInspector.UIComponents
             _commandBindings = commandBindings;
             this.Fov = 75;
         }
+    }
+
+    /// <summary>One entry of the hangar's 3D style picker.</summary>
+    public sealed class StyleOption
+    {
+        public string Name { get; set; }
+        public string ModelSet { get; set; }
+        public override string ToString() => this.Name;
     }
 }
