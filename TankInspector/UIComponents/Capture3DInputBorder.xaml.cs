@@ -118,8 +118,29 @@ namespace Smellyriver.TankInspector.UIComponents
         {
             if (CameraMode == CameraMode.TrackBall)
             {
-                Mouse.Capture(captureBorder, CaptureMode.Element);
-                _trackball.TrackStart(e.GetPosition(captureBorder), captureBorder.ActualWidth, captureBorder.ActualHeight);           
+                var position = e.GetPosition(captureBorder);
+
+                // double-click with the left button centres the tank again
+                if (e.ChangedButton == MouseButton.Left && e.ClickCount == 2)
+                {
+                    _trackball.ResetPan();
+                    return;
+                }
+
+                // Shift + left drag or middle drag moves the camera sideways/up/down instead of rotating
+                if (e.ChangedButton == MouseButton.Middle
+                    || (e.ChangedButton == MouseButton.Left && (Keyboard.Modifiers & ModifierKeys.Shift) != 0))
+                {
+                    Mouse.Capture(captureBorder, CaptureMode.Element);
+                    _trackball.PanStart(position);
+                    return;
+                }
+
+                if (e.ChangedButton == MouseButton.Left)
+                {
+                    Mouse.Capture(captureBorder, CaptureMode.Element);
+                    _trackball.TrackStart(position, captureBorder.ActualWidth, captureBorder.ActualHeight);
+                }
             }
         }
 
@@ -129,14 +150,18 @@ namespace Smellyriver.TankInspector.UIComponents
             {
                 Mouse.Capture(captureBorder, CaptureMode.None);
                 _trackball.TrackEnd();
+                _trackball.PanEnd();
             }
         }
 
         private void captureBorder_MouseMove(object sender, MouseEventArgs e)
         {
             if (CameraMode == CameraMode.TrackBall)
-            {    
-                _trackball.Track(e.GetPosition(captureBorder), captureBorder.ActualWidth, captureBorder.ActualHeight);
+            {
+                if (_trackball.IsPanning)
+                    _trackball.Pan(e.GetPosition(captureBorder), captureBorder.ActualHeight);
+                else
+                    _trackball.Track(e.GetPosition(captureBorder), captureBorder.ActualWidth, captureBorder.ActualHeight);
             }
             else if (CameraMode == CameraMode.Sniper)
             {       
@@ -175,6 +200,10 @@ namespace Smellyriver.TankInspector.UIComponents
         {
             if (newMode == CameraMode.Sniper)
             {
+                // the sniper view aims from the gun; a panned tank would put it off target
+                _trackball.TrackEnd();
+                _trackball.PanEnd();
+                _trackball.ResetPan();
                 _lastPoint = Mouse.GetPosition(captureBorder);
                 this.IsfristSniperFrame = true;
             }

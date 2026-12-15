@@ -1,4 +1,4 @@
-//---------------------------------------------------------------------------
+﻿//---------------------------------------------------------------------------
 //
 // (c) Copyright Microsoft Corporation.
 // This source is subject to the Microsoft Limited Permissive License.
@@ -70,9 +70,13 @@ namespace Smellyriver.TankInspector.Graphics
         private readonly Transform3DGroup _transform;
         private readonly AxisAngleRotation3D _yawRotation = new AxisAngleRotation3D();
         private readonly AxisAngleRotation3D _pitchRotation = new AxisAngleRotation3D();
+        // pan offset in model space, applied before the rotations so the camera orbits the point at the screen centre
+        private readonly TranslateTransform3D _pan = new TranslateTransform3D();
+        private Point _panPreviousPosition;
+        private bool _hasPanStarted;
 
         private readonly InertiaValue _yawInertia = new InertiaValue(-145.31973875630851, double.MaxValue, double.MinValue, 1, 4.0, double.MaxValue);
-        private readonly InertiaValue _pitchInertia = new InertiaValue(-37.364639593462712, 4, -85, 2, 6.0, double.MaxValue);
+        private readonly InertiaValue _pitchInertia = new InertiaValue(-37.364639593462712, double.MaxValue, double.MinValue, 2, 6.0, double.MaxValue);
         private readonly InertiaValue _zoomInertia = new InertiaValue(1.4,2,0.2,10,0.5,2);
 
 
@@ -162,6 +166,7 @@ namespace Smellyriver.TankInspector.Graphics
             _yawRotation.Axis = new Vector3D(0, 1, 0);
             _pitchRotation.Axis = new Vector3D(1, 0, 0);
             _transform = new Transform3DGroup();
+            _transform.Children.Add(_pan);
             _transform.Children.Add(new RotateTransform3D(_yawRotation));
             _transform.Children.Add(new RotateTransform3D(_pitchRotation));
             _yawInertia.ValueChanged = Yaw;
@@ -233,6 +238,10 @@ namespace Smellyriver.TankInspector.Graphics
 
                 double hangle = Vector.AngleBetween(_hPreviousPosition, hCurrentPosition);
 
+                // past straight up/down the tank is upside down on screen, so a horizontal drag has to spin it the other way
+                if (Math.Cos(_pitchInertia.Value * Math.PI / 180.0) < 0)
+                    hangle = -hangle;
+
                 _yawInertia.Push(hangle);
 
                 _hPreviousPosition = hCurrentPosition;
@@ -247,6 +256,54 @@ namespace Smellyriver.TankInspector.Graphics
             }
 
             _previousPosition2D = currentPosition;
+        }
+
+        public bool IsPanning => _hasPanStarted;
+
+        public void PanStart(Point position)
+        {
+            _panPreviousPosition = position;
+            _hasPanStarted = true;
+        }
+
+        public void PanEnd()
+        {
+            _hasPanStarted = false;
+        }
+
+        public void ResetPan()
+        {
+            _pan.OffsetX = _pan.OffsetY = _pan.OffsetZ = 0;
+        }
+
+        /// <summary>
+        /// Moves the tank on screen so it follows the mouse (camera distance 14/zoom, 45 degree field of view,
+        /// see HangarScene.CameraPosition).
+        /// </summary>
+        public void Pan(Point currentPosition, double height)
+        {
+            if (!_hasPanStarted || height < 1)
+                return;
+
+            var dx = currentPosition.X - _panPreviousPosition.X;
+            var dy = currentPosition.Y - _panPreviousPosition.Y;
+            _panPreviousPosition = currentPosition;
+
+            var distance = 14.0 / Math.Max(_zoomInertia.Value, 0.01);
+            var worldPerPixel = 2.0 * distance * Math.Tan(Math.PI / 8.0) / height;
+
+            // screen-space move (camera looks along +Z with +Y up), taken back into model space through the rotation
+            var screenDelta = new Vector3D(dx * worldPerPixel, -dy * worldPerPixel, 0);
+            var rotation = new Transform3DGroup();
+            rotation.Children.Add(new RotateTransform3D(new AxisAngleRotation3D(_yawRotation.Axis, _yawRotation.Angle)));
+            rotation.Children.Add(new RotateTransform3D(new AxisAngleRotation3D(_pitchRotation.Axis, _pitchRotation.Angle)));
+            var inverse = rotation.Value;
+            inverse.Invert();
+            var modelDelta = inverse.Transform(screenDelta);
+
+            _pan.OffsetX += modelDelta.X;
+            _pan.OffsetY += modelDelta.Y;
+            _pan.OffsetZ += modelDelta.Z;
         }
 
         public void TrackLook(Point delta)
