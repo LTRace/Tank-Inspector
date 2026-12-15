@@ -22,8 +22,6 @@ Get the latest version from the [Releases page](https://github.com/LTRace/Tank-I
 
 Requires Windows with .NET Framework 4.8. The first start takes a few minutes while Tank Inspector builds its cache. After that it starts much faster.
 
-**"Windows protected your PC"?** The program isn't code-signed, so Windows SmartScreen may warn you the first time. Click **More info → Run anyway**.
-
 **Game client:** tested with the World of Tanks **EU** client 2.4.2. Other regions and Mir Tankov (Lesta) haven't been tested and may not work.
 
 ## Build
