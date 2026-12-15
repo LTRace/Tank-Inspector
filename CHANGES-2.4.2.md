@@ -139,3 +139,5 @@ spot-checked match the game XML.
 - Settings > General > "Hide 7x7 tanks in tech trees" (off by default). Removes 7x7 (Onslaught) vehicles from
   every nation's tech tree; the trees rebuild immediately when toggled. A vehicle counts as 7x7 if it has the
   game's "comp7" tag or "7x7" in its key (41 vehicles in 2.4.2; 5 of them have no tag).
+- Settings > General > "Hide Frontline (FL) tanks in tech trees": same for Frontline vehicles ("epic_battles" tag;
+  30 vehicles in 2.4.2, all of which also end in "_FL").

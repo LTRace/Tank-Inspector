@@ -62,6 +62,19 @@ namespace Smellyriver.TankInspector.UIComponents
             }
         }
 
+        public bool HideFrontlineTanks
+        {
+            get => ApplicationSettings.Default.HideFrontlineTanks;
+	        set
+            {
+                if (ApplicationSettings.Default.HideFrontlineTanks == value)
+                    return;
+                ApplicationSettings.Default.HideFrontlineTanks = value;
+                ApplicationSettings.Default.Save();
+                TankGalleryViewModel.RaiseTechTreeFilterChanged();
+            }
+        }
+
         public bool Hide7x7Tanks
         {
             get => ApplicationSettings.Default.Hide7x7Tanks;

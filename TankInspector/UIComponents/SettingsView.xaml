@@ -56,7 +56,7 @@
                     </StackPanel>
                 </TabItem>
                 <TabItem x:Uid="GeneralSection" Header="GENERAL">
-                    <UniformGrid Margin="20" Rows="3" Columns="1" Height="75" VerticalAlignment="Top">
+                    <UniformGrid Margin="20" Rows="4" Columns="1" Height="100" VerticalAlignment="Top">
                         <CheckBox IsChecked="{Binding ShowBackgroundImage, Mode=TwoWay}" Grid.Row="0" HorizontalAlignment="Left" VerticalAlignment="Top">
                             <TextBlock x:Uid="ShowBackgroundImage">Show background image</TextBlock>
                             <CheckBox.ToolTip>
@@ -70,6 +70,14 @@
                             <CheckBox.ToolTip>
                                 <ToolTip>
                                     Hides the 7x7 (Onslaught) versions of tanks, such as the B-C 25 t 7x7, from every nation's tech tree.
+                                </ToolTip>
+                            </CheckBox.ToolTip>
+                        </CheckBox>
+                        <CheckBox IsChecked="{Binding HideFrontlineTanks, Mode=TwoWay}" HorizontalAlignment="Left" VerticalAlignment="Top">
+                            <TextBlock>Hide Frontline (FL) tanks in tech trees</TextBlock>
+                            <CheckBox.ToolTip>
+                                <ToolTip>
+                                    Hides the Frontline versions of tanks, such as the Strv S1 FL, from every nation's tech tree.
                                 </ToolTip>
                             </CheckBox.ToolTip>
                         </CheckBox>

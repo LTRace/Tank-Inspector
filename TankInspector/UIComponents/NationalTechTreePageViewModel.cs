@@ -33,6 +33,12 @@ namespace Smellyriver.TankInspector.UIComponents
         /// 7x7 (Onslaught) vehicles: most carry the game's "comp7" tag; a few (e.g. GB147_FV4025_Contriver_7x7)
         /// only have "_7x7" in their key, so both are checked.
         /// </summary>
+        /// <summary>Frontline ("FL") vehicles: tagged "epic_battles" by the game (all 30 also end in "_FL").</summary>
+        internal static bool IsFrontline(Tank tank)
+            => (tank.Tags != null && tank.Tags.Contains("epic_battles"))
+               || (tank.Key != null && (tank.Key.EndsWith("_FL", StringComparison.OrdinalIgnoreCase)
+                                        || tank.Key.IndexOf("_FL_", StringComparison.OrdinalIgnoreCase) >= 0));
+
         internal static bool Is7x7(Tank tank)
             => (tank.Tags != null && tank.Tags.Contains("comp7"))
                || (tank.Key != null && tank.Key.IndexOf("7x7", StringComparison.OrdinalIgnoreCase) >= 0);
@@ -128,8 +134,11 @@ namespace Smellyriver.TankInspector.UIComponents
             var techTreeRowCount = occupiedCells.Count;
 
             var hide7x7 = ApplicationSettings.Default.Hide7x7Tanks;
+            var hideFrontline = ApplicationSettings.Default.HideFrontlineTanks;
             foreach (var tank in nation.Tanks.Values)
-                if (!tanksInTechTree.Contains(tank) && tank.IsValid && !(hide7x7 && NationalTechTreePageViewModel.Is7x7(tank)))
+                if (!tanksInTechTree.Contains(tank) && tank.IsValid
+                    && !(hide7x7 && NationalTechTreePageViewModel.Is7x7(tank))
+                    && !(hideFrontline && NationalTechTreePageViewModel.IsFrontline(tank)))
                 {
                     var row = techTreeRowCount;
                     while (true)

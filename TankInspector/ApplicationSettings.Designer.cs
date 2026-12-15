@@ -159,6 +159,18 @@ namespace Smellyriver.TankInspector {
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool HideFrontlineTanks {
+            get {
+                return ((bool)(this["HideFrontlineTanks"]));
+            }
+            set {
+                this["HideFrontlineTanks"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
         public bool Hide7x7Tanks {
             get {
                 return ((bool)(this["Hide7x7Tanks"]));
