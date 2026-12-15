@@ -134,3 +134,8 @@ spot-checked match the game XML.
   or automatically if the PBR shaders fail to compile (the compiler output is written to sti.log).
 - Per-draw material state is reset (a group without a detail map used to inherit the previous group's settings);
   newer materials' g_detailUVTiling / g_detailPowerGloss are read.
+
+## Update 13: hide 7x7 tanks
+- Settings > General > "Hide 7x7 tanks in tech trees" (off by default). Removes 7x7 (Onslaught) vehicles from
+  every nation's tech tree; the trees rebuild immediately when toggled. A vehicle counts as 7x7 if it has the
+  game's "comp7" tag or "7x7" in its key (41 vehicles in 2.4.2; 5 of them have no tag).

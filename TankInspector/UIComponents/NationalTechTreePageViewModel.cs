@@ -29,6 +29,14 @@ namespace Smellyriver.TankInspector.UIComponents
 
 	    public NationalDatabase Nation { get; }
 
+        /// <summary>
+        /// 7x7 (Onslaught) vehicles: most carry the game's "comp7" tag; a few (e.g. GB147_FV4025_Contriver_7x7)
+        /// only have "_7x7" in their key, so both are checked.
+        /// </summary>
+        internal static bool Is7x7(Tank tank)
+            => (tank.Tags != null && tank.Tags.Contains("comp7"))
+               || (tank.Key != null && tank.Key.IndexOf("7x7", StringComparison.OrdinalIgnoreCase) >= 0);
+
         public NationalTechTreePageViewModel(CommandBindingCollection commandBindings, TankGalleryViewModel owner, TechTreeLayout layout, NationalDatabase nation)
             : base(commandBindings, owner)
         {
@@ -119,8 +127,9 @@ namespace Smellyriver.TankInspector.UIComponents
             // 2. find out tanks which are existed and valid, but not appeared in the techtree
             var techTreeRowCount = occupiedCells.Count;
 
+            var hide7x7 = ApplicationSettings.Default.Hide7x7Tanks;
             foreach (var tank in nation.Tanks.Values)
-                if (!tanksInTechTree.Contains(tank) && tank.IsValid)
+                if (!tanksInTechTree.Contains(tank) && tank.IsValid && !(hide7x7 && NationalTechTreePageViewModel.Is7x7(tank)))
                 {
                     var row = techTreeRowCount;
                     while (true)

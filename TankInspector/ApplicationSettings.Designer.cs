@@ -158,6 +158,18 @@ namespace Smellyriver.TankInspector {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool Hide7x7Tanks {
+            get {
+                return ((bool)(this["Hide7x7Tanks"]));
+            }
+            set {
+                this["Hide7x7Tanks"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("True")]
         public bool PbrLightingEnabled {
             get {

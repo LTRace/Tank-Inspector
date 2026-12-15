@@ -49,7 +49,13 @@ namespace Smellyriver.TankInspector.UIComponents
             this.Categories = new ObservableDictionary<string, TankGalleryPageViewModel>();
 
             this.UpdateCategories();
+            TechTreeFilterChanged += () => Dispatcher.CurrentDispatcher.BeginInvoke(new Action(this.UpdateCategories));
         }
+
+        private static event Action TechTreeFilterChanged;
+
+        /// <summary>Rebuilds every open tech tree (e.g. after the "hide 7x7 tanks" setting changed).</summary>
+        internal static void RaiseTechTreeFilterChanged() => TechTreeFilterChanged?.Invoke();
 
         private void UpdateCategories()
         {

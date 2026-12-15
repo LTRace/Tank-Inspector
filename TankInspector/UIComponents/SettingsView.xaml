@@ -56,12 +56,20 @@
                     </StackPanel>
                 </TabItem>
                 <TabItem x:Uid="GeneralSection" Header="GENERAL">
-                    <UniformGrid Margin="20" Rows="2" Columns="1" Height="50" VerticalAlignment="Top">
+                    <UniformGrid Margin="20" Rows="3" Columns="1" Height="75" VerticalAlignment="Top">
                         <CheckBox IsChecked="{Binding ShowBackgroundImage, Mode=TwoWay}" Grid.Row="0" HorizontalAlignment="Left" VerticalAlignment="Top">
                             <TextBlock x:Uid="ShowBackgroundImage">Show background image</TextBlock>
                             <CheckBox.ToolTip>
                                 <ToolTip x:Uid="ShowBackgroundImageTip">
                                     Select to show a random background image, otherwise the background will be left blank.
+                                </ToolTip>
+                            </CheckBox.ToolTip>
+                        </CheckBox>
+                        <CheckBox IsChecked="{Binding Hide7x7Tanks, Mode=TwoWay}" HorizontalAlignment="Left" VerticalAlignment="Top">
+                            <TextBlock>Hide 7x7 tanks in tech trees</TextBlock>
+                            <CheckBox.ToolTip>
+                                <ToolTip>
+                                    Hides the 7x7 (Onslaught) versions of tanks, such as the B-C 25 t 7x7, from every nation's tech tree.
                                 </ToolTip>
                             </CheckBox.ToolTip>
                         </CheckBox>
