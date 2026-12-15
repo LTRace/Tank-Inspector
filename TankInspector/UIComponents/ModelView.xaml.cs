@@ -67,7 +67,7 @@ namespace Smellyriver.TankInspector.UIComponents
             if (this.ViewModel.CameraMode == CameraMode.TrackBall)
             {
                 var panning = e.ChangedButton == MouseButton.Middle
-                              || (e.ChangedButton == MouseButton.Left && (Keyboard.Modifiers & ModifierKeys.Shift) != 0);
+                              || (e.ChangedButton == MouseButton.Left && Keyboard.IsKeyDown(Key.LeftCtrl));
                 this.Cursor = panning ? Cursors.Hold : Cursors.Rotate;
             }
 

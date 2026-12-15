@@ -127,9 +127,9 @@ namespace Smellyriver.TankInspector.UIComponents
                     return;
                 }
 
-                // Shift + left drag or middle drag moves the camera sideways/up/down instead of rotating
+                // Left Ctrl + left drag or middle drag moves the camera sideways/up/down instead of rotating
                 if (e.ChangedButton == MouseButton.Middle
-                    || (e.ChangedButton == MouseButton.Left && (Keyboard.Modifiers & ModifierKeys.Shift) != 0))
+                    || (e.ChangedButton == MouseButton.Left && Keyboard.IsKeyDown(Key.LeftCtrl)))
                 {
                     Mouse.Capture(captureBorder, CaptureMode.Element);
                     _trackball.PanStart(position);

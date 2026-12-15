@@ -169,6 +169,6 @@ spot-checked match the game XML.
 - **Full rotation:** drag with the left mouse button to orbit all the way over and under the tank (the old view stopped
   just above the ground and short of straight down). Past the top or bottom, horizontal dragging still spins the tank
   the way the mouse moves.
-- **Pan:** Shift + left drag (or middle-button drag) moves the camera sideways and up/down; the camera then orbits and
+- **Pan:** Left Ctrl + left drag (or middle-button drag) moves the camera sideways and up/down; the camera then orbits and
   zooms around the new point at the screen centre, like tanks.gg. Double-click the view to centre the tank again.
   Entering sniper view also re-centres it.
