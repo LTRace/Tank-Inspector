@@ -18,7 +18,7 @@
                 <Grid>
                     <Image Source="/Smellyriver.TankInspector;component/Resources/Images/UIElements/LogoBig.png" HorizontalAlignment="Left" VerticalAlignment="Top" Stretch="None" Margin="15,28,0,0" />
                     <Image x:Uid="TitleImage" Source="/Smellyriver.TankInspector;component/Resources/Images/UIElements/Title.png" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="170,47,0,0" Stretch="None" />
-                    <TextBlock x:Uid="ASmellyriverStudioProduct" HorizontalAlignment="Left" VerticalAlignment="Top" Text="A SMELLYRIVER STUDIO PRODUCT" FontSize="16" FontWeight="Bold" Margin="171,87,0,0" />
+                    <TextBlock x:Uid="UpdatedByLTRace" HorizontalAlignment="Left" VerticalAlignment="Top" Text="UPDATED BY LTRACE" FontSize="16" FontWeight="Bold" Margin="171,87,0,0" />
 
                     <StackPanel Margin="24,150,25,0" VerticalAlignment="Top">
                         <TextBlock x:Uid="CopyrightInfoLTRace" Text="LTRace Project 2024-2026" />
@@ -32,7 +32,6 @@
                 </Grid>
 
                 <Grid Grid.Column="1">
-                    <Image Source="pack://application:,,,/Smellyriver.TankInspector;component/Resources/Images/UIElements/SmellyriverLogo.png" HorizontalAlignment="Left" Width="99" Margin="353,354,0,0" />
                 </Grid>
             </Grid>
         </Grid>
