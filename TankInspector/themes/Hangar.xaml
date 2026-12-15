@@ -42,7 +42,7 @@
             <Image Source="pack://application:,,,/Smellyriver.TankInspector;component/Resources/Images/GameElements/Radio.png" Stretch="None" />
         </DataTemplate>
         <DataTemplate DataType="{x:Type ui:ShellViewModel}">
-            <Image Source="{Binding Shell, Converter={StaticResource ShellIconConverter}}" Stretch="None" />
+            <Image Source="{Binding Shell, Converter={StaticResource ShellIconConverter}}" Width="60" Height="60" Stretch="Uniform" />
         </DataTemplate>
         <DataTemplate DataType="{x:Type ui:AccessoryViewModelBase}">
             <Image Source="{Binding Converter={StaticResource GUIImageConverter}, ConverterParameter=Icon}" Stretch="None" />

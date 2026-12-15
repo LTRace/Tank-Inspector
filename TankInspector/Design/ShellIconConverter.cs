@@ -14,7 +14,7 @@ namespace Smellyriver.TankInspector.Design
                 if (shell == null)
                     return null;
 
-                return ShellIcon.Load(databaseRootPath, shell.Type, 96);
+                return ShellIcon.Load(databaseRootPath, shell, 96);
             }
             catch (Exception)
             {

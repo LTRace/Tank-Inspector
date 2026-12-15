@@ -12,6 +12,11 @@ namespace Smellyriver.TankInspector.Modeling
 
 	    public ShellType Type { get; private set; }
 
+        private string _icon;
+
+        /// <summary>The game's short icon name, e.g. "ap_cr_premium" (gui/maps/icons/shell/&lt;size&gt;/armor_piercing_cr_premium.png).</summary>
+        public string Icon => _icon;
+
 	    private double _caliber;
 
         [Stat("ShellCaliberFullName", DataAnalysis.ComparisonMode.Plain)]
@@ -93,8 +98,10 @@ namespace Smellyriver.TankInspector.Modeling
                 case "piercingPowerLossFactorByDistance":
                     reader.Read(out _piercingPowerLossFactorByDistance);
                     return true;
-                case "id":
                 case "icon":
+                    _icon = reader.ReadString()?.Trim();
+                    return true;
+                case "id":
                 case "isTracer":
                 case "effects":
                     return false;

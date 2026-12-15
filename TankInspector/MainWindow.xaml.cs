@@ -107,6 +107,12 @@ namespace Smellyriver.TankInspector
 
 			return true;
 		}
+		private void QuitLink_Click(object sender, RoutedEventArgs e)
+		{
+			// Close() rather than Shutdown() so the window size/position and settings are saved as usual
+			this.Close();
+		}
+
 		private void ShowTutorial()
 		{
 			var showStoryboard = (Storyboard)this.TutorialView.FindResource("ShowStoryboard");

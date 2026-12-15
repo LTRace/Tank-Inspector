@@ -172,3 +172,10 @@ spot-checked match the game XML.
 - **Pan:** Left Ctrl + left drag (or middle-button drag) moves the camera sideways and up/down; the camera then orbits and
   zooms around the new point at the screen centre, like tanks.gg. Double-click the view to centre the tank again.
   Entering sniper view also re-centres it.
+
+## Update 17: shell icons, Quit link
+- **Shell icons**: current clients moved them to `gui/maps/icons/shell/<size>/` with lower-case names, and each shell
+  names its own icon in `shells.xml` (`<icon>ap_cr_premium</icon>`). Icons are now picked from that name (premium,
+  SPG, stun, modern HE etc. all get their own picture), falling back to the plain icon for the shell kind.
+  Cache version bumped (shell data now includes the icon name).
+- **Quit** link next to About in the top-right menu.
