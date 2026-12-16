@@ -86,10 +86,24 @@ namespace Smellyriver.TankInspector.Modeling
             }
 
 			if (_specialRules.TryGetValue(tank.ColonFullKey, out BattleTierSpan battleTier))
-				return battleTier;
+				return BattleTierRules.Clamp(battleTier, tank.Tier);
 	        if (_regularRules.ContainsKey(tank.Tier) && _regularRules[tank.Tier].ContainsKey(tank.Class))
-		        return _regularRules[tank.Tier][tank.Class];
-	        return new BattleTierSpan(tank.Tier, Math.Min(11, tank.Tier + 2));
+		        return BattleTierRules.Clamp(_regularRules[tank.Tier][tank.Class], tank.Tier);
+	        return BattleTierRules.Clamp(new BattleTierSpan(tank.Tier, tank.Tier + 2), tank.Tier);
+        }
+
+        /// <summary>
+        /// The battle tier is the highest vehicle tier in the battle, so nothing goes above the top tier (XI).
+        /// The rules file predates tier XI and used to allow "XII".
+        /// Bounds are also kept between the tank's own tier and XI.
+        /// </summary>
+        private static BattleTierSpan Clamp(BattleTierSpan span, int vehicleTier)
+        {
+            // a battle can't be below the tank's own tier (some old per-tank rules are from before tier changes)
+            var max = Database.MaxTankTier;
+            var from = Math.Max(Math.Min(span.From, max), vehicleTier);
+            var to = Math.Max(Math.Min(span.To, max), from);
+            return new BattleTierSpan(from, to);
         }
 
         internal void WriteBattleTiers(IEnumerable<Tank> tanks)
@@ -97,10 +111,7 @@ namespace Smellyriver.TankInspector.Modeling
 
             foreach (var tank in tanks)
             {
-				if (_specialRules.TryGetValue(tank.ColonFullKey, out BattleTierSpan battleTier))
-					tank.BattleTiers = battleTier;
-				else
-					tank.BattleTiers = _regularRules[tank.Tier][tank.Class];
+				tank.BattleTiers = this.GetBattleTiers(tank);
 			}
         }
     }

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <BattleTierRules GameVersion="v.0.9.19 #456" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <Regular>
     <Rule VehicleTier="1" Class="LightTank">
@@ -131,22 +131,37 @@
     </Rule>
 
     <Rule VehicleTier="10" Class="LightTank">
-      <BattleTier>10-12</BattleTier>
+      <BattleTier>10-11</BattleTier>
     </Rule>
     <Rule VehicleTier="10" Class="MediumTank">
-      <BattleTier>10-12</BattleTier>
+      <BattleTier>10-11</BattleTier>
     </Rule>
     <Rule VehicleTier="10" Class="HeavyTank">
-      <BattleTier>10-12</BattleTier>
+      <BattleTier>10-11</BattleTier>
     </Rule>
     <Rule VehicleTier="10" Class="TankDestroyer">
-      <BattleTier>10-12</BattleTier>
+      <BattleTier>10-11</BattleTier>
     </Rule>
     <Rule VehicleTier="10" Class="SelfPropelledGun">
-      <BattleTier>10-12</BattleTier>
+      <BattleTier>10-11</BattleTier>
     </Rule>
 
 
+    <Rule VehicleTier="11" Class="LightTank">
+      <BattleTier>11</BattleTier>
+    </Rule>
+    <Rule VehicleTier="11" Class="MediumTank">
+      <BattleTier>11</BattleTier>
+    </Rule>
+    <Rule VehicleTier="11" Class="HeavyTank">
+      <BattleTier>11</BattleTier>
+    </Rule>
+    <Rule VehicleTier="11" Class="TankDestroyer">
+      <BattleTier>11</BattleTier>
+    </Rule>
+    <Rule VehicleTier="11" Class="SelfPropelledGun">
+      <BattleTier>11</BattleTier>
+    </Rule>
   </Regular>
   <Special>
     <Rule Vehicle="germany:G53_PzI">

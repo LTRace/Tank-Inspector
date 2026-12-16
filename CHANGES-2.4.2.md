@@ -188,3 +188,9 @@ spot-checked match the game XML.
 - Style names: when the model set name doesn't match the text key (`SnowLeopard` -> `special_style/snow_leopard`,
   `WingedHussar` -> `special_style/50TP_prototyp_WingedHussar`), the matching key is looked up, so the dropdown shows
   "Snow Leopard" instead of "SnowLeopard". Names without a text entry are split at capitals ("Kursk Battle").
+
+## Update 19: battle tiers
+- The battle tier rules file predates tier XI and let tier X tanks show "X XI XII". A battle tier is the highest
+  vehicle tier in the battle, so it now never goes above XI: tier X shows X–XI, tier XI shows XI, tier IX IX–XI.
+  Old per-tank rules are also kept at or above the tank's own tier. Added tier XI rules; cache version bumped.
+- The Battle Tiers tooltip text no longer mentions tier XII battles.
