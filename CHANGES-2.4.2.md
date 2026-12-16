@@ -203,3 +203,9 @@ spot-checked match the game XML.
 - **Sniper view** (Shift): the scope now has 9 steps, 0.7x, 1x, 2x, 4x, 8x, 16x, 25x, 40x and 60x, one per wheel
   notch, starting at 2x. Magnification is done like a real scope, by narrowing the field of view from a fixed
   camera position, so high zoom never puts the camera inside the tank. Mouse aim gets finer as the zoom goes up.
+
+## Update 21: Steel Hunter tank icons
+- The Steel Hunter vehicles (Bái Láng, Arlequin, Huragan, Walküre, Bobvulf, Harbinger, Raven, Varyag) ship tank
+  icons on a bigger canvas with the tank drawn on the right, so in the tech tree the icon sat on top of the name.
+  Icons that are larger than a standard icon (MS-1 is the reference) or have the tank pushed far right are now
+  trimmed to the tank and scaled to fit the standard icon box. Ordinary icons are untouched.
