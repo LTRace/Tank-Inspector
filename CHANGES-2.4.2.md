@@ -235,3 +235,11 @@ spot-checked match the game XML.
   being ~1.7x brighter.
 - Camouflage colours re-balanced for the new lighting (95% of the palette, cap 0.6).
 - The Camouflage box no longer shows empty: the list is one collection that is refilled, so "None" stays selected.
+
+## Update 24: surface detail and colour (closer to tanks.gg)
+- **Details_map** (WoT's shared micro-detail texture, already bound as `metallicDetailMap`) is now used fully: its
+  G/B channels are a cast-steel grain normal map added to the model's normal map (strength 0.35), and R varies the
+  albedo (`g_detailPowerAlbedo`, 0.11) as well as the gloss. Armour now has the grainy surface, scratches and pits
+  seen on tanks.gg instead of looking smooth. Channels checked on the file from the client (2048x2048 RGBA8).
+- Colour: measured against tanks.gg screenshots of the same tank (BZT-70) Tank Inspector was ~15% darker and
+  warmer. Exposure 1.0 -> 1.15, neutral key light instead of warm, slightly blue sky ambient.

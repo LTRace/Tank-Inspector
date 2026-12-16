@@ -241,23 +241,23 @@ struct PixelShaderOutput
 static const float PI = 3.14159265;
 
 // rebalanced against tanks.gg / the game's hangar: less flat ambient, a stronger key light, darker undersides
-float exposure = 1.0;
+float exposure = 1.15;
 float environmentIntensity = 0.55;
 float environmentSpecularIntensity = 1.45;   // reflections keep most of their strength so metal still shines
 float directLightIntensity = 1.0;
 
 // studio environment colours (linear); tuned with an offline render of the same maths against real WoT
 // materials (Erlang Shen 3D style = mostly metal, CS-67 = painted) so both metal and paint look right
-float3 envSkyColor     = float3(0.72, 0.72, 0.72);
-float3 envHorizonColor = float3(0.85, 0.81, 0.76);
+float3 envSkyColor     = float3(0.70, 0.75, 0.84);   // slightly blue sky like tanks.gg / the game hangar
+float3 envHorizonColor = float3(0.80, 0.80, 0.80);
 float3 envGroundColor  = float3(0.12, 0.11, 0.10);
 float3 envSoftboxColor = float3(3.20, 3.05, 2.85);
 
 // key / side / fill / front lights, travel directions as in the classic shader (world space, Y up)
 float3 pbrKeyDir   = float3(0.12, -1.1, 0.55);
-float3 pbrKeyColor = float3(4.06, 3.99, 3.85);
+float3 pbrKeyColor = float3(3.95, 3.98, 4.02);
 float3 pbrSideDir   = float3(1.0, -0.5, 0.2);
-float3 pbrSideColor = float3(0.65, 0.625, 0.6);
+float3 pbrSideColor = float3(0.62, 0.63, 0.65);
 float3 pbrFillDir   = float3(-0.5, 0.1, 0.0);
 float3 pbrFillColor = float3(0.225, 0.25, 0.275);
 float3 pbrFrontDir   = float3(0.05, 0.0, 0.5);

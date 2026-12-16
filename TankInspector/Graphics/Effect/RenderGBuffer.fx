@@ -14,6 +14,10 @@ bool useNormalBC1 = true;
 bool usePBS = false;
 bool useAOMap = false;
 float detailPowerGloss = 0.35;
+// Details_map (WoT's shared micro-detail texture, tiled ~7x over the part): R = fine scratches/height (gloss and
+// albedo variation), G/B = a cast-steel grain normal map; it gives the armour its surface texture up close
+float detailPowerAlbedo = 0.11;
+float detailNormalStrength = 0.35;
 
 // 2D camouflage (customization camouflages): pattern texture whose RGBA channels weight 4 palette colours,
 // tiled over the part's UV, kept off excluded areas by excludeMaskAndAOMap.r
@@ -254,6 +258,11 @@ PS_OUT PixelShaderFunction(PS_IN input)
 	float3 color = 0;
 	bool armorMode = false;
 
+	float4 detailSample = float4(0.5, 0.5, 0.5, 0.0);
+	if(useMetallicDetail && !useArmor)
+		detailSample = tex2D(metallicDetailSampler, input.uv * detailUVTiling.xy);
+	float2 detailNormal = (detailSample.gb * 2.0 - 1.0) * detailNormalStrength * (useMetallicDetail && !useArmor ? 1.0 : 0.0);
+
 	if(useDiffuse)
 	{
 		float4 albedoSample = tex2D(diffuseSampler,input.uv);
@@ -303,11 +312,10 @@ PS_OUT PixelShaderFunction(PS_IN input)
 		}
 	}
 
-	if(useMetallicDetail)
+	if(useMetallicDetail && !armorMode)
 	{
-		// fine surface detail (the shared Details_map) only nudges the gloss
-		float detail = tex2D(metallicDetailSampler, input.uv * detailUVTiling.xy).r;
-		gloss = saturate(gloss + (detail - 0.5) * detailPowerGloss);
+		gloss = saturate(gloss + (detailSample.r - 0.5) * detailPowerGloss);
+		color *= 1.0 + (detailSample.r - 0.5) * 2.0 * detailPowerAlbedo;
 	}
 
 	float ao = 1.0;
@@ -332,7 +340,7 @@ PS_OUT PixelShaderFunction(PS_IN input)
 		{
 			float4 normalPackMap = tex2D(normalSampler, input.uv);
 			normalPackMap = 2.0f * normalPackMap - 1.0f;
-			normalMap = float3(normalPackMap.r, normalPackMap.g, normalPackMap.b);
+			normalMap = float3(normalPackMap.r + detailNormal.x, normalPackMap.g + detailNormal.y, normalPackMap.b);
 		}
 		else
 		{
@@ -340,7 +348,8 @@ PS_OUT PixelShaderFunction(PS_IN input)
 			if (alphaTestEnable && normalPackMap.r < alphaReference)
 				discard;
 			normalPackMap = 2.0f * normalPackMap - 1.0f;
-			normalMap = float3(normalPackMap.a, normalPackMap.g, sqrt(saturate(1 - normalPackMap.a*normalPackMap.a - normalPackMap.g*normalPackMap.g)));
+			float2 nxy = float2(normalPackMap.a, normalPackMap.g);
+			normalMap = float3(nxy + detailNormal, sqrt(saturate(1 - dot(nxy, nxy))));
 		}
 
 		normal = normalize(mul(normalMap, input.tangentToWorld));
