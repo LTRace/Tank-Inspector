@@ -225,3 +225,13 @@ spot-checked match the game XML.
 - Camouflage brightness: light palettes (winter, white and sand paints) were too bright under PBR. The texture
   detail factor may now only lift colours slightly (max 1.1x instead of 1.6x), palette colours are applied at 85%,
   and the brightest channel is capped at 0.55 linear albedo (about white paint).
+
+## Update 23: lighting closer to tanks.gg / the game
+- Side-by-side with tanks.gg the PBR hangar was about 1.5 stops too bright and flat: a strong uniform ambient
+  washed out the texture and normal-map detail. Rebalanced (checked with an offline render of the same maths on the
+  Tiger I): exposure 1.35 -> 1.0, ambient (environment) 0.55x, key light 1.4x, side/fill/front lights 0.5x, darker
+  ground bounce so undersides and lower hulls fall into shade, environment reflections kept at ~80% (separate
+  `environmentSpecularIntensity`) so metal still shines. Average tank brightness now matches its albedo instead of
+  being ~1.7x brighter.
+- Camouflage colours re-balanced for the new lighting (95% of the palette, cap 0.6).
+- The Camouflage box no longer shows empty: the list is one collection that is refilled, so "None" stays selected.

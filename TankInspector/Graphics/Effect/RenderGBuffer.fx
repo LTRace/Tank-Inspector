@@ -124,9 +124,9 @@ float3 ApplyCamouflage(float3 albedo, float2 uv)
 
 	// palette colours are paint colours; keep them in a physically sensible albedo range (bright white paint
 	// is ~0.55 linear) and a little below the raw palette, like the game's hangar
-	camo *= 0.85;
+	camo *= 0.95;
 	float peak = max(max(camo.r, camo.g), camo.b);
-	camo *= min(1.0, 0.55 / max(peak, 0.0001));
+	camo *= min(1.0, 0.6 / max(peak, 0.0001));
 
 	return lerp(albedo, camo * detail, coverage);
 }

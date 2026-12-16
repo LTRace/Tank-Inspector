@@ -273,19 +273,25 @@ namespace Smellyriver.TankInspector.UIComponents
 
         // ---- 2D camouflages ----------------------------------------------------------------------------
 
-        private List<CamouflageOption> _availableCamouflages = new List<CamouflageOption>();
-        public List<CamouflageOption> AvailableCamouflages
-        {
-            get => _availableCamouflages;
-            private set
-            {
-                _availableCamouflages = value;
-                this.RaisePropertyChanged(() => this.AvailableCamouflages);
-                this.RaisePropertyChanged(() => this.HasCamouflages);
-            }
-        }
+        // one collection for the lifetime of the view: replacing a ComboBox's ItemsSource dropped its selection
+        // (the box showed empty); the "None" entry stays in it and stays selected
+        private static readonly CamouflageOption NoCamouflage = new CamouflageOption { Name = "None", Item = null };
+        private readonly System.Collections.ObjectModel.ObservableCollection<CamouflageOption> _availableCamouflages
+            = new System.Collections.ObjectModel.ObservableCollection<CamouflageOption> { NoCamouflage };
+        public System.Collections.ObjectModel.ObservableCollection<CamouflageOption> AvailableCamouflages => _availableCamouflages;
 
         public bool HasCamouflages => _availableCamouflages.Count > 1;
+
+        private void SetCamouflageOptions(IEnumerable<CamouflageOption> options)
+        {
+            this.SelectedCamouflage = NoCamouflage;
+            while (_availableCamouflages.Count > 1)
+                _availableCamouflages.RemoveAt(_availableCamouflages.Count - 1);
+            foreach (var option in options)
+                _availableCamouflages.Add(option);
+            this.RaisePropertyChanged(() => this.HasCamouflages);
+            this.RaisePropertyChanged(() => this.SelectedCamouflage);
+        }
 
         private CamouflageOption _selectedCamouflage;
         public CamouflageOption SelectedCamouflage
@@ -317,11 +323,7 @@ namespace Smellyriver.TankInspector.UIComponents
 
         private void UpdateAvailableCamouflages()
         {
-            var none = new CamouflageOption { Name = "None", Item = null };
-            _selectedCamouflage = none;
-            this.Camouflage = null;
-            this.AvailableCamouflages = new List<CamouflageOption> { none };
-            this.RaisePropertyChanged(() => this.SelectedCamouflage);
+            this.SetCamouflageOptions(Enumerable.Empty<CamouflageOption>());
 
             var tank = _tank?.Tank;
             if (tank == null)
@@ -333,7 +335,7 @@ namespace Smellyriver.TankInspector.UIComponents
             // the camouflage list is read from the game files the first time; keep the UI responsive meanwhile
             System.Threading.Tasks.Task.Run(() =>
             {
-                var options = new List<CamouflageOption> { none };
+                var options = new List<CamouflageOption>();
                 try
                 {
                     var database = tank.Database;
@@ -358,12 +360,7 @@ namespace Smellyriver.TankInspector.UIComponents
                 {
                     if (request != _camouflageRequest)
                         return;
-                    this.AvailableCamouflages = options;
-                    _selectedCamouflage = options[0];
-                    this.RaisePropertyChanged(() => this.SelectedCamouflage);
-                    System.Windows.Threading.Dispatcher.CurrentDispatcher.BeginInvoke(
-                        new System.Action(() => this.RaisePropertyChanged(() => this.SelectedCamouflage)),
-                        System.Windows.Threading.DispatcherPriority.Background);
+                    this.SetCamouflageOptions(options);
                 }));
             });
         }
