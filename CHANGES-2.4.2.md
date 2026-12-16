@@ -222,3 +222,6 @@ spot-checked match the game XML.
   keeps it off excluded parts (tools, tracks, details); the base texture's light/dark detail is kept. Works with
   both PBR and classic lighting.
 - Cache version bumped (parts now store their camouflage size).
+- Camouflage brightness: light palettes (winter, white and sand paints) were too bright under PBR. The texture
+  detail factor may now only lift colours slightly (max 1.1x instead of 1.6x), palette colours are applied at 85%,
+  and the brightest channel is capped at 0.55 linear albedo (about white paint).

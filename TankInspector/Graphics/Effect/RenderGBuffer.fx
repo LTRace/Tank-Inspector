@@ -119,7 +119,14 @@ float3 ApplyCamouflage(float3 albedo, float2 uv)
 	float3 average = pow(abs(tex2Dbias(diffuseSampler, float4(uv, 0, 6)).rgb), 2.2);
 	float lum = dot(albedo, float3(0.3, 0.59, 0.11));
 	float avgLum = max(dot(average, float3(0.3, 0.59, 0.11)), 0.02);
-	float detail = clamp(lum / avgLum, 0.35, 1.6);
+	// detail may darken (dirt, gaps) but only lift a little, otherwise light paints glow
+	float detail = clamp(lum / avgLum, 0.35, 1.1);
+
+	// palette colours are paint colours; keep them in a physically sensible albedo range (bright white paint
+	// is ~0.55 linear) and a little below the raw palette, like the game's hangar
+	camo *= 0.85;
+	float peak = max(max(camo.r, camo.g), camo.b);
+	camo *= min(1.0, 0.55 / max(peak, 0.0001));
 
 	return lerp(albedo, camo * detail, coverage);
 }
