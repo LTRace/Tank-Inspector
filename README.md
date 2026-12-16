@@ -10,6 +10,7 @@ This is an updated version of [smellyriver/tankinspector](https://github.com/sme
 - **PBR HD models:** physically based lighting and the game's HD textures. The classic lighting is still available in Preferences.
 - **Collision model:** armour read from the game's new Havok armour files, with thickness in mm under the cursor.
 - **New camera:** full 360° orbit around the tank, **Left Ctrl + drag** (or middle mouse) to pan, double-click to re-centre.
+- **New zoom:** smooth zoom with no limit, so you can get right up close to the tank. Sniper view (Shift) zooms from 0.7x to 60x.
 - **Shell icons:** every shell type has its icon again, including premium ammo.
 - **More 3D styles:** re-paint styles like Snow Leopard and Winged Hussar now show up too.
 - **Tech tree filters:** options to hide 7x7 and Frontline tanks.
