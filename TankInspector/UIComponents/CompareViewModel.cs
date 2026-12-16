@@ -1,3 +1,4 @@
+using Smellyriver.TankInspector.Modeling;
 ﻿using Smellyriver.TankInspector.DataAnalysis;
 using Smellyriver.Wpf.Input;
 using System;
@@ -205,8 +206,9 @@ namespace Smellyriver.TankInspector.UIComponents
         internal CompareColumn(CompareViewModel owner, TankViewModelBase tank)
         {
             this.Tank = tank;
-            this.Name = tank.Tank?.Name ?? tank.Tank?.ShortName ?? "?";
-            this.Tier = tank.Tank == null ? string.Empty : RomanNumber(tank.Tank.Tier);
+            var info = tank.Tank as ITankInfo;
+            this.Name = info?.Name ?? info?.ShortName ?? "?";
+            this.Tier = info == null ? string.Empty : RomanNumber(info.Tier);
             this.RemoveCommand = new RelayCommand(() => owner.RemoveTank(this));
             this.MakeBaseCommand = new RelayCommand(() => owner.MakeBase(this));
             try
