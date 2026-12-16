@@ -228,6 +228,8 @@ namespace Smellyriver.TankInspector.UIComponents
 
         internal TankViewModelBase Tank { get; }
 
+        public object TankObject => this.Tank;
+
         public string Name { get; }
         public string Tier { get; }
         public string Configuration { get; }

@@ -250,6 +250,6 @@ spot-checked match the game XML.
   economy, battle, miscellaneous, including sub-items such as hull/turret armour).
 - The first column is the base; other cells are light green / red when better / worse than it (lower-is-better
   stats handled), stronger for bigger differences, using the same comparison logic as the reference-tank arrows.
-- "Add current tank" / "Add reference tank" add tanks with the configuration they have at that moment (modules,
+- Each column shows the tank picture. "Add current tank" / "Add reference tank" add tanks with the configuration they have at that moment (modules,
   equipment, crew, shell; shown under the name). Each column can be removed or made the base. Opening Compare the
   first time starts with the hangar tank and the reference tank. Esc closes it.

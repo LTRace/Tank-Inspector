@@ -4,10 +4,12 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:ui="clr-namespace:Smellyriver.TankInspector.UIComponents"
+             xmlns:design="clr-namespace:Smellyriver.TankInspector.Design"
              mc:Ignorable="d" PreviewKeyDown="UserControl_PreviewKeyDown" Focusable="True"
              d:DesignHeight="700" d:DesignWidth="1100">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <design:TankIconConverter x:Key="CompareTankIconConverter" />
         <Style x:Key="CompareButton" TargetType="Button">
             <Setter Property="Foreground" Value="White" />
             <Setter Property="Background" Value="#FF1E7E34" />
@@ -81,6 +83,9 @@
                                         <Border Width="190" Background="#FF2A2E33" Margin="0,0,2,2" Padding="8,6">
                                             <Grid>
                                                 <StackPanel Margin="0,0,22,0">
+                                                    <Image Source="{Binding TankObject, Converter={StaticResource CompareTankIconConverter}}"
+                                                           Height="62" Stretch="Uniform" HorizontalAlignment="Left" Margin="0,0,0,4"
+                                                           RenderOptions.BitmapScalingMode="HighQuality" />
                                                     <TextBlock Text="{Binding Name}" Foreground="White" FontWeight="Bold" FontSize="14" TextTrimming="CharacterEllipsis" />
                                                     <TextBlock Foreground="#FFAAB0B6" FontSize="11" TextTrimming="CharacterEllipsis">
                                                         <Run Text="Tier" /> <Run Text="{Binding Tier, Mode=OneWay}" />
