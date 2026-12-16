@@ -73,6 +73,8 @@ namespace Smellyriver.TankInspector
 
         public SettingsViewModel SettingsViewModel { get; }
 
+        public CompareViewModel CompareViewModel { get; }
+
         private readonly List<MainWindowOverlayViewModel> _popupViewModels;
 
         public IEnumerable<object> DatabaseVersions => Database.AvailableDatabaseKeys.Cast<object>();
@@ -205,6 +207,9 @@ namespace Smellyriver.TankInspector
 
             this.SettingsViewModel = new SettingsViewModel(this);
             this.RegisterPopupViewModel(this.SettingsViewModel);
+
+            this.CompareViewModel = new CompareViewModel(this);
+            this.RegisterPopupViewModel(this.CompareViewModel);
 
             this.ShowCreditsCommand = new RelayCommand(this.ShowCredits);
             this.DonateCommand = new RelayCommand(this.NavigateToDonatePage);

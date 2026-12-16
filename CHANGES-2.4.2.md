@@ -243,3 +243,13 @@ spot-checked match the game XML.
   seen on tanks.gg instead of looking smooth. Channels checked on the file from the client (2048x2048 RGBA8).
 - Colour: measured against tanks.gg screenshots of the same tank (BZT-70) Tank Inspector was ~15% darker and
   warmer. Exposure 1.0 -> 1.15, neutral key light instead of warm, slightly blue sky ambient.
+
+## Update 25: Compare tab
+- New **Compare** link (top-right menu) opens a side-by-side table like tanks.gg's Compare page: up to 4 tanks in
+  columns, every stat of the Data View in rows (fire power, maneuverability, mobility, survivability, scouting,
+  economy, battle, miscellaneous, including sub-items such as hull/turret armour).
+- The first column is the base; other cells are light green / red when better / worse than it (lower-is-better
+  stats handled), stronger for bigger differences, using the same comparison logic as the reference-tank arrows.
+- "Add current tank" / "Add reference tank" add tanks with the configuration they have at that moment (modules,
+  equipment, crew, shell; shown under the name). Each column can be removed or made the base. Opening Compare the
+  first time starts with the hangar tank and the reference tank. Esc closes it.

@@ -135,6 +135,8 @@
 
                         <Grid Margin="0,30,30,0" VerticalAlignment="Top" HorizontalAlignment="Right">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Top" HorizontalAlignment="Right">
+                                <Button Style="{StaticResource LinkButton}" Command="{Binding CompareViewModel.ShowCommand}" x:Uid="CompareLink" ToolTip="Compare tanks side by side">Compare</Button>
+                                <TextBlock> | </TextBlock>
                                 <Button Style="{StaticResource LinkButton}" Command="{Binding SettingsViewModel.ShowCommand}" x:Uid="SettingsLink" ToolTip="Change preference settings">Preferences</Button>
                                 <TextBlock> | </TextBlock>
                                 <Button Style="{StaticResource LinkButton}" Command="{Binding CreditsViewModel.ShowCommand}" x:Uid="AboutLink" ToolTip="Show information about Tank Inspector">About</Button>
@@ -238,6 +240,7 @@
                 </Grid>
 
                 <ui:CreditsView x:Name="CreditsView" DataContext="{Binding CreditsViewModel}"  Style="{StaticResource PopupFrame}" />
+                <ui:CompareView x:Name="CompareView" DataContext="{Binding CompareViewModel}" Style="{StaticResource PopupFrame}" />
                 <Grid IsHitTestVisible="True">
                     <ui:SettingsView x:Name="SettingsView" DataContext="{Binding SettingsViewModel}" Style="{StaticResource PopupFrame}" />
                 </Grid>

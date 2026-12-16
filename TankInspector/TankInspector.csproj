@@ -537,6 +537,10 @@
       <DependentUpon>CreditsView.xaml</DependentUpon>
     </Compile>
     <Compile Include="UIComponents\CreditsViewModel.cs" />
+    <Compile Include="UIComponents\CompareView.xaml.cs">
+      <DependentUpon>CompareView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="UIComponents\CompareViewModel.cs" />
     <Compile Include="UIComponents\DamagableComponentView.xaml.cs">
       <DependentUpon>DamagableComponentView.xaml</DependentUpon>
     </Compile>
@@ -767,6 +771,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="UIComponents\CompactShellView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="UIComponents\CompareView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

@@ -34,6 +34,9 @@ namespace Smellyriver.TankInspector.UIComponents
         }
 
         private DataViewModel[] _allDataViewModels;
+
+        /// <summary>The Data View's stat groups in display order (also used by the Compare table).</summary>
+        public IEnumerable<DataViewModel> AllDataGroups => _allDataViewModels ?? new DataViewModel[0];
         private List<DataItem> _allDataItems;
         private List<ComplexDataItemViewModel> _allComplexDataItemVMs;
         private Dictionary<DetailedDataRelatedComponentType, List<DataItem>> _dataItemComponentRelationships;
