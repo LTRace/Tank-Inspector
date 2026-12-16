@@ -102,7 +102,6 @@ namespace Smellyriver.TankInspector.Modeling
                 case "exhaust":
                 case "fakeTurrets":
                 case "emblemSlots":
-                case "camouflage":
                 case "animateEmblemSlots":
                 case "AODecals": //?
                 case "turretHardPoints":

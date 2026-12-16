@@ -165,7 +165,6 @@ namespace Smellyriver.TankInspector.Modeling
                 case "effects":
                 case "tags":
                 case "groundWave":
-                case "camouflage":
                     return false;
                 default:
                     if (base.DeserializeSection(name, reader))

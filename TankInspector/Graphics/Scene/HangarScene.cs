@@ -184,6 +184,75 @@ namespace Smellyriver.TankInspector.Graphics.Scene
         public static readonly DependencyProperty ChassisProperty =
             DependencyProperty.Register("Chassis", typeof(Model), typeof(HangarScene), new PropertyMetadata(null));
 
+        /// <summary>The 2D camouflage (CamouflageItem) to paint on hull, turret and gun; null for none.</summary>
+        public object Camouflage
+        {
+            get => GetValue(CamouflageProperty);
+            set => SetValue(CamouflageProperty, value);
+        }
+
+        public static readonly DependencyProperty CamouflageProperty =
+            DependencyProperty.Register("Camouflage", typeof(object), typeof(HangarScene), new PropertyMetadata(null));
+
+        private readonly Dictionary<string, ModelTexture> _camouflageTextures = new Dictionary<string, ModelTexture>();
+
+        private ModelTexture GetCamouflageTexture(Model part, string path)
+        {
+            if (_camouflageTextures.TryGetValue(path, out var texture))
+                return texture;
+            try
+            {
+                texture = _textureManager.LoadTexture(part.Database.PackageDatabase, path, Renderer.Device);
+            }
+            catch (Exception ex)
+            {
+                Log.Info($"camouflage texture {path} could not be loaded: {ex.Message}");
+                texture = null;
+            }
+            _camouflageTextures[path] = texture;   // also remember failures, so they aren't retried every frame
+            return texture;
+        }
+
+        private static float SrgbToLinear(byte value) => (float)Math.Pow(value / 255.0, 2.2);
+
+        /// <summary>Sets the camouflage shader values for one part (HULL, TURRET or GUN); the chassis never gets one.</summary>
+        private void ApplyCamouflage(Effect effect, Model part, string partKey)
+        {
+            var use = false;
+            try
+            {
+                var item = this.Camouflage as CamouflageItem;
+                var module = part?.ModelObject as Smellyriver.TankInspector.Modeling.Module;
+                if (item != null && module?.Camouflage != null && partKey != null && ModelType == Model.ModelType.Undamaged
+                    && item.Palettes.Count > 0)
+                {
+                    var tiling = item.GetTiling(part.TankObject as Smellyriver.TankInspector.Modeling.Tank, module.Camouflage);
+                    var texture = tiling == null ? null : this.GetCamouflageTexture(part, item.Texture);
+                    if (texture?.Texture != null)
+                    {
+                        Renderer.Device.SetTexture(5, texture.Texture);
+                        effect.SetValue("camoTiling", new Vector4((float)tiling[0], (float)tiling[1], (float)tiling[2], (float)tiling[3]));
+                        item.Rotation.TryGetValue(partKey, out var rotation);
+                        effect.SetValue("camoRotation", (float)rotation);
+
+                        var palette = item.Palettes[0];
+                        for (var i = 0; i < 4; ++i)
+                        {
+                            var c = palette[i];
+                            effect.SetValue("camoColor" + i, new Vector4(SrgbToLinear(c[0]), SrgbToLinear(c[1]), SrgbToLinear(c[2]), c[3] / 255.0f));
+                        }
+                        use = true;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Info("camouflage not applied: " + ex.Message);
+                use = false;
+            }
+            effect.SetValue("useCamouflage", use);
+        }
+
         public Model Hull
         {
             get => (Model)GetValue(HullProperty);
@@ -863,24 +932,28 @@ namespace Smellyriver.TankInspector.Graphics.Scene
             _turretTrans = Matrix.Identity * Matrix.RotationY((float)DxUtils.ConvertDegreesToRadians(-TurretYaw));
             _renderGBufferEffect.SetValue("world", _turretTrans * TrackBallTransform);
 
+            this.ApplyCamouflage(_renderGBufferEffect, Turret, "TURRET");
             if (_turretMesh != null)
                 _turretMesh.Render(_renderGBufferEffect, ref triangleCount, ModelType);
 
             _gunTrans = Matrix.RotationX((float)DxUtils.ConvertDegreesToRadians(-GunPitch)) * Matrix.Translation(GunPosition) * _turretTrans;
             _renderGBufferEffect.SetValue("world", _gunTrans * TrackBallTransform);
 
+            this.ApplyCamouflage(_renderGBufferEffect, Gun, "GUN");
             if (_gunMesh != null)
                 _gunMesh.Render(_renderGBufferEffect, ref triangleCount, ModelType);
 
             _hullTrans = Matrix.Translation(-TurretPosition);
             _renderGBufferEffect.SetValue("world", _hullTrans * TrackBallTransform);
 
+            this.ApplyCamouflage(_renderGBufferEffect, Hull, "HULL");
             if (_hullMesh != null)
                 _hullMesh.Render(_renderGBufferEffect, ref triangleCount, ModelType);
 
             _chassisTrans = _hullTrans * Matrix.Translation(-HullPosition);
             _renderGBufferEffect.SetValue("world", _chassisTrans * TrackBallTransform);
 
+            this.ApplyCamouflage(_renderGBufferEffect, Chassis, null);
             if (_chassisMesh != null)
                 _chassisMesh.Render(_renderGBufferEffect, ref triangleCount, ModelType);
 
@@ -1071,18 +1144,21 @@ namespace Smellyriver.TankInspector.Graphics.Scene
             _renderGBufferEffect.SetValue("world", _turretTrans * TrackBallTransform);
             _renderGBufferEffect.SetValue("maxAnisotropy", ApplicationSettings.Default.AnisotropicFilterLevel);
 
+            this.ApplyCamouflage(_renderGBufferEffect, Turret, "TURRET");
             if (_turretMesh != null)
                 _turretMesh.Render(_renderGBufferEffect, ref triangleCount, ModelType);
 
             _gunTrans = Matrix.RotationX((float)DxUtils.ConvertDegreesToRadians(-GunPitch)) * Matrix.Translation(GunPosition) * _turretTrans;
             _renderGBufferEffect.SetValue("world", _gunTrans * TrackBallTransform);
 
+            this.ApplyCamouflage(_renderGBufferEffect, Gun, "GUN");
             if (_gunMesh != null)
                 _gunMesh.Render(_renderGBufferEffect, ref triangleCount, ModelType);
 
             _hullTrans = Matrix.Translation(-TurretPosition);
             _renderGBufferEffect.SetValue("world", _hullTrans * TrackBallTransform);
 
+            this.ApplyCamouflage(_renderGBufferEffect, Hull, "HULL");
             if (_hullMesh != null)
                 _hullMesh.Render(_renderGBufferEffect, ref triangleCount, ModelType);
 
@@ -1093,6 +1169,7 @@ namespace Smellyriver.TankInspector.Graphics.Scene
             //device.SetRenderState(RenderState.AlphaRef,1);
             //device.SetRenderState(RenderState.AlphaFunc, Compare.Greater);
             
+            this.ApplyCamouflage(_renderGBufferEffect, Chassis, null);
             if (_chassisMesh != null)
                 _chassisMesh.Render(_renderGBufferEffect, ref triangleCount, ModelType);
 

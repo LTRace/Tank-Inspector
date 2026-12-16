@@ -103,6 +103,19 @@ namespace Smellyriver.TankInspector.Modeling
 
         public LocalizationDatabase TextData { get; }
 
+        private CamouflageDatabase _camouflages;
+        private readonly object _camouflagesLock = new object();
+
+        /// <summary>All 2D camouflages of the client, read from scripts.pkg the first time they're needed.</summary>
+        public CamouflageDatabase Camouflages
+        {
+            get
+            {
+                lock (_camouflagesLock)
+                    return _camouflages ?? (_camouflages = CamouflageDatabase.Load(this.RootPath));
+            }
+        }
+
         public string RootPath { get; }
 
         public bool IsFullyLoaded { get; private set; }

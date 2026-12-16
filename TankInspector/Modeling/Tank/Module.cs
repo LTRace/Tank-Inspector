@@ -25,6 +25,11 @@ namespace Smellyriver.TankInspector.Modeling
 
         private double _weight;
 
+        private PartCamouflage _camouflage;
+
+        /// <summary>Camouflage sizing info of this part (hull, turret, gun), null if the part has none.</summary>
+        public PartCamouflage Camouflage => _camouflage;
+
         [Stat("Weight", DataAnalysis.ComparisonMode.Plain)]
         public double Weight
         {
@@ -62,6 +67,11 @@ namespace Smellyriver.TankInspector.Modeling
 
                 case "weight":
                     reader.Read(out _weight);
+                    return true;
+
+                case "camouflage":
+                    _camouflage = new PartCamouflage();
+                    _camouflage.Deserialize(reader);
                     return true;
 
                 default:

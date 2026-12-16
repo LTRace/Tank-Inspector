@@ -144,7 +144,6 @@ namespace Smellyriver.TankInspector.Modeling
                 case "physicsShape":
                 case "icon":
                 case "stickers":
-                case "camouflage":
                 case "turretRotatorSound":
                 case "turretRotatorSoundManual":
                 case "turretRotatorSoundGear":

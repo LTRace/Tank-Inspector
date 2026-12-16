@@ -201,6 +201,7 @@
                     Gun ="{Binding DataContext.Gun, Source={StaticResource ProxyElement}}"
                     GunPosition ="{Binding DataContext.GunPosition,Source={StaticResource ProxyElement},Converter={StaticResource SharpDXConverter}}"            
                     Chassis ="{Binding DataContext.Chassis, Source={StaticResource ProxyElement}}"
+                    Camouflage ="{Binding DataContext.Camouflage, Source={StaticResource ProxyElement}}"
                     RegularArmorSpectrumStops="{Binding DataContext.RegularArmorSpectrumStops, Source={StaticResource ProxyElement}}"
                     SpacingArmorSpectrumStops="{Binding DataContext.SpacingArmorSpectrumStops, Source={StaticResource ProxyElement}}"
                     RegularArmorValueSelectionBegin="{Binding DataContext.RegularArmorValueSelectionBegin, Source={StaticResource ProxyElement}}"

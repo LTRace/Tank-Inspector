@@ -209,3 +209,16 @@ spot-checked match the game XML.
   icons on a bigger canvas with the tank drawn on the right, so in the tech tree the icon sat on top of the name.
   Icons that are larger than a standard icon (MS-1 is the reference) or have the tank pushed far right are now
   trimmed to the tank and scaled to fit the standard icon box. Ordinary icons are untouched.
+
+## Update 22: 2D camouflages
+- New **Camouflage** dropdown in the hangar (next to 3D Style) listing every 2D camouflage the game allows on the
+  tank: all of `scripts/item_defs/customization/camouflages` (1,695 camouflages; nation, tag and tier filters as in
+  the game; `list.xml` and China-only files skipped), sorted by season and name. Loaded in the background the first
+  time.
+- Pattern size follows the game: for "relative" tiling the part's UV square is `aoTextureSize / density` metres
+  (from the hull/turret/gun `<camouflage>` section of the tank) and the camouflage factor is the pattern size in
+  metres; per-part rotation is applied. Hull, turret and gun get the camouflage, the chassis never does.
+- Shader: the pattern's RGBA channels weight the palette's 4 colours (alpha = coverage); `excludeMaskAndAOMap.r`
+  keeps it off excluded parts (tools, tracks, details); the base texture's light/dark detail is kept. Works with
+  both PBR and classic lighting.
+- Cache version bumped (parts now store their camouflage size).

@@ -128,6 +128,7 @@ namespace Smellyriver.TankInspector.UIComponents
                 _tank = value;
 
                 this.UpdateAvailableStyles();
+                this.UpdateAvailableCamouflages();
 
                 TankRebind(value, HullProperty);
                 TankRebind(value, TurretProperty);
@@ -268,6 +269,103 @@ namespace Smellyriver.TankInspector.UIComponents
                     TankRebind(_tank, ChassisProperty);
                 }
             }
+        }
+
+        // ---- 2D camouflages ----------------------------------------------------------------------------
+
+        private List<CamouflageOption> _availableCamouflages = new List<CamouflageOption>();
+        public List<CamouflageOption> AvailableCamouflages
+        {
+            get => _availableCamouflages;
+            private set
+            {
+                _availableCamouflages = value;
+                this.RaisePropertyChanged(() => this.AvailableCamouflages);
+                this.RaisePropertyChanged(() => this.HasCamouflages);
+            }
+        }
+
+        public bool HasCamouflages => _availableCamouflages.Count > 1;
+
+        private CamouflageOption _selectedCamouflage;
+        public CamouflageOption SelectedCamouflage
+        {
+            get => _selectedCamouflage;
+            set
+            {
+                if (value == null || value == _selectedCamouflage)
+                    return;
+                _selectedCamouflage = value;
+                this.RaisePropertyChanged(() => this.SelectedCamouflage);
+                this.Camouflage = value.Item;
+            }
+        }
+
+        private object _camouflage;
+        /// <summary>The CamouflageItem drawn on the tank (null = none). Read by the hangar scene.</summary>
+        public object Camouflage
+        {
+            get => _camouflage;
+            private set
+            {
+                _camouflage = value;
+                this.RaisePropertyChanged(() => this.Camouflage);
+            }
+        }
+
+        private int _camouflageRequest;
+
+        private void UpdateAvailableCamouflages()
+        {
+            var none = new CamouflageOption { Name = "None", Item = null };
+            _selectedCamouflage = none;
+            this.Camouflage = null;
+            this.AvailableCamouflages = new List<CamouflageOption> { none };
+            this.RaisePropertyChanged(() => this.SelectedCamouflage);
+
+            var tank = _tank?.Tank;
+            if (tank == null)
+                return;
+
+            var request = ++_camouflageRequest;
+            var dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
+
+            // the camouflage list is read from the game files the first time; keep the UI responsive meanwhile
+            System.Threading.Tasks.Task.Run(() =>
+            {
+                var options = new List<CamouflageOption> { none };
+                try
+                {
+                    var database = tank.Database;
+                    var text = database.TextData;
+                    var items = database.Camouflages.GetAvailable(tank);
+                    var named = items.Select(i => new CamouflageOption
+                                     {
+                                         Item = i,
+                                         Name = CamouflageOption.MakeName(text, i),
+                                     })
+                                     .OrderBy(o => o.SeasonOrder)
+                                     .ThenBy(o => o.Name, System.StringComparer.CurrentCultureIgnoreCase)
+                                     .ToList();
+                    options.AddRange(named);
+                }
+                catch (System.Exception)
+                {
+                    // camouflages are cosmetic: never let them break loading a tank
+                }
+
+                dispatcher.BeginInvoke(new System.Action(() =>
+                {
+                    if (request != _camouflageRequest)
+                        return;
+                    this.AvailableCamouflages = options;
+                    _selectedCamouflage = options[0];
+                    this.RaisePropertyChanged(() => this.SelectedCamouflage);
+                    System.Windows.Threading.Dispatcher.CurrentDispatcher.BeginInvoke(
+                        new System.Action(() => this.RaisePropertyChanged(() => this.SelectedCamouflage)),
+                        System.Windows.Threading.DispatcherPriority.Background);
+                }));
+            });
         }
 
         private void UpdateAvailableStyles()
@@ -533,6 +631,53 @@ namespace Smellyriver.TankInspector.UIComponents
             _commandBindings = commandBindings;
             this.Fov = 75;
         }
+    }
+
+    /// <summary>One entry of the hangar's camouflage picker.</summary>
+    public sealed class CamouflageOption
+    {
+        public string Name { get; set; }
+
+        /// <summary>The CamouflageItem, or null for "None".</summary>
+        public object Item { get; set; }
+
+        internal int SeasonOrder
+        {
+            get
+            {
+                switch ((this.Item as CamouflageItem)?.Season?.ToLowerInvariant())
+                {
+                    case null: return -1;
+                    case "summer": return 0;
+                    case "winter": return 1;
+                    case "desert": return 2;
+                    default: return 3;
+                }
+            }
+        }
+
+        internal static string MakeName(LocalizationDatabase text, CamouflageItem item)
+        {
+            string name = null;
+            if (!string.IsNullOrEmpty(item.UserString))
+            {
+                var localized = text.GetText(item.UserString);
+                if (!string.IsNullOrWhiteSpace(localized) && !localized.StartsWith("$missing") && !localized.StartsWith("#"))
+                    name = localized.Trim();
+            }
+            if (name == null)
+                name = System.IO.Path.GetFileNameWithoutExtension(item.Texture ?? ("#" + item.Id)).Replace('_', ' ');
+
+            switch (item.Season?.ToLowerInvariant())
+            {
+                case "summer": return name + " (Summer)";
+                case "winter": return name + " (Winter)";
+                case "desert": return name + " (Desert)";
+                default: return name;
+            }
+        }
+
+        public override string ToString() => this.Name;
     }
 
     /// <summary>One entry of the hangar's 3D style picker.</summary>

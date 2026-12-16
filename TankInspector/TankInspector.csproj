@@ -478,6 +478,8 @@
     <Compile Include="Modeling\Tank\IHasArmor.cs" />
     <Compile Include="Modeling\Tank\LODVisual.cs" />
     <Compile Include="Modeling\Tank\ModelInfo.cs" />
+    <Compile Include="Modeling\Tank\PartCamouflage.cs" />
+    <Compile Include="Modeling\Customization\CamouflageDatabase.cs" />
     <Compile Include="Modeling\Tank\HierachyInfo.cs" />
     <Compile Include="Modeling\Additional\RegularBattleTierRule.cs" />
     <Compile Include="Modeling\Tank\HandSide.cs" />
