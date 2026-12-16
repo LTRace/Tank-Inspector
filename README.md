@@ -11,6 +11,7 @@ This is an updated version of [smellyriver/tankinspector](https://github.com/sme
 - **Collision model:** armour read from the game's new Havok armour files, with thickness in mm under the cursor.
 - **New camera:** full 360° orbit around the tank, **Left Ctrl + drag** (or middle mouse) to pan, double-click to re-centre.
 - **Shell icons:** every shell type has its icon again, including premium ammo.
+- **More 3D styles:** re-paint styles like Snow Leopard and Winged Hussar now show up too.
 - **Tech tree filters:** options to hide 7x7 and Frontline tanks.
 - **Quit** link in the top menu.
 - **Stability and speed:** many crashes, freezes and missing-model bugs fixed, plus faster loading and a 64-bit build.
