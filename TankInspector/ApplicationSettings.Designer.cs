@@ -183,6 +183,18 @@ namespace Smellyriver.TankInspector {
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        public bool NewZoomEnabled {
+            get {
+                return ((bool)(this["NewZoomEnabled"]));
+            }
+            set {
+                this["NewZoomEnabled"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
         public bool PbrLightingEnabled {
             get {
                 return ((bool)(this["PbrLightingEnabled"]));

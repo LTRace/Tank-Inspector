@@ -88,6 +88,16 @@ namespace Smellyriver.TankInspector.UIComponents
             }
         }
 
+        public bool NewZoomEnabled
+        {
+            get => ApplicationSettings.Default.NewZoomEnabled;
+            set
+            {
+                ApplicationSettings.Default.NewZoomEnabled = value;
+                ApplicationSettings.Default.Save();
+            }
+        }
+
         public bool PbrLightingEnabled
         {
             get => ApplicationSettings.Default.PbrLightingEnabled;

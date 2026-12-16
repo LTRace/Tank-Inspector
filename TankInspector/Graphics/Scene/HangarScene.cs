@@ -559,7 +559,32 @@ namespace Smellyriver.TankInspector.Graphics.Scene
         {
             _view = Matrix.LookAtLH(this.CameraPosition, _targetPosition, Vector3.UnitY);
             _invView = Matrix.Invert(_view);
+            if (_width > 0 && _height > 0)
+                _proj = this.CreateProjection(_width, _height);
             _viewProj = Matrix.Multiply(_view, _proj);
+        }
+
+        // sniper view: the camera stays put and Zoom is the scope magnification (narrower field of view)
+        private const float SniperCameraDistance = 14.0f;
+
+        private Matrix CreateProjection(int width, int height)
+        {
+            var fov = (float)Math.PI / 4.0f;
+            var near = 0.1f;
+
+            var zoom = Math.Max(this.Zoom, 0.01);
+            if (this.CameraMode == CameraMode.Sniper)
+            {
+                fov = (float)(2.0 * Math.Atan(Math.Tan(Math.PI / 8.0) / zoom));
+            }
+            else
+            {
+                // let the camera get really close without the near plane cutting into the tank
+                var distance = 14.0 / zoom;
+                near = (float)Math.Max(0.002, Math.Min(0.1, distance * 0.02));
+            }
+
+            return Matrix.PerspectiveFovLH(fov, (float)width / (float)height, near, 707.0f);
         }
 
         public Vector3 LookDirection
@@ -594,6 +619,7 @@ namespace Smellyriver.TankInspector.Graphics.Scene
         private void OnCameraModeChanged(CameraMode oldMode,CameraMode newMode)
         {
             const float animationSpeed = 25.0f;
+            this.UpdateView();
             if(newMode == CameraMode.TrackBall)
             {
                 if (_targetPosition != Vector3.Zero)
@@ -688,7 +714,9 @@ namespace Smellyriver.TankInspector.Graphics.Scene
             {
                 var dir = _shotPosition-_targetPosition;
                 dir.Normalize();
-                return _targetPosition + dir*14.0f / (float)Zoom;
+                if (this.CameraMode == CameraMode.Sniper)
+                    return _targetPosition + dir * SniperCameraDistance;
+                return _targetPosition + dir*14.0f / (float)Math.Max(Zoom, 0.01);
             }  
         }
 
@@ -713,7 +741,7 @@ namespace Smellyriver.TankInspector.Graphics.Scene
         {
             _view = Matrix.LookAtLH(this.CameraPosition, _targetPosition, Vector3.UnitY);
             _invView = Matrix.Invert(_view);
-            _proj = Matrix.PerspectiveFovLH((float)Math.PI / 4.0f , (float)width / (float)height, 0.1f, 707.0f);
+            _proj = this.CreateProjection(width, height);
             _viewProj = Matrix.Multiply(_view, _proj);
         }
 
@@ -770,7 +798,7 @@ namespace Smellyriver.TankInspector.Graphics.Scene
             var device = Renderer.Device;
             this.SelectLightingEffects();
 
-            var proj = Matrix.PerspectiveFovLH((float)Math.PI / 4.0f, (float)width / (float)height, 0.1f, 707.0f);
+            var proj = this.CreateProjection(width, height);
             var viewProj = Matrix.Multiply(_view, proj);
 
             var normalMap = new Texture(device, width, height, 1, Usage.RenderTarget, Format.A16B16G16R16F, Pool.Default);

@@ -194,3 +194,12 @@ spot-checked match the game XML.
   vehicle tier in the battle, so it now never goes above XI: tier X shows X–XI, tier XI shows XI, tier IX IX–XI.
   Old per-tank rules are also kept at or above the tank's own tier. Added tier XI rules; cache version bumped.
 - The Battle Tiers tooltip text no longer mentions tier XII battles.
+
+## Update 20: zoom
+- **New Zoom** option (Preferences → Garage, on by default): mouse-wheel zoom moves in small, even steps (12% per
+  notch, in log space) and glides smoothly, with no practical limit, so the camera can go right up to the tank
+  (camera distance down to 7 mm; the near clip plane shrinks with it so close-ups aren't cut off). Turning it off
+  restores the original inertia zoom (0.2x - 2x).
+- **Sniper view** (Shift): the scope now has 9 steps, 0.7x, 1x, 2x, 4x, 8x, 16x, 25x, 40x and 60x, one per wheel
+  notch, starting at 2x. Magnification is done like a real scope, by narrowing the field of view from a fixed
+  camera position, so high zoom never puts the camera inside the tank. Mouse aim gets finer as the zoom goes up.

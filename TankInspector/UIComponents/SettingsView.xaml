@@ -221,6 +221,16 @@
                                 </CheckBox.ToolTip>
                             </CheckBox>
                         </Grid>
+                        <Grid Height="25">
+                            <CheckBox IsChecked="{Binding NewZoomEnabled, Mode=TwoWay}" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                <TextBlock>New Zoom (smooth, no zoom limit)</TextBlock>
+                                <CheckBox.ToolTip>
+                                    <ToolTip>
+                                        Smooth mouse-wheel zoom with many more steps and no limit, so you can zoom right up to the tank. Turn it off for Tank Inspector's original zoom.
+                                    </ToolTip>
+                                </CheckBox.ToolTip>
+                            </CheckBox>
+                        </Grid>
                         <UniformGrid Columns="1" Height="175" VerticalAlignment="Top">
                             <TextBlock x:Uid="WhenChangingVehicle" FontWeight="Bold">When changing vehicle:</TextBlock>
                             <CheckBox IsChecked="{Binding AutoLoadEliteConfigEnabled, Mode=TwoWay}" HorizontalAlignment="Left" VerticalAlignment="Top">

@@ -94,11 +94,29 @@ namespace Smellyriver.TankInspector.UIComponents
             CompositionTarget.Rendering -= CompositionTarget_Rendering;
         }
 
+        // sniper scope magnifications, one per mouse-wheel notch
+        private static readonly double[] SniperZoomSteps = { 0.7, 1, 2, 4, 8, 16, 25, 40, 60 };
+        private const int SniperZoomStartStep = 2;   // 2x, like the game
+        private int _sniperZoomStep = SniperZoomStartStep;
+        private double _sniperZoom = SniperZoomSteps[SniperZoomStartStep];
+
 	    private void CompositionTarget_Rendering(object sender, EventArgs e)
         {
             var thisTime = DateTime.Now;
-            _trackball.UpdateInertia((thisTime - _lastTime).TotalSeconds);
+            var deltaTime = (thisTime - _lastTime).TotalSeconds;
+            _trackball.SmoothZoomEnabled = ApplicationSettings.Default.NewZoomEnabled;
+            _trackball.UpdateInertia(deltaTime);
             _lastTime = thisTime;
+
+            // glide to the selected scope step (in log space, so 40x -> 60x feels like 2x -> 4x)
+            var targetSniperZoom = SniperZoomSteps[_sniperZoomStep];
+            if (_sniperZoom != targetSniperZoom)
+            {
+                var t = 1.0 - Math.Exp(-12.0 * Math.Max(deltaTime, 0.0));
+                _sniperZoom *= Math.Pow(targetSniperZoom / _sniperZoom, t);
+                if (Math.Abs(_sniperZoom / targetSniperZoom - 1.0) < 0.002)
+                    _sniperZoom = targetSniperZoom;
+            }
 
             Transform = _trackball.Transform;
             LookDirection = _trackball.LookDirection;
@@ -106,7 +124,7 @@ namespace Smellyriver.TankInspector.UIComponents
 
             if (CameraMode == CameraMode.Sniper)
             {
-                Zoom = _trackball.ZoomFactor * 2;
+                Zoom = _sniperZoom;
             }
             else
             {
@@ -169,7 +187,9 @@ namespace Smellyriver.TankInspector.UIComponents
 
                 if (!this.IsfristSniperFrame)
                 {
-                    _trackball.TrackLook(new Point(point.X - _lastPoint.X, point.Y - _lastPoint.Y));
+                    // the higher the scope zoom, the finer the aim (same feel as before at 2x)
+                    var sensitivity = 2.0 / Math.Max(_sniperZoom, 0.7);
+                    _trackball.TrackLook(new Point((point.X - _lastPoint.X) * sensitivity, (point.Y - _lastPoint.Y) * sensitivity));
                 }
                 else
                 {
@@ -200,6 +220,9 @@ namespace Smellyriver.TankInspector.UIComponents
         {
             if (newMode == CameraMode.Sniper)
             {
+                // every time the scope opens it starts at 2x
+                _sniperZoomStep = SniperZoomStartStep;
+                _sniperZoom = SniperZoomSteps[SniperZoomStartStep];
                 // the sniper view aims from the gun; a panned tank would put it off target
                 _trackball.TrackEnd();
                 _trackball.PanEnd();
@@ -211,9 +234,17 @@ namespace Smellyriver.TankInspector.UIComponents
 
         private void captureBorder_MouseWheel(object sender, MouseWheelEventArgs e)
         {
+            if (CameraMode == CameraMode.Sniper)
+            {
+                // one scope step per wheel notch
+                var notches = e.Delta / 120;
+                if (notches == 0)
+                    notches = Math.Sign(e.Delta);
+                _sniperZoomStep = Math.Max(0, Math.Min(SniperZoomSteps.Length - 1, _sniperZoomStep + notches));
+                return;
+            }
 
             _trackball.Zoom(e.Delta);
-     
         }
 
         /// <summary>   

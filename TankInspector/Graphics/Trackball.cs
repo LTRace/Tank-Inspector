@@ -79,6 +79,32 @@ namespace Smellyriver.TankInspector.Graphics
         private readonly InertiaValue _pitchInertia = new InertiaValue(-37.364639593462712, double.MaxValue, double.MinValue, 2, 6.0, double.MaxValue);
         private readonly InertiaValue _zoomInertia = new InertiaValue(1.4,2,0.2,10,0.5,2);
 
+        // "New Zoom": each wheel notch multiplies the zoom by a fixed step and the view glides there
+        private const double SmoothZoomStep = 1.12;          // per wheel notch (120)
+        private const double SmoothZoomMin = 0.2;
+        private const double SmoothZoomMax = 2000.0;         // camera 14/2000 = 7 mm from the orbit point
+        private const double SmoothZoomSpeed = 14.0;         // how fast the view catches up (1/s)
+        private double _smoothZoom = 1.4;
+        private double _smoothZoomTarget = 1.4;
+
+        /// <summary>Use the smooth, unlimited zoom instead of the original inertia zoom (0.2 - 2).</summary>
+        public bool SmoothZoomEnabled
+        {
+            get => _smoothZoomEnabled;
+            set
+            {
+                if (_smoothZoomEnabled == value)
+                    return;
+                _smoothZoomEnabled = value;
+                // carry the current zoom over so switching the option doesn't make the view jump
+                if (value)
+                    _smoothZoom = _smoothZoomTarget = _zoomInertia.Value;
+                else
+                    _zoomInertia.Reset(Math.Max(0.2, Math.Min(2.0, _smoothZoom)));
+            }
+        }
+        private bool _smoothZoomEnabled;
+
 
         private Vector3D _lookDirection = new Vector3D(0, 0, 1);
 
@@ -147,6 +173,12 @@ namespace Smellyriver.TankInspector.Graphics
                 }
             }
 
+            public void Reset(double value)
+            {
+                Value = value;
+                _impulse = 0;
+            }
+
             public void Push(double impulse)
             {
                 _impulse = impulse / _inertia;
@@ -178,6 +210,15 @@ namespace Smellyriver.TankInspector.Graphics
             _yawInertia.UpdateInertia(delta);
             _pitchInertia.UpdateInertia(delta);
             _zoomInertia.UpdateInertia(delta);
+
+            if (_smoothZoomEnabled && _smoothZoom != _smoothZoomTarget)
+            {
+                // glide in log space so every step feels the same, close up or far away
+                var t = 1.0 - Math.Exp(-SmoothZoomSpeed * Math.Max(delta, 0.0));
+                _smoothZoom *= Math.Pow(_smoothZoomTarget / _smoothZoom, t);
+                if (Math.Abs(_smoothZoom / _smoothZoomTarget - 1.0) < 0.001)
+                    _smoothZoom = _smoothZoomTarget;
+            }
         }
 
         /// <summary>
@@ -188,7 +229,7 @@ namespace Smellyriver.TankInspector.Graphics
 
 	    public double YawFactor => _yawInertia.Value;
 
-	    public double ZoomFactor => _zoomInertia.Value;
+	    public double ZoomFactor => _smoothZoomEnabled ? _smoothZoom : _zoomInertia.Value;
 
 	    public Vector3D LookDirection => _lookDirection;
 
@@ -227,6 +268,13 @@ namespace Smellyriver.TankInspector.Graphics
 
         public void Zoom(int delta)
         {
+            if (_smoothZoomEnabled)
+            {
+                _smoothZoomTarget *= Math.Pow(SmoothZoomStep, delta / 120.0);
+                _smoothZoomTarget = Math.Max(SmoothZoomMin, Math.Min(SmoothZoomMax, _smoothZoomTarget));
+                return;
+            }
+
             _zoomInertia.Push((double)(delta) / 500);
         }
 
@@ -289,7 +337,7 @@ namespace Smellyriver.TankInspector.Graphics
             var dy = currentPosition.Y - _panPreviousPosition.Y;
             _panPreviousPosition = currentPosition;
 
-            var distance = 14.0 / Math.Max(_zoomInertia.Value, 0.01);
+            var distance = 14.0 / Math.Max(this.ZoomFactor, 0.01);
             var worldPerPixel = 2.0 * distance * Math.Tan(Math.PI / 8.0) / height;
 
             // screen-space move (camera looks along +Z with +Y up), taken back into model space through the rotation
