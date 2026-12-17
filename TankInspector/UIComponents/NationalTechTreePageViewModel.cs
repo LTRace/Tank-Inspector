@@ -52,14 +52,18 @@ namespace Smellyriver.TankInspector.UIComponents
         /// <summary>Things that aren't playable tanks: coastal bunkers / pillboxes, the Spectator (observer),
         /// map-training dummies and environment objects.</summary>
         internal static bool IsNonTankVehicle(Tank tank)
-            => HasTag(tank, "bunkerTurret", "observer", "maps_training", "spawned")
+            => HasTag(tank, "bunkerTurret", "observer", "maps_training", "spawned",
+                      "stationary", "supply", "aircraft")   // Mir Tankov: supply bunkers, MLRS, the airship
                || (tank.Key != null && (tank.Key.StartsWith("Env_", StringComparison.OrdinalIgnoreCase)
                                         || tank.Key.IndexOf("Pillbox", StringComparison.OrdinalIgnoreCase) >= 0
                                         || tank.Key.IndexOf("Bunker", StringComparison.OrdinalIgnoreCase) >= 0
                                         || tank.Key.Equals("Observer", StringComparison.OrdinalIgnoreCase)));
 
-        /// <summary>Event / special-mode copies (Halloween and other events, Fallout, Blogger battles).</summary>
-        internal static bool IsEventTank(Tank tank) => HasTag(tank, "event_battles", "bot_hunter", "fallout", "bob");
+        /// <summary>Event / special-mode copies (Halloween and other events, Fallout, Blogger battles; in Mir Tankov also
+        /// portal-mode and clan-wars copies and event bosses).</summary>
+        internal static bool IsEventTank(Tank tank)
+            => HasTag(tank, "event_battles", "bot_hunter", "fallout", "bob",
+                      "portal", "mode_hidden", "hidden_in_hangar", "clanWarsBattles");   // Mir Tankov: portal / event modes, clan-wars copies
 
         public NationalTechTreePageViewModel(CommandBindingCollection commandBindings, TankGalleryViewModel owner, TechTreeLayout layout, NationalDatabase nation)
             : base(commandBindings, owner)

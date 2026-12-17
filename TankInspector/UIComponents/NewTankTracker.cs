@@ -79,10 +79,18 @@ namespace Smellyriver.TankInspector.UIComponents
                     }
                 }
 
+                var kind = MirTankovText.IsMirTankov(database.RootPath) ? "mirtankov" : "wot";
+
                 if (fileVersion == null)
                 {
-                    // first run with this feature: nothing is "new" yet
-                    Save(version, current, current);
+                    // first run for this folder: a newer client installed in another folder (e.g. Mir Tankov 1.46 ->
+                    // 1.49) compares against the newest list of the same game from an older version
+                    var baseline = FindOlderBaseline(kind, version);
+                    Save(version, current, baseline ?? current, kind);
+                    if (baseline != null)
+                        foreach (var key in current)
+                            if (!baseline.Contains(key))
+                                result.Add(key);
                     return result;
                 }
 
@@ -90,7 +98,7 @@ namespace Smellyriver.TankInspector.UIComponents
                 {
                     // a new game version: what we knew becomes the baseline
                     previousKeys = fileKeys;
-                    Save(version, current, previousKeys);
+                    Save(version, current, previousKeys, kind);
                 }
 
                 foreach (var key in current)
@@ -107,7 +115,7 @@ namespace Smellyriver.TankInspector.UIComponents
         private static HashSet<string> Split(string line)
             => new HashSet<string>((line ?? string.Empty).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries));
 
-        private static void Save(string version, IEnumerable<string> current, IEnumerable<string> previous)
+        private static void Save(string version, IEnumerable<string> current, IEnumerable<string> previous, string kind)
         {
             Directory.CreateDirectory("Cache");
             File.WriteAllLines(FilePath, new[]
@@ -115,7 +123,55 @@ namespace Smellyriver.TankInspector.UIComponents
                 version.Replace('\n', ' ').Replace('\r', ' '),
                 string.Join(" ", current.OrderBy(k => k)),
                 string.Join(" ", previous.OrderBy(k => k)),
+                kind,
             });
+        }
+
+        /// <summary>Tank keys of the newest older version of the same game seen in another folder, or null.</summary>
+        private static HashSet<string> FindOlderBaseline(string kind, string version)
+        {
+            try
+            {
+                if (!Directory.Exists("Cache"))
+                    return null;
+                var currentVersion = ParseVersion(version);
+                HashSet<string> best = null;
+                Version bestVersion = null;
+                foreach (var file in Directory.GetFiles("Cache", "known-tanks-*.txt"))
+                {
+                    if (string.Equals(Path.GetFullPath(file), Path.GetFullPath(FilePath), StringComparison.OrdinalIgnoreCase))
+                        continue;
+                    var lines = File.ReadAllLines(file);
+                    if (lines.Length < 3)
+                        continue;
+                    var fileKind = lines.Length >= 4 && !string.IsNullOrWhiteSpace(lines[3]) ? lines[3].Trim() : "wot";
+                    if (fileKind != kind)
+                        continue;
+                    var fileVersion = ParseVersion(lines[0]);
+                    if (fileVersion == null || currentVersion == null || fileVersion >= currentVersion)
+                        continue;
+                    if (bestVersion == null || fileVersion > bestVersion)
+                    {
+                        bestVersion = fileVersion;
+                        best = Split(lines[1]);
+                    }
+                }
+                return best;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>"v.1.46.0.0 #2302" -> 1.46.0.0</summary>
+        private static Version ParseVersion(string text)
+        {
+            var match = System.Text.RegularExpressions.Regex.Match(text ?? string.Empty, @"(\d+)\.(\d+)(?:\.(\d+))?(?:\.(\d+))?");
+            if (!match.Success)
+                return null;
+            int Part(int i) => match.Groups[i].Success ? int.Parse(match.Groups[i].Value) : 0;
+            return new Version(Part(1), Part(2), Part(3), Part(4));
         }
     }
 }

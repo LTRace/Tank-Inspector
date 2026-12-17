@@ -302,3 +302,12 @@ spot-checked match the game XML.
 - Checked on Mir Tankov 1.46: all 1,291 tank names come out in English, and module and shell names too.
 - English and Russian names are cached separately.
 - New CHANGELOG.md with the changes from 14 to 17 December 2026.
+
+## Update 30: tech tree extras for Mir Tankov
+- "Hide bunkers, Spectator and dummies" also hides Mir Tankov's supply bunkers, MLRS launcher and airship
+  (`stationary` / `supply` / `aircraft` tags).
+- "Hide event and special-mode tanks" also hides Mir Tankov's portal-mode and clan-wars (КЛ) copies and event bosses
+  (`portal`, `mode_hidden`, `hidden_in_hangar`, `clanWarsBattles` tags).
+- NEW badges across installs: when a game folder is opened for the first time, Tank Inspector compares it with the
+  newest older version of the same game it has seen in another folder (e.g. Mir Tankov 1.46 in one folder, 1.49 in
+  another), so the tanks added in between get the NEW badge. World of Tanks and Mir Tankov lists are kept apart.
