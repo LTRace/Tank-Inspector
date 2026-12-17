@@ -1,4 +1,4 @@
-# Tank Inspector: update for World of Tanks 2.4.2 (EU, v.2.4.2.1 #1011)
+# Tank Inspector: update for World of Tanks 2.4.2 (EU, v.2.4.2.1 #1011, v.2.4.2.2 #1018)
 
 Tested by compiling the data layer (Modeling/ + IO/) and loading the real 2.4.2 client data: all 11 nations
 and 1,277 vehicles (including 33 tier XI) load and every property is read without exceptions. The stats I
@@ -253,3 +253,10 @@ spot-checked match the game XML.
 - Each column shows the tank picture. "Add current tank" / "Add reference tank" add tanks with the configuration they have at that moment (modules,
   equipment, crew, shell; shown under the name). Each column can be removed or made the base. Opening Compare the
   first time starts with the hangar tank and the reference tank. Esc closes it.
+
+## Update 26: game patch v.2.4.2.2 #1018
+- Checked against the patched EU client (version.xml `v.2.4.2.2 #1018`; new scripts.pkg, shaders.pkg and tier VIII/IX
+  vehicle packages). Every nation, vehicle, module, shell, equipment, consumable, camouflage, 3D style and battle-tier
+  entry loads without errors, so no code changes were needed.
+- The data cache is keyed by the game version, so the first start after the patch rebuilds it automatically
+  (takes a little longer once).
