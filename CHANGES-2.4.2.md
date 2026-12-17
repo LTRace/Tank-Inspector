@@ -313,7 +313,8 @@ spot-checked match the game XML.
   another), so the tanks added in between get the NEW badge. World of Tanks and Mir Tankov lists are kept apart.
 
 ## Update 31: dark tech tree and new poster
-- New Preferences option "Dark tech tree": dark background, dark tank cards with light names (premium names in gold),
+- New Preferences option "Dark tech tree": dark background, dark tank cards with light, outlined names (premium names in light gold),
   lighter connection lines and arrows, lighter tier numbers. It applies straight away (the trees are rebuilt).
 - New poster (docs/poster.jpg) with the Live armor view, Compare tab, 2D camouflages, Mir Tankov support and the
   quality-of-life features.
+- Dark tech tree readability: names have a dark outline and the premium (gold) and obsolete (silver) stripes are dimmed, so names over them stay readable.

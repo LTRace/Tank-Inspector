@@ -48,9 +48,29 @@
                         <Border Margin="3,2,3,6" CornerRadius="2" Background="#C81B1E22" IsHitTestVisible="False"
                                 Visibility="{Binding IsDark, Source={x:Static ui:TechTreeTheme.Current}, Converter={StaticResource BoolToVisibleCollapsedConverter}}" />
                         <Image Source="pack://application:,,,/Smellyriver.TankInspector;component/Resources/Images/UIElements/TechTreePremiumTankMask.png"
-                               Visibility="{Binding Tank.IsPremiumTank, Converter={StaticResource BoolToVisibleHiddenConverter}}"/>
+                               Visibility="{Binding Tank.IsPremiumTank, Converter={StaticResource BoolToVisibleHiddenConverter}}">
+                            <Image.Style>
+                                <Style TargetType="Image">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsDark, Source={x:Static ui:TechTreeTheme.Current}}" Value="True">
+                                            <Setter Property="Opacity" Value="0.5" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Image.Style>
+                        </Image>
                         <Image Source="pack://application:,,,/Smellyriver.TankInspector;component/Resources/Images/UIElements/TechTreeObsoletedTankMask.png"
-                               Visibility="{Binding Tank.IsObsoleted, Converter={StaticResource BoolToVisibleHiddenConverter}}"/>
+                               Visibility="{Binding Tank.IsObsoleted, Converter={StaticResource BoolToVisibleHiddenConverter}}">
+                            <Image.Style>
+                                <Style TargetType="Image">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsDark, Source={x:Static ui:TechTreeTheme.Current}}" Value="True">
+                                            <Setter Property="Opacity" Value="0.5" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Image.Style>
+                        </Image>
                         <Grid Margin="{StaticResource NodeButtonPadding}">
                             <Image Source="{Binding Tank, Converter={StaticResource TankSmallIconConverter}}" Stretch="None" HorizontalAlignment="Left" />
                             <Viewbox Margin="83,4,3,4" HorizontalAlignment="Center" VerticalAlignment="Center" Width="87" StretchDirection="DownOnly">
@@ -60,14 +80,20 @@
                                             <Setter Property="Foreground" Value="Black" />
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding IsDark, Source={x:Static ui:TechTreeTheme.Current}}" Value="True">
-                                                    <Setter Property="Foreground" Value="#FFE6E8EB" />
+                                                    <Setter Property="Foreground" Value="#FFF4F5F7" />
+                                                    <!-- dark outline so names stay readable over the premium (gold) and obsolete (silver) stripes -->
+                                                    <Setter Property="Effect">
+                                                        <Setter.Value>
+                                                            <DropShadowEffect ShadowDepth="0" BlurRadius="4" Color="Black" Opacity="1" />
+                                                        </Setter.Value>
+                                                    </Setter>
                                                 </DataTrigger>
                                                 <MultiDataTrigger>
                                                     <MultiDataTrigger.Conditions>
                                                         <Condition Binding="{Binding IsDark, Source={x:Static ui:TechTreeTheme.Current}}" Value="True" />
                                                         <Condition Binding="{Binding Tank.IsPremiumTank}" Value="True" />
                                                     </MultiDataTrigger.Conditions>
-                                                    <Setter Property="Foreground" Value="#FFF2C27A" />
+                                                    <Setter Property="Foreground" Value="#FFFFE2A8" />
                                                 </MultiDataTrigger>
                                             </Style.Triggers>
                                         </Style>
