@@ -75,6 +75,19 @@ namespace Smellyriver.TankInspector.UIComponents
             }
         }
 
+        /// <summary>Mir Tankov in English (takes effect after restarting Tank Inspector).</summary>
+        public bool MirTankovEnglish
+        {
+            get => ApplicationSettings.Default.MirTankovEnglish;
+            set
+            {
+                if (ApplicationSettings.Default.MirTankovEnglish == value)
+                    return;
+                ApplicationSettings.Default.MirTankovEnglish = value;
+                ApplicationSettings.Default.Save();
+            }
+        }
+
         public bool HideSteelHunterTanks
         {
             get => ApplicationSettings.Default.HideSteelHunterTanks;

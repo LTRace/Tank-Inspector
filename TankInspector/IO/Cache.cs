@@ -29,10 +29,15 @@ namespace Smellyriver.TankInspector.IO
 
         private static string GetCachePath(DatabaseKey databaseKey, string name, string extName, out string databaseFolderName)
         {
-            databaseFolderName = databaseKey.HashString;
+            // Mir Tankov in English caches its (translated) names separately from the Russian ones
+            databaseFolderName = FolderName(databaseKey);
 
             return Cache.GetCachePath(databaseFolderName, name, extName);
         }
+
+        /// <summary>Cache folder of a game client. Mir Tankov in English caches its translated names separately.</summary>
+        private static string FolderName(DatabaseKey databaseKey)
+            => databaseKey.HashString + MirTankovText.CacheSuffix(databaseKey.RootPath);
 
         private static string GetApplicationVersion()
         {
@@ -59,7 +64,7 @@ namespace Smellyriver.TankInspector.IO
 
         private static bool LoadCheck(DatabaseKey databaseKey, string name, string extName, out string filename)
         {
-            return Cache.LoadCheck(databaseKey.HashString, name, extName, out filename);
+            return Cache.LoadCheck(FolderName(databaseKey), name, extName, out filename);
         }
 
 
@@ -98,7 +103,7 @@ namespace Smellyriver.TankInspector.IO
 
         private static bool SaveCheck(DatabaseKey databaseKey, string name, string extName, out string filename)
         {
-            return Cache.SaveCheck(databaseKey.HashString, name, extName, out filename);
+            return Cache.SaveCheck(FolderName(databaseKey), name, extName, out filename);
         }
 
         /// <summary>Path of an existing cache file of the given name/extension for this database, if any.</summary>
@@ -115,7 +120,7 @@ namespace Smellyriver.TankInspector.IO
 
         public static bool TryLoadBinary<TObject>(DatabaseKey databaseKey, string name, out TObject result)
         {
-            return Cache.TryLoadBinary(databaseKey.HashString, name, out result);
+            return Cache.TryLoadBinary(FolderName(databaseKey), name, out result);
         }
 
         public static bool TryLoadBinary<TObject>(string folderName, string name, out TObject result)
@@ -151,7 +156,7 @@ namespace Smellyriver.TankInspector.IO
 
         public static bool SaveBinary(DatabaseKey databaseKey, string name, object target)
         {
-            return Cache.SaveBinary(databaseKey.HashString, name, target);
+            return Cache.SaveBinary(FolderName(databaseKey), name, target);
         }
 
         public static bool SaveBinary(string folderName, string name, object target)

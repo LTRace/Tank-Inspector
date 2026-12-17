@@ -157,7 +157,19 @@ namespace Smellyriver.TankInspector.Modeling
                 throw new ArgumentException("invalid root nationName");
 
             RootPath = rootPath;
-            TextData = new LocalizationDatabase(this, ResolveTextFolder(RootPath) ?? Path.Combine(RootPath, TextFolder));
+            var mirTankovEnglish = MirTankovText.UsesEnglish(RootPath);
+            TextData = new LocalizationDatabase(this, ResolveTextFolder(RootPath) ?? Path.Combine(RootPath, TextFolder),
+                mirTankovEnglish, mirTankovEnglish ? MirTankovText.FindEnglishTextFolder() : null);
+            if (!MirTankovText.IsMirTankov(RootPath))
+            {
+                try
+                {
+                    MirTankovText.WorldOfTanksFolderSeen?.Invoke(RootPath);
+                }
+                catch (Exception)
+                {
+                }
+            }
             this.Nations = new LazyDictionary<string, NationalDatabase>();
 
             this.ReadVersion();

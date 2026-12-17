@@ -278,14 +278,27 @@ spot-checked match the game XML.
 
 ## Update 28: Mir Tankov (Lesta) support
 - Tested against a Mir Tankov 1.46 client (v.1.46.0.0 #2302): all 12 nations (including the Lesta-only
-  International Union / `intunion` nation), 1,291 vehicles, equipment, consumables, camouflages, 3D styles and battle
+  Combined Nations / `intunion` nation), 1,291 vehicles, equipment, consumables, camouflages, 3D styles and battle
   tiers load without errors. Model files use the same format as World of Tanks.
 - Texts: Mir Tankov keeps them per language (`res\text\ru\lc_messages`); the game folder check and text loading now
   find that folder, so tank names show in Russian as in the game.
 - New shell types from Mir Tankov: APFSDS (`ARMOR_PIERCING_FSDS`, handled like APCR) and flamethrower (`FLAME`, no
   penetration angle rules, like HE). They show in stats, shell icons, the shot test and the Live armor view.
 - Guns with no "gun" armour group (flamethrowers) no longer stop the database from loading.
-- A flag for the International Union nation in the tech tree.
+- A flag for the Combined Nations nation in the tech tree.
 - The NEW-tank tracker keeps one list per game folder, so switching games doesn't mark every tank as new.
 - To use it: Preferences → Game folder → pick the Mir Tankov folder (the one with version.xml), e.g.
   `E:\Games\WoT Lesta 1.46\Tanki`.
+
+## Update 29: Mir Tankov in English
+- New Preferences option "Mir Tankov in English" (on by default; restart to apply). Mir Tankov ships only Russian and
+  Belarusian texts, so each text is looked up in this order: our own English for Lesta-only texts
+  (`Additional/MirTankovEnglish.txt`, e.g. equipment such as "Coffee and Biscuits", the "Combined Nations" nation);
+  the same text in the user's World of Tanks client's English files (under the id World of Tanks uses; 115 ids differ
+  and are mapped); otherwise known words are replaced and the rest transliterated (Т-34 → T-34, Объект 279 →
+  Object 279, СУ-122 → SU-122, Мk. 1 → Mk. 1). Long descriptions without an English version stay Russian.
+- The World of Tanks folder is remembered whenever a World of Tanks client is loaded; common install folders are also
+  tried. No game text is shipped with Tank Inspector.
+- Checked on Mir Tankov 1.46: all 1,291 tank names come out in English, and module and shell names too.
+- English and Russian names are cached separately.
+- New CHANGELOG.md with the changes from 14 to 17 December 2026.

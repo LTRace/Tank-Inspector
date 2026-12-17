@@ -73,6 +73,53 @@ namespace Smellyriver.TankInspector
 	        return Cursors.Arrow;
         }
 
+        /// <summary>Mir Tankov in English: the setting, and where a World of Tanks client's English texts are.</summary>
+        private static void ConfigureMirTankovText()
+        {
+            try
+            {
+                Modeling.MirTankovText.Enabled = ApplicationSettings.Default.MirTankovEnglish;
+            }
+            catch (Exception)
+            {
+            }
+
+            Modeling.MirTankovText.WorldOfTanksFolderProvider = () =>
+            {
+                try
+                {
+                    var remembered = ApplicationSettings.Default.WotGameFolder;
+                    if (!string.IsNullOrEmpty(remembered))
+                        return remembered;
+                    foreach (var path in ApplicationSettings.Default.GamePathes)
+                        if (!Modeling.MirTankovText.IsMirTankov(path))
+                            return path;
+                }
+                catch (Exception)
+                {
+                }
+                return null;
+            };
+
+            Modeling.MirTankovText.WorldOfTanksFolderSeen = path =>
+            {
+                Current?.Dispatcher?.BeginInvoke(new Action(() =>
+                {
+                    try
+                    {
+                        if (ApplicationSettings.Default.WotGameFolder != path)
+                        {
+                            ApplicationSettings.Default.WotGameFolder = path;
+                            ApplicationSettings.Default.Save();
+                        }
+                    }
+                    catch (Exception)
+                    {
+                    }
+                }));
+            };
+        }
+
         private void Application_Startup(object sender, StartupEventArgs e)
         {
             if (App.LocalizationVersion < MinimumLocalizationVersion)
@@ -82,6 +129,8 @@ namespace Smellyriver.TankInspector
                 MessageBox.Show(message, title, MessageBoxButton.OK, MessageBoxImage.Error);
                 Environment.Exit(0);
             }
+
+            App.ConfigureMirTankovText();
 
             var argLog = SafeLog.GetLogger("Args");
             foreach (var arg in e.Args)

@@ -56,7 +56,7 @@
                     </StackPanel>
                 </TabItem>
                 <TabItem x:Uid="GeneralSection" Header="GENERAL">
-                    <UniformGrid Margin="20" Rows="7" Columns="1" Height="175" VerticalAlignment="Top">
+                    <UniformGrid Margin="20" Rows="8" Columns="1" Height="200" VerticalAlignment="Top">
                         <CheckBox IsChecked="{Binding ShowBackgroundImage, Mode=TwoWay}" Grid.Row="0" HorizontalAlignment="Left" VerticalAlignment="Top">
                             <TextBlock x:Uid="ShowBackgroundImage">Show background image</TextBlock>
                             <CheckBox.ToolTip>
@@ -78,6 +78,14 @@
                             <CheckBox.ToolTip>
                                 <ToolTip>
                                     Hides the Frontline versions of tanks, such as the Strv S1 FL, from every nation's tech tree.
+                                </ToolTip>
+                            </CheckBox.ToolTip>
+                        </CheckBox>
+                        <CheckBox IsChecked="{Binding MirTankovEnglish, Mode=TwoWay}" HorizontalAlignment="Left" VerticalAlignment="Top">
+                            <TextBlock>Mir Tankov in English (restart to apply)</TextBlock>
+                            <CheckBox.ToolTip>
+                                <ToolTip>
+                                    Shows Mir Tankov (Lesta) tank, module and equipment names in English. Texts that World of Tanks also has are taken from your World of Tanks client's English files; Lesta-only names are translated or transliterated. Long descriptions without an English version stay in Russian.
                                 </ToolTip>
                             </CheckBox.ToolTip>
                         </CheckBox>

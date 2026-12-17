@@ -611,5 +611,29 @@ namespace Smellyriver.TankInspector {
                 this["HideEventTanks"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        public bool MirTankovEnglish {
+            get {
+                return ((bool)(this["MirTankovEnglish"]));
+            }
+            set {
+                this["MirTankovEnglish"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string WotGameFolder {
+            get {
+                return ((string)(this["WotGameFolder"]));
+            }
+            set {
+                this["WotGameFolder"] = value;
+            }
+        }
     }
 }

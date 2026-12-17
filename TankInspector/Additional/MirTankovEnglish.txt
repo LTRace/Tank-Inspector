@@ -1,0 +1,233 @@
+# Mir Tankov (Lesta) -> English, used when "Mir Tankov in English" is on (Preferences).
+# Written for Tank Inspector by LTRace; contains no game text.
+#   =file:msgid<TAB>text          our own English for Lesta-only texts
+#   >file:msgid<TAB>file:msgid    look this text up under another id in the World of Tanks English texts
+#   ~russian<TAB>english          whole-word replacement before transliteration
+=artefacts:comboXpDirectivesBattleBooster1/name	Aerial Photo Data, Type 1
+=artefacts:comboXpDirectivesBattleBooster2/name	Aerial Photo Data, Type 2
+=artefacts:comboXpDirectivesBattleBooster3/name	Aerial Photo Data, Type 3
+=artefacts:comp7_aggressive_detection/name	Active Recon
+=artefacts:comp7_ally_support/name	One for All
+=artefacts:comp7_aoe_heal/name	Field Repair Zone
+=artefacts:comp7_aoe_inspire/name	Inspire
+=artefacts:comp7_berserk/name	Fury
+=artefacts:comp7_concentration/name	Target Concentration
+=artefacts:comp7_fast_recharge/name	Quick Hands
+=artefacts:comp7_hunter/name	Headhunter
+=artefacts:comp7_juggernaut/name	Breakthrough
+=artefacts:comp7_march/name	Forced March
+=artefacts:comp7_recon/name	Recon Plane
+=artefacts:comp7_redline/name	Fire Support
+=artefacts:comp7_risky_attack/name	Second Wind
+=artefacts:comp7_sniper/name	On Target
+=artefacts:comp7_sure_shot/name	Sure Shot
+=artefacts:concentration/name	Electromagnetic Relay
+=artefacts:coolant_tank/name	Coolant Tank
+=artefacts:creditsDirectivesBattleBooster1/name	Long Service Bonus, Type 1
+=artefacts:creditsDirectivesBattleBooster2/name	Long Service Bonus, Type 2
+=artefacts:creditsDirectivesBattleBooster3/name	Long Service Bonus, Type 3
+=artefacts:gasoline100/name	100-octane Gasoline
+=artefacts:gasoline105/name	105-octane Gasoline
+=artefacts:juggernaut/name	Centrifugal Supercharger
+=artefacts:lendLeaseOil/name	Lend-Lease Oil
+=artefacts:modernizedDamageVentilation1/name	Chamber Boring T1
+=artefacts:modernizedDamageVentilation2/name	Chamber Boring T2
+=artefacts:modernizedDamageVentilation3/name	Chamber Boring T3
+=artefacts:modernizedTankRammerSights1/name	Multi-tooth Rammer Carriage T1
+=artefacts:modernizedTankRammerSights2/name	Multi-tooth Rammer Carriage T2
+=artefacts:modernizedTankRammerSights3/name	Multi-tooth Rammer Carriage T3
+=artefacts:poi_minefield/name	Minefield
+=artefacts:poi_smoke/name	Smoke Screen
+=artefacts:qualityOil/name	Quality Oil
+=artefacts:ration_intunion/name	Coffee and Biscuits
+=artefacts:recoil_recuperator/name	Recoil Recuperator
+=artefacts:sure_shot/name	Amplidyne
+=artefacts:tank_ram/name	Power Redistribution
+=artefacts:xpDirectivesBattleBooster1/name	Tactics Manual, Type 1
+=artefacts:xpDirectivesBattleBooster2/name	Tactics Manual, Type 2
+=artefacts:xpDirectivesBattleBooster3/name	Tactics Manual, Type 3
+=nations:intunion	Combined Nations
+=nations:intunion/genetiveCase	Combined Nations
+>usa_vehicles:T110_7x7	usa_vehicles:A69_T110E5_7x7
+>ussr_vehicles:A-20	ussr_vehicles:R12_A-20
+>ussr_vehicles:A-20_descr	ussr_vehicles:R12_A-20_descr
+>ussr_vehicles:A43	ussr_vehicles:R57_A43
+>ussr_vehicles:A43_descr	ussr_vehicles:R57_A43_descr
+>ussr_vehicles:A44	ussr_vehicles:R59_A44
+>ussr_vehicles:A44_descr	ussr_vehicles:R59_A44_descr
+>ussr_vehicles:BT-2	ussr_vehicles:R08_BT-2
+>ussr_vehicles:BT-2_descr	ussr_vehicles:R08_BT-2_descr
+>ussr_vehicles:BT-7	ussr_vehicles:R03_BT-7
+>ussr_vehicles:BT-7_descr	ussr_vehicles:R03_BT-7_descr
+>ussr_vehicles:Chassis_IS4	ussr_vehicles:Chassis_R90_IS_4M
+>ussr_vehicles:Chassis_Object_140	ussr_vehicles:Chassis_R97_Object_140
+>ussr_vehicles:Chassis_T-54_3	ussr_vehicles:Chassis_R40_T-54_2
+>ussr_vehicles:Chassis_T150_2	ussr_vehicles:Chassis_R72_T150_2
+>ussr_vehicles:IS	ussr_vehicles:R01_IS
+>ussr_vehicles:IS-3	ussr_vehicles:R19_IS-3
+>ussr_vehicles:IS-3_descr	ussr_vehicles:R19_IS-3_descr
+>ussr_vehicles:IS-4	ussr_vehicles:R90_IS_4M
+>ussr_vehicles:IS-4_descr	ussr_vehicles:R90_IS_4M_descr
+>ussr_vehicles:IS-7	ussr_vehicles:T-18_Standart
+>ussr_vehicles:IS-7_descr	ussr_vehicles:R45_IS-7_descr
+>ussr_vehicles:IS8	ussr_vehicles:R81_IS8
+>ussr_vehicles:IS8_descr	ussr_vehicles:R81_IS8_descr
+>ussr_vehicles:ISU-152	ussr_vehicles:R47_ISU-152
+>ussr_vehicles:ISU-152_descr	ussr_vehicles:R47_ISU-152_descr
+>ussr_vehicles:IS_descr	ussr_vehicles:R01_IS_descr
+>ussr_vehicles:KV-1s	ussr_vehicles:R13_KV-1s
+>ussr_vehicles:KV-1s_descr	ussr_vehicles:R13_KV-1s_descr
+>ussr_vehicles:KV-3	ussr_vehicles:R39_KV-3
+>ussr_vehicles:KV-3_descr	ussr_vehicles:R39_KV-3_descr
+>ussr_vehicles:KV1	ussr_vehicles:R80_KV1
+>ussr_vehicles:KV1_descr	ussr_vehicles:R80_KV1_descr
+>ussr_vehicles:KV2	ussr_vehicles:R77_KV2
+>ussr_vehicles:KV2_descr	ussr_vehicles:R77_KV2_descr
+>ussr_vehicles:KV4	ussr_vehicles:R73_KV4
+>ussr_vehicles:KV4_descr	ussr_vehicles:R73_KV4_descr
+>ussr_vehicles:MT25	ussr_vehicles:R101_MT25
+>ussr_vehicles:MT25_descr	ussr_vehicles:R101_MT25_descr
+>ussr_vehicles:Object268	ussr_vehicles:R88_Object268
+>ussr_vehicles:Object268_descr	ussr_vehicles:R88_Object268_descr
+>ussr_vehicles:Object268_short	ussr_vehicles:R88_Object268_short
+>ussr_vehicles:Object416	ussr_vehicles:R60_Object416
+>ussr_vehicles:Object416_descr	ussr_vehicles:R60_Object416_descr
+>ussr_vehicles:Object416_short	ussr_vehicles:R60_Object416_short
+>ussr_vehicles:Object_140	ussr_vehicles:R97_Object_140
+>ussr_vehicles:Object_140_descr	ussr_vehicles:R97_Object_140_descr
+>ussr_vehicles:Object_140_short	ussr_vehicles:R97_Object_140_short
+>ussr_vehicles:Object_212	ussr_vehicles:R51_Object_212
+>ussr_vehicles:Object_212_descr	ussr_vehicles:R51_Object_212_descr
+>ussr_vehicles:Object_212_short	ussr_vehicles:R51_Object_212_short
+>ussr_vehicles:Object_261	ussr_vehicles:R52_Object_261
+>ussr_vehicles:Object_261_descr	ussr_vehicles:R52_Object_261_descr
+>ussr_vehicles:Object_261_short	ussr_vehicles:R52_Object_261_short
+>ussr_vehicles:S-51	ussr_vehicles:R15_S-51
+>ussr_vehicles:S-51_descr	ussr_vehicles:R15_S-51_descr
+>ussr_vehicles:ST_I	ussr_vehicles:R63_ST_I
+>ussr_vehicles:ST_I_descr	ussr_vehicles:R63_ST_I_descr
+>ussr_vehicles:SU-100	ussr_vehicles:R17_SU-100
+>ussr_vehicles:SU-100_descr	ussr_vehicles:R17_SU-100_descr
+>ussr_vehicles:SU-101	ussr_vehicles:R58_SU-101
+>ussr_vehicles:SU-101_descr	ussr_vehicles:R58_SU-101_descr
+>ussr_vehicles:SU-101_short	ussr_vehicles:R58_SU-101_short
+>ussr_vehicles:SU-14	ussr_vehicles:R27_SU-14
+>ussr_vehicles:SU-14_1	ussr_vehicles:Turret_2_SU14_1
+>ussr_vehicles:SU-14_descr	ussr_vehicles:R27_SU-14_descr
+>ussr_vehicles:SU-152	ussr_vehicles:R18_SU-152
+>ussr_vehicles:SU-152_descr	ussr_vehicles:R18_SU-152_descr
+>ussr_vehicles:SU-76	ussr_vehicles:R24_SU-76
+>ussr_vehicles:SU-76_descr	ussr_vehicles:R24_SU-76_descr
+>ussr_vehicles:SU-8	ussr_vehicles:R26_SU-8
+>ussr_vehicles:SU-85	ussr_vehicles:R02_SU-85
+>ussr_vehicles:SU-85_descr	ussr_vehicles:R02_SU-85_descr
+>ussr_vehicles:SU-8_descr	ussr_vehicles:R26_SU-8_descr
+>ussr_vehicles:SU100M1	ussr_vehicles:R74_SU100M1
+>ussr_vehicles:SU100M1_descr	ussr_vehicles:R74_SU100M1_descr
+>ussr_vehicles:SU122A	ussr_vehicles:R100_SU122A
+>ussr_vehicles:SU122A_descr	ussr_vehicles:R100_SU122A_descr
+>ussr_vehicles:T-28	ussr_vehicles:R06_T-28
+>ussr_vehicles:T-28_descr	ussr_vehicles:R06_T-28_descr
+>ussr_vehicles:T-34	ussr_vehicles:R04_T-34
+>ussr_vehicles:T-34-85	ussr_vehicles:R07_T-34-85
+>ussr_vehicles:T-34-85_descr	ussr_vehicles:R07_T-34-85_descr
+>ussr_vehicles:T-34_descr	ussr_vehicles:R04_T-34_descr
+>ussr_vehicles:T-43	ussr_vehicles:R23_T-43
+>ussr_vehicles:T-43_descr	ussr_vehicles:R23_T-43_descr
+>ussr_vehicles:T-44	ussr_vehicles:R20_T-44
+>ussr_vehicles:T-44-100	ussr_vehicles:Turret_2_R20_T-44
+>ussr_vehicles:T-44Bis	ussr_vehicles:Chassis_R20_T-44_2
+>ussr_vehicles:T-44_descr	ussr_vehicles:R20_T-44_descr
+>ussr_vehicles:T-54	ussr_vehicles:R40_T-54
+>ussr_vehicles:T-54_descr	ussr_vehicles:R40_T-54_descr
+>ussr_vehicles:T-60	ussr_vehicles:R42_T-60
+>ussr_vehicles:T-60_descr	ussr_vehicles:R42_T-60_descr
+>ussr_vehicles:T-70	ussr_vehicles:R43_T-70
+>ussr_vehicles:T-70_descr	ussr_vehicles:R43_T-70_descr
+>ussr_vehicles:T150	ussr_vehicles:R72_T150
+>ussr_vehicles:T150_descr	ussr_vehicles:R72_T150_descr
+>ussr_vehicles:TD-12	ussr_vehicles:TD_12
+>ussr_vehicles:Turret_1_Object_140	ussr_vehicles:Turret_1_R97_Object_140
+>ussr_vehicles:Turret_2_T-54_2	ussr_vehicles:Turret_2_R40_T-54
+>ussr_vehicles:Turret_2_T150	ussr_vehicles:Turret_2_R72_T150
+>ussr_vehicles:Turret_710_mod_5	ussr_vehicles:Turret_1_R90_IS_4M
+>ussr_vehicles:V-12	ussr_vehicles:V_12
+>ussr_vehicles:V-2K	ussr_vehicles:V_2K1
+>ussr_vehicles:V-55U	ussr_vehicles:V_14
+>ussr_vehicles:V-5F	ussr_vehicles:V_5F
+>ussr_vehicles:_100mm_D-10T2S	ussr_vehicles:_100mm_D_10T2S
+>ussr_vehicles:_100mm_LB-1	ussr_vehicles:_100mm_LB_1
+>ussr_vehicles:_107mm_ZiS-6	ussr_vehicles:_107mm_ZiS_6
+>ussr_vehicles:_122mm_D-25-44	ussr_vehicles:_122mm_D_25_44T
+>ussr_vehicles:_122mm_M62-T2	ussr_vehicles:_122mm_M62_T2
+>ussr_vehicles:_37mm_Gochkins	ussr_vehicles:T-18
+>ussr_vehicles:_85mm_ZiS_S-53	ussr_vehicles:_85mm_ZiS_S_53
+>vehicle_customization:inscription/germany/odin2	vehicle_customization:inscription/germany/wotan2
+~Трофейная «Мышь»	Trophy Maus
+~Рудный барон	Ore Baron
+~Чёрный ворон	Black Raven
+~Сборная наций	Combined Nations
+~Сборной наций	Combined Nations
+~Проект Васильева	Vasiliev Project
+~Объект	Object
+~Об.	Obj.
+~Вариант	Variant
+~вариант	variant
+~Тест	Test
+~Tест	Test
+~Тest	Test
+~гаубица	howitzer
+~ранний	early
+~облегчённый	light
+~обл.	light
+~коническая	conical
+~Парадный	Parade
+~ЛФ	FL
+~КЛ	CL
+~ББ	BB
+~тип	type
+~мм	mm
+~Фенрир	Fenrir
+~Сколль	Skoll
+~Ратте	Ratte
+~Сурт	Surt
+~Дот	Pillbox
+~Огнемёт	Flamethrower
+~РСЗО	MLRS
+~Василиск	Basilisk
+~Ураган	Hurricane
+~Лицедей	Mummer
+~Дирижабль	Airship
+~Бурный	Stormy
+~Морион	Morion
+~Черномор	Chernomor
+~Оруженосец	Squire
+~Таран	Ram
+~Мышь	Maus
+~Дуплет	Doublet
+~Молот	Hammer
+~Серп	Sickle
+~Квант	Quantum
+~Шторм	Storm
+~Рысак	Trotter
+~Ирбис	Irbis
+~Драгун	Dragoon
+~Бессмертный	Immortal
+~Зверобой	Zveroboy
+~Бесстрашный	Fearless
+~Спутник	Sputnik
+~Метеор	Meteor
+~Марсоход	Mars Rover
+~Катюша	Katyusha
+~Пантера	Panther
+~Михайлова	Mikhailov
+~Федоренко	Fedorenko
+~Цейца	Zeitz
+~Кировец	Kirovets
+~Пр.	Pr.
+~Находка	Nakhodka
+~НЕАТ	HEAT
+~НЕ	HE
+~АР	AP
+~ОР	OP
+~АР58	AP58
