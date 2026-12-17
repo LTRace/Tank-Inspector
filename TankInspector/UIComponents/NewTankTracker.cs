@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -8,7 +8,7 @@ namespace Smellyriver.TankInspector.UIComponents
 {
     /// <summary>
     /// Remembers which tanks the previous game version had, so tanks added by a patch get a NEW badge in the tech
-    /// tree. File (Cache\known-tanks.txt): line 1 = game version, line 2 = tank keys of that version, line 3 = tank
+    /// tree. File (Cache\known-tanks-<game folder hash>.txt): line 1 = game version, line 2 = tank keys of that version, line 3 = tank
     /// keys of the version before it. The badge stays for the whole patch and moves on with the next one.
     /// </summary>
     internal static class NewTankTracker
@@ -17,7 +17,21 @@ namespace Smellyriver.TankInspector.UIComponents
         private static Database _database;
         private static HashSet<string> _newKeys = new HashSet<string>();
 
-        private static string FilePath => Path.Combine("Cache", "known-tanks.txt");
+        private static string _filePath = Path.Combine("Cache", "known-tanks.txt");
+        private static string FilePath => _filePath;
+
+        /// <summary>One file per game folder, so switching between e.g. World of Tanks and Mir Tankov doesn't mark
+        /// every tank of the other game as new.</summary>
+        private static string GetFilePath(Database database)
+        {
+            var root = (database.RootPath ?? string.Empty).Trim().TrimEnd('\\', '/').ToLowerInvariant();
+            using (var sha = System.Security.Cryptography.SHA1.Create())
+            {
+                var hash = sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(root));
+                var hex = BitConverter.ToString(hash, 0, 4).Replace("-", string.Empty).ToLowerInvariant();
+                return Path.Combine("Cache", $"known-tanks-{hex}.txt");
+            }
+        }
 
         public static bool IsNew(Tank tank)
         {
@@ -35,6 +49,7 @@ namespace Smellyriver.TankInspector.UIComponents
             {
                 if (ReferenceEquals(_database, database))
                     return;
+                _filePath = GetFilePath(database);
                 _newKeys = Compute(database);
                 _database = database;
             }

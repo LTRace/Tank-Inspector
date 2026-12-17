@@ -69,10 +69,41 @@ namespace Smellyriver.TankInspector.Modeling
         private const string EquipmentDataFile = @"scripts/item_defs/vehicles/common/optional_devices.xml";
         private const string ConsumableDataFile = @"scripts/item_defs/vehicles/common/equipments.xml";
         private const string CrewSkillDataFile = @"scripts/item_defs/tankmen/tankmen.xml";
+        /// <summary>
+        /// World of Tanks keeps its texts in res\text\LC_MESSAGES; Mir Tankov (Lesta) keeps one folder per language,
+        /// e.g. res\text\ru\lc_messages (and be). Returns the folder to use, or null if there is none.
+        /// </summary>
+        internal static string ResolveTextFolder(string rootPath)
+        {
+            var direct = Path.Combine(rootPath, TextFolder);
+            if (Directory.Exists(direct))
+                return direct;
+
+            var textRoot = Path.Combine(rootPath, @"res\text");
+            if (!Directory.Exists(textRoot))
+                return null;
+
+            foreach (var language in new[] { "en", "ru" })
+            {
+                var candidate = Path.Combine(textRoot, language, "lc_messages");
+                if (Directory.Exists(candidate))
+                    return candidate;
+            }
+
+            foreach (var languageFolder in Directory.GetDirectories(textRoot))
+            {
+                var candidate = Path.Combine(languageFolder, "lc_messages");
+                if (Directory.Exists(candidate))
+                    return candidate;
+            }
+
+            return null;
+        }
+
         internal static bool IsPathValid(string rootPath)
         {
             return File.Exists(Path.Combine(rootPath, VersionFile))
-                   && Directory.Exists(Path.Combine(rootPath, TextFolder))
+                   && ResolveTextFolder(rootPath) != null
                    && File.Exists(Path.Combine(rootPath, ScriptsPackageFile));
 
         }
@@ -126,7 +157,7 @@ namespace Smellyriver.TankInspector.Modeling
                 throw new ArgumentException("invalid root nationName");
 
             RootPath = rootPath;
-            TextData = new LocalizationDatabase(this, Path.Combine(RootPath, TextFolder));
+            TextData = new LocalizationDatabase(this, ResolveTextFolder(RootPath) ?? Path.Combine(RootPath, TextFolder));
             this.Nations = new LazyDictionary<string, NationalDatabase>();
 
             this.ReadVersion();

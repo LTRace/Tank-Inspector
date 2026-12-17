@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Smellyriver.TankInspector.Modeling;
 
 namespace Smellyriver.TankInspector.Graphics.Scene
@@ -33,6 +33,8 @@ namespace Smellyriver.TankInspector.Graphics.Scene
                 case ShellType.HE: return "HE";
                 case ShellType.PremiumHE: return "HE";
                 case ShellType.APHE: return "APHE";
+                case ShellType.APFSDS: return "APFSDS";
+                case ShellType.FLAME: return "Flame";
                 default: return "AP";
             }
         }

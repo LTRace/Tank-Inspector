@@ -88,6 +88,10 @@ namespace Smellyriver.TankInspector.IO
                     return "high_explosive_premium";
                 case ShellType.HEAT:
                     return "hollow_charge";
+                case ShellType.APFSDS:
+                    return "armor_piercing_fsds";
+                case ShellType.FLAME:
+                    return "flame";
                 default:
                     return null;
             }

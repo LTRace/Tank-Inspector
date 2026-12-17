@@ -47,6 +47,9 @@ namespace Smellyriver.TankInspector.Design
                 case "italy":
                     prefix = "Italy";
                     break;
+                case "intunion":   // Mir Tankov (Lesta) "International Union" nation
+                    prefix = "Intunion";
+                    break;
                 default:
                     return null;
             }

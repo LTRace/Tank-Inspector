@@ -275,3 +275,17 @@ spot-checked match the game XML.
   (on by default) and event / special-mode tanks. Tanks added by a game patch get a red NEW badge for that patch
   (starts tracking from the first run with this version).
 - **Screenshot:** F12 works like PrintScreen.
+
+## Update 28: Mir Tankov (Lesta) support
+- Tested against a Mir Tankov 1.46 client (v.1.46.0.0 #2302): all 12 nations (including the Lesta-only
+  International Union / `intunion` nation), 1,291 vehicles, equipment, consumables, camouflages, 3D styles and battle
+  tiers load without errors. Model files use the same format as World of Tanks.
+- Texts: Mir Tankov keeps them per language (`res\text\ru\lc_messages`); the game folder check and text loading now
+  find that folder, so tank names show in Russian as in the game.
+- New shell types from Mir Tankov: APFSDS (`ARMOR_PIERCING_FSDS`, handled like APCR) and flamethrower (`FLAME`, no
+  penetration angle rules, like HE). They show in stats, shell icons, the shot test and the Live armor view.
+- Guns with no "gun" armour group (flamethrowers) no longer stop the database from loading.
+- A flag for the International Union nation in the tech tree.
+- The NEW-tank tracker keeps one list per game folder, so switching games doesn't mark every tank as new.
+- To use it: Preferences → Game folder → pick the Mir Tankov folder (the one with version.xml), e.g.
+  `E:\Games\WoT Lesta 1.46\Tanki`.

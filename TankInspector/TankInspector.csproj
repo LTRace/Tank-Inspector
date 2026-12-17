@@ -1204,8 +1204,10 @@
     <Resource Include="Resources\Images\Flags\PolandLargeBlurred.png" />
     <Resource Include="Resources\Images\Flags\PolandSmall.bmp" />
     <Resource Include="Resources\Images\Flags\SwedenLargeBlurred.png" />
+    <Resource Include="Resources\Images\Flags\IntunionLargeBlurred.png" />
     <Resource Include="Resources\Images\GameElements\Crystal.png" />
     <Resource Include="Resources\Images\Flags\SwedenSmall.bmp" />
+    <Resource Include="Resources\Images\Flags\IntunionSmall.bmp" />
     <Resource Include="Resources\Images\Flags\CzechLargeBlurred.png" />
     <Resource Include="Resources\Images\Flags\CzechSmall.bmp" />
     <SplashScreen Include="Resources\Images\UIElements\Splash.jpg" />

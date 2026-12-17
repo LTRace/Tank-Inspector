@@ -41,6 +41,8 @@
     <system:String x:Uid="L10N_HE" x:Key="L10N_HE">HE</system:String>
     <system:String x:Uid="L10N_HEAT" x:Key="L10N_HEAT">HEAT</system:String>
     <system:String x:Uid="L10N_PremiumHE" x:Key="L10N_PremiumHE">Premium HE</system:String>
+    <system:String x:Uid="L10N_APFSDS" x:Key="L10N_APFSDS">APFSDS</system:String>
+    <system:String x:Uid="L10N_FLAME" x:Key="L10N_FLAME">Flame</system:String>
     <system:String x:Uid="L10N_ShellTypeDisplay" x:Key="L10N_ShellTypeDisplay">{0}mm {1}</system:String>
     <system:String x:Uid="L10N_EquivalentThicknessNotApplicable" x:Key="L10N_EquivalentThicknessNotApplicable">N/A</system:String>
     <system:String x:Uid="L10N_EquivalentThicknessRicochet" x:Key="L10N_EquivalentThicknessRicochet">RICOCHET</system:String>

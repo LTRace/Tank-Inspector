@@ -129,6 +129,10 @@ namespace Smellyriver.TankInspector.Modeling
                     return ShellType.PremiumHE;
                 case "SMOKE":
                     return ShellType.SMOKE;
+                case "ARMOR_PIERCING_FSDS":
+                    return ShellType.APFSDS;
+                case "FLAME":
+                    return ShellType.FLAME;
                 default:
                     throw new NotSupportedException();
             }

@@ -12,7 +12,10 @@ namespace Smellyriver.TankInspector.Modeling
 	    private Armor _armorSchema;
 
         [Stat("GunArmorFullName", DataAnalysis.ComparisonMode.HigherBetter)]
-        public double GunArmor => _armorSchema.ArmorGroups["gun"].Value;
+        public double GunArmor
+            => _armorSchema?.ArmorGroups != null && _armorSchema.ArmorGroups.TryGetValue("gun", out var armor) && armor != null
+                ? armor.Value
+                : 0.0;   // some Mir Tankov guns (flamethrowers) have no "gun" armor group
 
 	    Armor IHasArmor.Armor => _armorSchema;
 

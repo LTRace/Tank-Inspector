@@ -22,6 +22,10 @@ namespace Smellyriver.TankInspector.Design
                     return App.GetLocalizedString("HEAT");
                 case ShellType.PremiumHE:
                     return App.GetLocalizedString("PremiumHE");
+                case ShellType.APFSDS:
+                    return App.GetLocalizedString("APFSDS", "APFSDS");
+                case ShellType.FLAME:
+                    return App.GetLocalizedString("FLAME", "Flame");
                 default:
                     return value.ToString();
             }
