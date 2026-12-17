@@ -23,7 +23,18 @@
             <Grid.Background>
                 <VisualBrush TileMode="Tile" Viewport="0,0,1,0.1" ViewportUnits="RelativeToBoundingBox" Stretch="None">
                     <VisualBrush.Visual>
-                        <Image Source="pack://application:,,,/Smellyriver.TankInspector;component/Resources/Images/UIElements/TechTreeBackground.jpg" Stretch="None" />
+                        <Image Stretch="None">
+                            <Image.Style>
+                                <Style TargetType="Image">
+                                    <Setter Property="Source" Value="pack://application:,,,/Smellyriver.TankInspector;component/Resources/Images/UIElements/TechTreeBackground.jpg" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsDark, Source={x:Static ui:TechTreeTheme.Current}}" Value="True">
+                                            <Setter Property="Source" Value="pack://application:,,,/Smellyriver.TankInspector;component/Resources/Images/UIElements/TechTreeBackgroundDark.jpg" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Image.Style>
+                        </Image>
                     </VisualBrush.Visual>
                 </VisualBrush>
             </Grid.Background>

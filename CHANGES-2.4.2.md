@@ -311,3 +311,9 @@ spot-checked match the game XML.
 - NEW badges across installs: when a game folder is opened for the first time, Tank Inspector compares it with the
   newest older version of the same game it has seen in another folder (e.g. Mir Tankov 1.46 in one folder, 1.49 in
   another), so the tanks added in between get the NEW badge. World of Tanks and Mir Tankov lists are kept apart.
+
+## Update 31: dark tech tree and new poster
+- New Preferences option "Dark tech tree": dark background, dark tank cards with light names (premium names in gold),
+  lighter connection lines and arrows, lighter tier numbers. It applies straight away (the trees are rebuilt).
+- New poster (docs/poster.jpg) with the Live armor view, Compare tab, 2D camouflages, Mir Tankov support and the
+  quality-of-life features.

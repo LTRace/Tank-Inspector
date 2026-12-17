@@ -678,6 +678,7 @@
     <Compile Include="UIComponents\ModelViewModel.cs" />
     <Compile Include="UIComponents\ModelViewModel.LiveArmor.cs" />
     <Compile Include="UIComponents\NewTankTracker.cs" />
+    <Compile Include="UIComponents\TechTreeTheme.cs" />
     <Compile Include="Modeling\MirTankovText.cs" />
     <Compile Include="Graphics\Model.cs" />
     <Compile Include="UIComponents\ModuleViewModel.cs" />
@@ -1712,6 +1713,9 @@
     <Resource Include="Resources\Images\UIElements\TechTreeGoldNodeBackground.png">
       <Localizable>False</Localizable>
     </Resource>
+    <Resource Include="Resources\Images\UIElements\ArrowHeadLight.png">
+      <Localizable>False</Localizable>
+    </Resource>
     <Resource Include="Resources\Images\UIElements\ArrowHead.png">
       <Localizable>False</Localizable>
     </Resource>
@@ -1725,6 +1729,9 @@
       <Localizable>False</Localizable>
     </Resource>
     <Resource Include="Resources\Images\UIElements\TechTreeFooter.png">
+      <Localizable>False</Localizable>
+    </Resource>
+    <Resource Include="Resources\Images\UIElements\TechTreeBackgroundDark.jpg">
       <Localizable>False</Localizable>
     </Resource>
     <Resource Include="Resources\Images\UIElements\TechTreeBackground.jpg">

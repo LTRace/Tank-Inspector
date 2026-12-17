@@ -85,6 +85,8 @@ Tank Inspector, updated by LTRace for World of Tanks 2.4.2 (EU) and Mir Tankov 1
 
 ### Other
 - F12 takes a screenshot, like PrintScreen.
+- Dark tech tree option in Preferences.
+- New poster with the new features.
 
 ### Mir Tankov support (new)
 - Reads Lesta's Mir Tankov client (tested with 1.46): all 12 nations including Lesta's Combined Nations, 1,291 vehicles.

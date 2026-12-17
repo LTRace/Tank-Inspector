@@ -635,5 +635,17 @@ namespace Smellyriver.TankInspector {
                 this["WotGameFolder"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool DarkTechTree {
+            get {
+                return ((bool)(this["DarkTechTree"]));
+            }
+            set {
+                this["DarkTechTree"] = value;
+            }
+        }
     }
 }

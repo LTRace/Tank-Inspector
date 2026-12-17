@@ -19,10 +19,15 @@ namespace Smellyriver.TankInspector.UIComponents
 
 
         private static readonly BitmapImage ArrowHeadImage;
+        private static readonly BitmapImage ArrowHeadLightImage;
+        private static readonly SolidColorBrush DarkLineBrush;
  
         static NationalTechTreePageView()
         {
             ArrowHeadImage = new BitmapImage(new Uri("pack://application:,,,/Smellyriver.TankInspector;component/Resources/Images/UIElements/ArrowHead.png"));
+            ArrowHeadLightImage = new BitmapImage(new Uri("pack://application:,,,/Smellyriver.TankInspector;component/Resources/Images/UIElements/ArrowHeadLight.png"));
+            DarkLineBrush = new SolidColorBrush(Color.FromRgb(0x8A, 0x8F, 0x96));
+            DarkLineBrush.Freeze();
         }
 
         private static Thickness _nodeMargin;
@@ -217,10 +222,12 @@ namespace Smellyriver.TankInspector.UIComponents
             line.X2 = toPoint.X;
             line.Y2 = toPoint.Y;
             line.Style = _connectorStyle;
+            if (TechTreeTheme.Current.IsDark)
+                line.Stroke = DarkLineBrush;
             this.LineCanvas.Children.Add(line);
 
             var arrowHead = new Image();
-            arrowHead.Source = ArrowHeadImage;
+            arrowHead.Source = TechTreeTheme.Current.IsDark ? ArrowHeadLightImage : ArrowHeadImage;
             Canvas.SetLeft(arrowHead, toPoint.X - ArrowHeadImage.Width);
             Canvas.SetTop(arrowHead, toPoint.Y - ArrowHeadImage.Height / 2);
             this.LineCanvas.Children.Add(arrowHead);

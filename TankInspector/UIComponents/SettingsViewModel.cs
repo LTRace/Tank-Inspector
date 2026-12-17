@@ -75,6 +75,12 @@ namespace Smellyriver.TankInspector.UIComponents
             }
         }
 
+        public bool DarkTechTree
+        {
+            get => TechTreeTheme.Current.IsDark;
+            set => TechTreeTheme.Current.IsDark = value;
+        }
+
         /// <summary>Mir Tankov in English (takes effect after restarting Tank Inspector).</summary>
         public bool MirTankovEnglish
         {

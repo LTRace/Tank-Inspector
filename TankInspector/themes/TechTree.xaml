@@ -44,6 +44,9 @@
 
                         <Image Source="pack://application:,,,/Smellyriver.TankInspector;component/Resources/Images/UIElements/TechTreeNodeBackground.png" />
                         <Image Source="{Binding Tank.Class, Converter={StaticResource TankColorIconConverter}}"/>
+                        <!-- dark theme: darken the node body, keep the premium / obsolete tints on top -->
+                        <Border Margin="3,2,3,6" CornerRadius="2" Background="#C81B1E22" IsHitTestVisible="False"
+                                Visibility="{Binding IsDark, Source={x:Static ui:TechTreeTheme.Current}, Converter={StaticResource BoolToVisibleCollapsedConverter}}" />
                         <Image Source="pack://application:,,,/Smellyriver.TankInspector;component/Resources/Images/UIElements/TechTreePremiumTankMask.png"
                                Visibility="{Binding Tank.IsPremiumTank, Converter={StaticResource BoolToVisibleHiddenConverter}}"/>
                         <Image Source="pack://application:,,,/Smellyriver.TankInspector;component/Resources/Images/UIElements/TechTreeObsoletedTankMask.png"
@@ -51,7 +54,25 @@
                         <Grid Margin="{StaticResource NodeButtonPadding}">
                             <Image Source="{Binding Tank, Converter={StaticResource TankSmallIconConverter}}" Stretch="None" HorizontalAlignment="Left" />
                             <Viewbox Margin="83,4,3,4" HorizontalAlignment="Center" VerticalAlignment="Center" Width="87" StretchDirection="DownOnly">
-                                <TextBlock Text="{Binding Tank.ShortName}" Foreground="Black"  FontWeight="Bold" />
+                                <TextBlock Text="{Binding Tank.ShortName}" FontWeight="Bold">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="Black" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsDark, Source={x:Static ui:TechTreeTheme.Current}}" Value="True">
+                                                    <Setter Property="Foreground" Value="#FFE6E8EB" />
+                                                </DataTrigger>
+                                                <MultiDataTrigger>
+                                                    <MultiDataTrigger.Conditions>
+                                                        <Condition Binding="{Binding IsDark, Source={x:Static ui:TechTreeTheme.Current}}" Value="True" />
+                                                        <Condition Binding="{Binding Tank.IsPremiumTank}" Value="True" />
+                                                    </MultiDataTrigger.Conditions>
+                                                    <Setter Property="Foreground" Value="#FFF2C27A" />
+                                                </MultiDataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
                             </Viewbox>
                         </Grid>
                         <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,6,0" Padding="4,0" CornerRadius="2"

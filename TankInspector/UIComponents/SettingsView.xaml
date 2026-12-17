@@ -56,7 +56,7 @@
                     </StackPanel>
                 </TabItem>
                 <TabItem x:Uid="GeneralSection" Header="GENERAL">
-                    <UniformGrid Margin="20" Rows="8" Columns="1" Height="200" VerticalAlignment="Top">
+                    <UniformGrid Margin="20" Rows="9" Columns="1" Height="225" VerticalAlignment="Top">
                         <CheckBox IsChecked="{Binding ShowBackgroundImage, Mode=TwoWay}" Grid.Row="0" HorizontalAlignment="Left" VerticalAlignment="Top">
                             <TextBlock x:Uid="ShowBackgroundImage">Show background image</TextBlock>
                             <CheckBox.ToolTip>
@@ -78,6 +78,14 @@
                             <CheckBox.ToolTip>
                                 <ToolTip>
                                     Hides the Frontline versions of tanks, such as the Strv S1 FL, from every nation's tech tree.
+                                </ToolTip>
+                            </CheckBox.ToolTip>
+                        </CheckBox>
+                        <CheckBox IsChecked="{Binding DarkTechTree, Mode=TwoWay}" HorizontalAlignment="Left" VerticalAlignment="Top">
+                            <TextBlock>Dark tech tree</TextBlock>
+                            <CheckBox.ToolTip>
+                                <ToolTip>
+                                    Dark background and dark tank cards in the tech trees.
                                 </ToolTip>
                             </CheckBox.ToolTip>
                         </CheckBox>

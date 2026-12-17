@@ -62,9 +62,25 @@
                                 <Setter Property="TextAlignment" Value="Center" />
                                 <Setter Property="FontSize" Value="24" />
                                 <Setter Property="Foreground" Value="Gray" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsDark, Source={x:Static ui:TechTreeTheme.Current}}" Value="True">
+                                        <Setter Property="Foreground" Value="#FFC8CCD2" />
+                                    </DataTrigger>
+                                </Style.Triggers>
                             </Style>
+                            <LinearGradientBrush x:Key="AlternatingColumnBackgroundDark" StartPoint="0,0" EndPoint="0,1">
+                                <GradientStop Color="Transparent" Offset="0" />
+                                <GradientStop Color="#0CFFFFFF" Offset="0.2" />
+                                <GradientStop Color="#0CFFFFFF" Offset="0.8" />
+                                <GradientStop Color="Transparent" Offset="1" />
+                            </LinearGradientBrush>
                             <Style TargetType="TextBlock" x:Key="AlternatingTier" BasedOn="{StaticResource {x:Type TextBlock}}">
                                 <Setter Property="Background" Value="{StaticResource AlternatingColumnBackground}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsDark, Source={x:Static ui:TechTreeTheme.Current}}" Value="True">
+                                        <Setter Property="Background" Value="{StaticResource AlternatingColumnBackgroundDark}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
                             </Style>
                         </UniformGrid.Resources>
                         <TextBlock Text="{design:RomanNumber 1}" Grid.Column="0" />
