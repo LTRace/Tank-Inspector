@@ -54,6 +54,11 @@
                                 <TextBlock Text="{Binding Tank.ShortName}" Foreground="Black"  FontWeight="Bold" />
                             </Viewbox>
                         </Grid>
+                        <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,6,0" Padding="4,0" CornerRadius="2"
+                                Background="#FFE8401C" IsHitTestVisible="False"
+                                Visibility="{Binding IsNew, Converter={StaticResource BoolToVisibleCollapsedConverter}}">
+                            <TextBlock Text="NEW" Foreground="White" FontSize="9" FontWeight="Bold" />
+                        </Border>
                         <Grid.Effect>
                             <effects:BrightContrastEffect x:Name="BrightnessEffect" Brightness="0.0" />
                         </Grid.Effect>

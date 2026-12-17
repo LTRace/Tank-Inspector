@@ -551,36 +551,50 @@ namespace Smellyriver.TankInspector.UIComponents
             }
         }
 
+        /// <summary>Saves a high-resolution render of the 3D view (PrintScreen, F12 or the Screenshot button).</summary>
+        private void TakePhoto()
+        {
+            if (this.ViewModel == null || !this.ViewModel.IsModelViewShown || this.ViewModel.IsTakingPhoto)
+                return;
+
+            this.ViewModel.IsTakingPhoto = true;
+
+            var saveFileDialog = new VistaSaveFileDialog();
+            saveFileDialog.Filter = App.GetLocalizedString("PNGFileFilter");
+            saveFileDialog.AddExtension = true;
+            saveFileDialog.DefaultExt = "png";
+            var filename = this.ViewModel.Tank.Tank.HyphenFullKey + ".png";
+            foreach (var chr in System.IO.Path.GetInvalidFileNameChars())
+                filename = filename.Replace(chr, '_');
+            saveFileDialog.FileName = filename;
+            saveFileDialog.CheckPathExists = true;
+            saveFileDialog.OverwritePrompt = true;
+            saveFileDialog.Title = App.GetLocalizedString("SaveAs");
+            if (saveFileDialog.ShowDialog() == true)
+            {
+                var width = ApplicationSettings.Default.PhotoSize.Clamp(512, 4096);
+                var height = (int)(this.ModelViewContainer.ActualHeight * width / this.ModelViewContainer.ActualWidth).Clamp(1, 4096);
+                HangarScene.Current.HdShot(width, height, saveFileDialog.FileName);
+            }
+
+            this.ViewModel.IsTakingPhoto = false;
+        }
+
+        private void ScreenshotButton_Click(object sender, RoutedEventArgs e)
+        {
+            this.TakePhoto();
+        }
+
         private void HangarView_KeyUp(object sender, KeyEventArgs e)
         {
             switch (e.Key)
             {
                 case Key.PrintScreen:
+                case Key.F12:
                     if (this.ViewModel != null && this.ViewModel.IsModelViewShown)
                     {
                         e.Handled = true;
-
-                        this.ViewModel.IsTakingPhoto = true;
-
-                        var saveFileDialog = new VistaSaveFileDialog();
-                        saveFileDialog.Filter = App.GetLocalizedString("PNGFileFilter");
-                        saveFileDialog.AddExtension = true;
-                        saveFileDialog.DefaultExt = "png";
-                        var filename = this.ViewModel.Tank.Tank.HyphenFullKey + ".png";
-                        foreach (var chr in System.IO.Path.GetInvalidFileNameChars())
-                            filename = filename.Replace(chr, '_');
-                        saveFileDialog.FileName = filename;
-                        saveFileDialog.CheckPathExists = true;
-                        saveFileDialog.OverwritePrompt = true;
-                        saveFileDialog.Title = App.GetLocalizedString("SaveAs");
-                        if (saveFileDialog.ShowDialog() == true)
-                        {
-                            var width = ApplicationSettings.Default.PhotoSize.Clamp(512, 4096);
-                            var height = (int)(this.ModelViewContainer.ActualHeight * width / this.ModelViewContainer.ActualWidth).Clamp(1, 4096);
-                            HangarScene.Current.HdShot(width, height, saveFileDialog.FileName);
-                        }
-
-                        this.ViewModel.IsTakingPhoto = false;
+                        this.TakePhoto();
                     }
                     break;
             }

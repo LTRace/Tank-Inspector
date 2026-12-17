@@ -43,6 +43,24 @@ namespace Smellyriver.TankInspector.UIComponents
             => (tank.Tags != null && tank.Tags.Contains("comp7"))
                || (tank.Key != null && tank.Key.IndexOf("7x7", StringComparison.OrdinalIgnoreCase) >= 0);
 
+        private static bool HasTag(Tank tank, params string[] tags)
+            => tank.Tags != null && tags.Any(t => tank.Tags.Contains(t));
+
+        /// <summary>Steel Hunter (battle royale) vehicles, e.g. the KV-13 SH.</summary>
+        internal static bool IsSteelHunter(Tank tank) => HasTag(tank, "battle_royale");
+
+        /// <summary>Things that aren't playable tanks: coastal bunkers / pillboxes, the Spectator (observer),
+        /// map-training dummies and environment objects.</summary>
+        internal static bool IsNonTankVehicle(Tank tank)
+            => HasTag(tank, "bunkerTurret", "observer", "maps_training", "spawned")
+               || (tank.Key != null && (tank.Key.StartsWith("Env_", StringComparison.OrdinalIgnoreCase)
+                                        || tank.Key.IndexOf("Pillbox", StringComparison.OrdinalIgnoreCase) >= 0
+                                        || tank.Key.IndexOf("Bunker", StringComparison.OrdinalIgnoreCase) >= 0
+                                        || tank.Key.Equals("Observer", StringComparison.OrdinalIgnoreCase)));
+
+        /// <summary>Event / special-mode copies (Halloween and other events, Fallout, Blogger battles).</summary>
+        internal static bool IsEventTank(Tank tank) => HasTag(tank, "event_battles", "bot_hunter", "fallout", "bob");
+
         public NationalTechTreePageViewModel(CommandBindingCollection commandBindings, TankGalleryViewModel owner, TechTreeLayout layout, NationalDatabase nation)
             : base(commandBindings, owner)
         {
@@ -135,10 +153,16 @@ namespace Smellyriver.TankInspector.UIComponents
 
             var hide7x7 = ApplicationSettings.Default.Hide7x7Tanks;
             var hideFrontline = ApplicationSettings.Default.HideFrontlineTanks;
+            var hideSteelHunter = ApplicationSettings.Default.HideSteelHunterTanks;
+            var hideNonTank = ApplicationSettings.Default.HideNonTankVehicles;
+            var hideEvent = ApplicationSettings.Default.HideEventTanks;
             foreach (var tank in nation.Tanks.Values)
                 if (!tanksInTechTree.Contains(tank) && tank.IsValid
                     && !(hide7x7 && NationalTechTreePageViewModel.Is7x7(tank))
-                    && !(hideFrontline && NationalTechTreePageViewModel.IsFrontline(tank)))
+                    && !(hideFrontline && NationalTechTreePageViewModel.IsFrontline(tank))
+                    && !(hideSteelHunter && NationalTechTreePageViewModel.IsSteelHunter(tank))
+                    && !(hideNonTank && NationalTechTreePageViewModel.IsNonTankVehicle(tank))
+                    && !(hideEvent && NationalTechTreePageViewModel.IsEventTank(tank)))
                 {
                     var row = techTreeRowCount;
                     while (true)

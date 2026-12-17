@@ -75,6 +75,45 @@ namespace Smellyriver.TankInspector.UIComponents
             }
         }
 
+        public bool HideSteelHunterTanks
+        {
+            get => ApplicationSettings.Default.HideSteelHunterTanks;
+            set
+            {
+                if (ApplicationSettings.Default.HideSteelHunterTanks == value)
+                    return;
+                ApplicationSettings.Default.HideSteelHunterTanks = value;
+                ApplicationSettings.Default.Save();
+                TankGalleryViewModel.RaiseTechTreeFilterChanged();
+            }
+        }
+
+        public bool HideNonTankVehicles
+        {
+            get => ApplicationSettings.Default.HideNonTankVehicles;
+            set
+            {
+                if (ApplicationSettings.Default.HideNonTankVehicles == value)
+                    return;
+                ApplicationSettings.Default.HideNonTankVehicles = value;
+                ApplicationSettings.Default.Save();
+                TankGalleryViewModel.RaiseTechTreeFilterChanged();
+            }
+        }
+
+        public bool HideEventTanks
+        {
+            get => ApplicationSettings.Default.HideEventTanks;
+            set
+            {
+                if (ApplicationSettings.Default.HideEventTanks == value)
+                    return;
+                ApplicationSettings.Default.HideEventTanks = value;
+                ApplicationSettings.Default.Save();
+                TankGalleryViewModel.RaiseTechTreeFilterChanged();
+            }
+        }
+
         public bool Hide7x7Tanks
         {
             get => ApplicationSettings.Default.Hide7x7Tanks;

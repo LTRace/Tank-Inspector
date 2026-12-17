@@ -627,6 +627,7 @@ namespace Smellyriver.TankInspector.UIComponents
         {
             _commandBindings = commandBindings;
             this.Fov = 75;
+            this.InitializeLiveArmor();
         }
     }
 

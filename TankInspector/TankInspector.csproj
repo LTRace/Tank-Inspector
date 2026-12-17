@@ -351,6 +351,7 @@
     <Compile Include="Graphics\Frameworks\FPS.cs" />
     <Compile Include="Graphics\Frameworks\IDirect3D.cs" />
     <Compile Include="Graphics\Scene\HangarScene.cs" />
+    <Compile Include="Graphics\Scene\LiveArmorShell.cs" />
     <Compile Include="Graphics\Scene\QuadRender.cs" />
     <Compile Include="Graphics\Scene\SceneBase.cs" />
     <Compile Include="Graphics\Scene\SceneMeshBase.cs" />
@@ -675,6 +676,8 @@
     </Compile>
     <Compile Include="UIComponents\LoadingViewModel.cs" />
     <Compile Include="UIComponents\ModelViewModel.cs" />
+    <Compile Include="UIComponents\ModelViewModel.LiveArmor.cs" />
+    <Compile Include="UIComponents\NewTankTracker.cs" />
     <Compile Include="Graphics\Model.cs" />
     <Compile Include="UIComponents\ModuleViewModel.cs" />
     <Compile Include="UIComponents\PriceView.xaml.cs">

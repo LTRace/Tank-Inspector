@@ -240,6 +240,20 @@ namespace Smellyriver.TankInspector.UIComponents
             this.RaisePropertyChanged(() => this.Tank);
             this.RaisePropertyChanged(() => this.IsPredecessorPanelShown);
             this.RaisePropertyChanged(() => this.IsSuccessorPanelShown);
+            this.RefreshLiveArmorShells();
+        }
+
+        /// <summary>Live armor view: offer the reference tank's and the current tank's shells.</summary>
+        internal void RefreshLiveArmorShells()
+        {
+            try
+            {
+                this.ModelView?.SetLiveArmorShooters(_tank, _referenceTank);
+            }
+            catch (Exception ex)
+            {
+                Log.Warn("refreshing live armor shells failed", ex);
+            }
         }
 
 
@@ -247,6 +261,7 @@ namespace Smellyriver.TankInspector.UIComponents
         {
             this.RaisePropertyChanged(() => this.ReferenceTank);
             this.RaisePropertyChanged(() => this.CanSwitchReferenceTank);
+            this.RefreshLiveArmorShells();
 
             if (this.ReferenceTankChanged != null)
                 this.ReferenceTankChanged(this, new ReferenceTankChangedEventArgs(_referenceTank));
@@ -296,6 +311,7 @@ namespace Smellyriver.TankInspector.UIComponents
             if (e.PropertyName == "Gun")
             {
                 this.TankCurrentGun = this.Tank.LoadedModules.Gun;
+                this.RefreshLiveArmorShells();
             }
         }
 

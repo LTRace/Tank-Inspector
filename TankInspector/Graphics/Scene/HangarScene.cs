@@ -194,6 +194,40 @@ namespace Smellyriver.TankInspector.Graphics.Scene
         public static readonly DependencyProperty CamouflageProperty =
             DependencyProperty.Register("Camouflage", typeof(object), typeof(HangarScene), new PropertyMetadata(null));
 
+        /// <summary>Live armor view: the shell (LiveArmorShell) to test every plate against; null shows plain thickness.</summary>
+        public object LiveArmorShell
+        {
+            get => GetValue(LiveArmorShellProperty);
+            set => SetValue(LiveArmorShellProperty, value);
+        }
+
+        public static readonly DependencyProperty LiveArmorShellProperty =
+            DependencyProperty.Register("LiveArmorShell", typeof(object), typeof(HangarScene), new PropertyMetadata(null));
+
+        public double LiveArmorDistance
+        {
+            get => (double)GetValue(LiveArmorDistanceProperty);
+            set => SetValue(LiveArmorDistanceProperty, value);
+        }
+
+        public static readonly DependencyProperty LiveArmorDistanceProperty =
+            DependencyProperty.Register("LiveArmorDistance", typeof(double), typeof(HangarScene), new PropertyMetadata(100.0));
+
+        private void ApplyLiveArmorParameters()
+        {
+            var shell = this.LiveArmorShell as global::Smellyriver.TankInspector.Graphics.Scene.LiveArmorShell;
+            _lightingTankEffect.SetValue("liveArmor", shell != null);
+            if (shell == null)
+                return;
+
+            _lightingTankEffect.SetValue("livePenetration", (float)shell.PenetrationAt(this.LiveArmorDistance));
+            _lightingTankEffect.SetValue("liveCaliber", (float)shell.Caliber);
+            _lightingTankEffect.SetValue("liveNormalization", (float)shell.Type.BasicNormalization());
+            _lightingTankEffect.SetValue("liveNormalizes", shell.Type.HasNormalizationEffect());
+            _lightingTankEffect.SetValue("liveRicochetAngle", (float)Math.Min(shell.Type.RicochetAngle(), 90.0));
+            _lightingTankEffect.SetValue("livePenRandom", 0.25f);
+        }
+
         private readonly Dictionary<string, ModelTexture> _camouflageTextures = new Dictionary<string, ModelTexture>();
 
         private ModelTexture GetCamouflageTexture(Model part, string path)
@@ -997,6 +1031,7 @@ namespace Smellyriver.TankInspector.Graphics.Scene
                 _lightingTankEffect.SetValue("hasRegularArmorHintValue", false);
                 _lightingTankEffect.SetValue("hasSpacingArmorHintValue", false);
                 _lightingTankEffect.SetValue("useBlackEdge", ApplicationSettings.Default.CollisionModelStrokeEnabled);
+                this.ApplyLiveArmorParameters();
 
                 _lightingTankEffect.Technique = _lightingTankEffect.GetTechnique(1);
             }
@@ -1379,6 +1414,7 @@ namespace Smellyriver.TankInspector.Graphics.Scene
                 _lightingTankEffect.SetValue("highLightValue", (float)_highLightValue);
 
                 _lightingTankEffect.SetValue("useBlackEdge", ApplicationSettings.Default.CollisionModelStrokeEnabled);
+                this.ApplyLiveArmorParameters();
                 
                 _lightingTankEffect.Technique = _lightingTankEffect.GetTechnique(1);
             }

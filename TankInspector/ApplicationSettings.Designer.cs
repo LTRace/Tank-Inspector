@@ -551,5 +551,65 @@ namespace Smellyriver.TankInspector {
                 this["TestShellType"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool LiveArmorEnabled {
+            get {
+                return ((bool)(this["LiveArmorEnabled"]));
+            }
+            set {
+                this["LiveArmorEnabled"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string CompareTankKeys {
+            get {
+                return ((string)(this["CompareTankKeys"]));
+            }
+            set {
+                this["CompareTankKeys"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool HideSteelHunterTanks {
+            get {
+                return ((bool)(this["HideSteelHunterTanks"]));
+            }
+            set {
+                this["HideSteelHunterTanks"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        public bool HideNonTankVehicles {
+            get {
+                return ((bool)(this["HideNonTankVehicles"]));
+            }
+            set {
+                this["HideNonTankVehicles"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool HideEventTanks {
+            get {
+                return ((bool)(this["HideEventTanks"]));
+            }
+            set {
+                this["HideEventTanks"] = value;
+            }
+        }
     }
 }

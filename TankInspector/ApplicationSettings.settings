@@ -135,5 +135,20 @@
     <Setting Name="TestShellType" Type="Smellyriver.TankInspector.Modeling.ShellType" Scope="User">
       <Value Profile="(Default)">Ap</Value>
     </Setting>
+    <Setting Name="LiveArmorEnabled" Type="System.Boolean" Scope="User">
+      <Value Profile="(Default)">False</Value>
+    </Setting>
+    <Setting Name="CompareTankKeys" Type="System.String" Scope="User">
+      <Value Profile="(Default)"></Value>
+    </Setting>
+    <Setting Name="HideSteelHunterTanks" Type="System.Boolean" Scope="User">
+      <Value Profile="(Default)">False</Value>
+    </Setting>
+    <Setting Name="HideNonTankVehicles" Type="System.Boolean" Scope="User">
+      <Value Profile="(Default)">True</Value>
+    </Setting>
+    <Setting Name="HideEventTanks" Type="System.Boolean" Scope="User">
+      <Value Profile="(Default)">False</Value>
+    </Setting>
   </Settings>
 </SettingsFile>

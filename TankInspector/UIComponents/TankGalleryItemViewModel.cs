@@ -18,5 +18,8 @@ namespace Smellyriver.TankInspector.UIComponents
             this.Tank = tank;
         }
 
+        /// <summary>The tank was added by the current game patch (NEW badge in the tech tree).</summary>
+        public bool IsNew => NewTankTracker.IsNew(this.Tank);
+
     }
 }

@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 
@@ -23,7 +23,15 @@ namespace Smellyriver.TankInspector.UIComponents
             if (e.Key == Key.Escape)
             {
                 e.Handled = true;
-                this.ViewModel?.Hide();
+                if (this.ViewModel != null && !string.IsNullOrEmpty(this.ViewModel.SearchText))
+                    this.ViewModel.SearchText = string.Empty;
+                else
+                    this.ViewModel?.Hide();
+            }
+            else if (e.Key == Key.Enter && this.ViewModel != null && this.ViewModel.SearchResults.Count > 0)
+            {
+                e.Handled = true;
+                this.ViewModel.AddSearchResult(this.ViewModel.SearchResults[0]);
             }
         }
     }

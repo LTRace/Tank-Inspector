@@ -204,7 +204,71 @@
                                     </Grid>
                                     
                                     <!-- 3D style picker (only shown when the tank has 3D styles) and 2D camouflage picker -->
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="300,0,0,32">
+                                    <!-- armor view picker (collision model only): plain thickness or Live (tanks.gg-style penetration colours) -->
+                                    <StackPanel HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="300,0,0,32"
+                                                Visibility="{Binding IsShowingCollisionModel, Converter={StaticResource BoolToVisibleCollapsedConverter}}">
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6"
+                                                    Visibility="{Binding ModelView.IsLiveArmor, Converter={StaticResource BoolToVisibleCollapsedConverter}}">
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,10,0">
+                                                <Border Width="12" Height="12" Background="#FF0DB81F" BorderBrush="#80000000" BorderThickness="1" Margin="0,0,4,0"/>
+                                                <TextBlock Text="Pens" Foreground="White" FontSize="11" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,10,0">
+                                                <Border Width="12" Height="12" Background="#FF8CD91A" BorderBrush="#80000000" BorderThickness="1" Margin="0,0,4,0"/>
+                                                <TextBlock Text="Likely" Foreground="White" FontSize="11" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,10,0">
+                                                <Border Width="12" Height="12" Background="#FFF2E014" BorderBrush="#80000000" BorderThickness="1" Margin="0,0,4,0"/>
+                                                <TextBlock Text="50/50" Foreground="White" FontSize="11" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,10,0">
+                                                <Border Width="12" Height="12" Background="#FFF2730D" BorderBrush="#80000000" BorderThickness="1" Margin="0,0,4,0"/>
+                                                <TextBlock Text="Unlikely" Foreground="White" FontSize="11" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,10,0">
+                                                <Border Width="12" Height="12" Background="#FFD90F0D" BorderBrush="#80000000" BorderThickness="1" Margin="0,0,4,0"/>
+                                                <TextBlock Text="No pen" Foreground="White" FontSize="11" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,10,0">
+                                                <Border Width="12" Height="12" Background="#FFEB1FD9" BorderBrush="#80000000" BorderThickness="1" Margin="0,0,4,0"/>
+                                                <TextBlock Text="Ricochet" Foreground="White" FontSize="11" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,10,0">
+                                                <Border Width="12" Height="12" Background="#FF7A7AF2" BorderBrush="#80000000" BorderThickness="1" Margin="0,0,4,0"/>
+                                                <TextBlock Text="Spaced / tracks" Foreground="White" FontSize="11" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="Armor" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="White"/>
+                                            <ComboBox MinWidth="110" SelectedIndex="{Binding ModelView.ArmorViewModeIndex, Mode=TwoWay}"
+                                                      ToolTip="Thickness: nominal armor colours. Live: chance that the selected shell penetrates each plate from the current camera angle.">
+                                                <ComboBoxItem Content="Thickness"/>
+                                                <ComboBoxItem Content="Live"/>
+                                            </ComboBox>
+                                            <StackPanel Orientation="Horizontal" Margin="16,0,0,0"
+                                                        Visibility="{Binding ModelView.IsLiveArmor, Converter={StaticResource BoolToVisibleCollapsedConverter}}">
+                                                <TextBlock Text="Shell" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="White"/>
+                                                <ComboBox MinWidth="300" MaxDropDownHeight="420" ItemsSource="{Binding ModelView.LiveArmorShells}"
+                                                          SelectedItem="{Binding ModelView.SelectedLiveArmorShell, Mode=TwoWay}"
+                                                          ToolTip="Shells of the reference tank's and the current tank's loaded guns. Set your own tank as the reference tank to see what it can pen.">
+                                                    <ComboBox.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <TextBlock Text="{Binding Name}"/>
+                                                        </DataTemplate>
+                                                    </ComboBox.ItemTemplate>
+                                                </ComboBox>
+                                                <TextBlock Text="Distance" VerticalAlignment="Center" Margin="16,0,8,0" Foreground="White"/>
+                                                <ComboBox MinWidth="70" ItemsSource="{Binding ModelView.LiveArmorDistanceOptions}" ItemStringFormat="{}{0} m"
+                                                          SelectedItem="{Binding ModelView.LiveArmorDistance, Mode=TwoWay}"/>
+                                                <TextBlock Text="{Binding ModelView.LiveArmorPenetrationText}" VerticalAlignment="Center" Margin="12,0,0,0" Foreground="#FFD0D4D8"/>
+                                            </StackPanel>
+                                            <Button Content="Screenshot" Margin="24,0,0,0" Padding="10,3" VerticalAlignment="Center" Click="ScreenshotButton_Click"
+                                                    Cursor="{x:Static ui:Cursors.Hand}" ToolTip="Save a high-resolution picture of the 3D view (F12 or PrintScreen)"/>
+                                        </StackPanel>
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="300,0,0,32"
+                                                Visibility="{Binding IsShowingCollisionModel, Converter={StaticResource BoolToCollapsedVisibleConverter}}">
                                         <StackPanel Orientation="Horizontal" Margin="0,0,24,0"
                                                     Visibility="{Binding ModelView.HasStyles, Converter={StaticResource BoolToVisibleCollapsedConverter}}">
                                             <TextBlock Text="3D Style" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="White"/>
@@ -236,6 +300,8 @@
                                                 </ComboBox.ItemTemplate>
                                             </ComboBox>
                                         </StackPanel>
+                                        <Button Content="Screenshot" Margin="24,0,0,0" Padding="10,3" VerticalAlignment="Center" Click="ScreenshotButton_Click"
+                                                Cursor="{x:Static ui:Cursors.Hand}" ToolTip="Save a high-resolution picture of the 3D view (F12 or PrintScreen)"/>
                                     </StackPanel>
 
                                     <!-- bottom left -->

@@ -56,7 +56,7 @@
                     </StackPanel>
                 </TabItem>
                 <TabItem x:Uid="GeneralSection" Header="GENERAL">
-                    <UniformGrid Margin="20" Rows="4" Columns="1" Height="100" VerticalAlignment="Top">
+                    <UniformGrid Margin="20" Rows="7" Columns="1" Height="175" VerticalAlignment="Top">
                         <CheckBox IsChecked="{Binding ShowBackgroundImage, Mode=TwoWay}" Grid.Row="0" HorizontalAlignment="Left" VerticalAlignment="Top">
                             <TextBlock x:Uid="ShowBackgroundImage">Show background image</TextBlock>
                             <CheckBox.ToolTip>
@@ -81,10 +81,34 @@
                                 </ToolTip>
                             </CheckBox.ToolTip>
                         </CheckBox>
+                        <CheckBox IsChecked="{Binding HideSteelHunterTanks, Mode=TwoWay}" HorizontalAlignment="Left" VerticalAlignment="Top">
+                            <TextBlock>Hide Steel Hunter tanks in tech trees</TextBlock>
+                            <CheckBox.ToolTip>
+                                <ToolTip>
+                                    Hides the Steel Hunter (battle royale) vehicles, such as the KV-13 SH.
+                                </ToolTip>
+                            </CheckBox.ToolTip>
+                        </CheckBox>
+                        <CheckBox IsChecked="{Binding HideNonTankVehicles, Mode=TwoWay}" HorizontalAlignment="Left" VerticalAlignment="Top">
+                            <TextBlock>Hide bunkers, Spectator and dummies</TextBlock>
+                            <CheckBox.ToolTip>
+                                <ToolTip>
+                                    Hides coastal bunkers and pillboxes, the Spectator vehicle, map-training dummies and other things that are not playable tanks.
+                                </ToolTip>
+                            </CheckBox.ToolTip>
+                        </CheckBox>
+                        <CheckBox IsChecked="{Binding HideEventTanks, Mode=TwoWay}" HorizontalAlignment="Left" VerticalAlignment="Top">
+                            <TextBlock>Hide event and special-mode tanks</TextBlock>
+                            <CheckBox.ToolTip>
+                                <ToolTip>
+                                    Hides event copies of tanks (Halloween and other events, Fallout, Blogger battles).
+                                </ToolTip>
+                            </CheckBox.ToolTip>
+                        </CheckBox>
                         <StackPanel Orientation="Horizontal">
                             <TextBlock x:Uid="PhotoSize" VerticalAlignment="Center">Photo size (width): </TextBlock>
                             <ComboBox ItemsSource="{Binding PhotoSizeLevels}" SelectedItem="{Binding SelectedPhotoSizeLevel, Mode=TwoWay}" Margin="10,0,0,0" Width="80" />
-                            <TextBlock x:Uid="TakePhotoMessage" Margin="10,0,0,0" FontStyle="Italic" VerticalAlignment="Center">*press PRINTSCREEN in model view to take photo</TextBlock>
+                            <TextBlock x:Uid="TakePhotoMessage" Margin="10,0,0,0" FontStyle="Italic" VerticalAlignment="Center">*press F12 or PRINTSCREEN in model view to take photo</TextBlock>
                         </StackPanel>
                         
                     </UniformGrid>

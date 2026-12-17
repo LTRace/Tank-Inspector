@@ -176,6 +176,24 @@ namespace Smellyriver.TankInspector.UIComponents
             }
         }
 
+        /// <summary>Creates a stand-alone, configured copy of a tank for the Compare view (not shown in the hangar).</summary>
+        internal TankViewModelBase CreateCompareTank(ITankInfo tankInfo)
+        {
+            try
+            {
+                var tank = Database.Current.GetTank(tankInfo.ColonFullKey);
+                if (tank == null)
+                    return null;
+                var tankVm = TankObjectViewModelFactory.CreateTank(_commandBindings, tank, this);
+                this.ConfigureTank(tankVm);
+                return tankVm;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
         internal void SelectSearchResultTankAsReferenceTank(ITankInfo tankInfo)
         {
             var tank = Database.Current.GetTank(tankInfo.ColonFullKey);

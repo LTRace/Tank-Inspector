@@ -260,3 +260,18 @@ spot-checked match the game XML.
   entry loads without errors, so no code changes were needed.
 - The data cache is keyed by the game version, so the first start after the patch rebuilds it automatically
   (takes a little longer once).
+
+## Update 27: Live armor view and quality-of-life
+- **Live armor** (armor / collision view): new "Armor: Thickness / Live" picker. Live colours every plate by the
+  chance that the chosen shell penetrates it from the current camera direction, like tanks.gg: green = pens,
+  yellow = 50/50, red = no pen, magenta = ricochet, blue = spaced armour / tracks. It uses the game's rules
+  (normalization, 70°/85° ricochet, 2x/3x caliber overmatch, ±25% penetration). The shell list has the reference
+  tank's and the current tank's shells; distance 50–500 m changes the penetration (linear 100 m → 500 m).
+  Set your own tank as the reference tank and look at the enemy tank to see where you can pen it.
+- **Compare tab:** search box to add any tank (elite configuration) without loading it in the hangar, Enter adds the
+  first result; "Differences only" hides rows where every tank is equal; "Copy table" copies it as tab-separated
+  text (pastes into Excel, Google Sheets or Discord); the tanks are remembered for the next start.
+- **Tech tree:** new Preferences options to hide Steel Hunter tanks, bunkers / Spectator / map-training dummies
+  (on by default) and event / special-mode tanks. Tanks added by a game patch get a red NEW badge for that patch
+  (starts tracking from the first run with this version).
+- **Screenshot:** F12 works like PrintScreen, and there is a Screenshot button next to the style / armor pickers.

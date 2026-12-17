@@ -422,7 +422,67 @@ float highLightValue;
 bool useBlackEdge;
 
 
-float3 ArmorTone(float3 PackedArmor,float2 uv,float3 lookDirection,float3 normal)
+
+// ---- Live armor (tanks.gg-style): colour each plate by the chance that the selected shell penetrates it ----
+bool liveArmor = false;
+float livePenetration = 200;     // mm at the selected distance
+float liveCaliber = 100;         // mm
+float liveNormalization = 5;     // degrees (0 for HE/HEAT)
+float liveRicochetAngle = 70;    // degrees (90 = never)
+bool liveNormalizes = true;      // AP / APCR / APHE
+float livePenRandom = 0.25;      // +-25% penetration RNG
+
+float3 LiveChanceColor(float chance)
+{
+	const float3 red = float3(0.85, 0.06, 0.05);
+	const float3 orange = float3(0.95, 0.45, 0.05);
+	const float3 yellow = float3(0.95, 0.88, 0.08);
+	const float3 lime = float3(0.55, 0.85, 0.10);
+	const float3 green = float3(0.05, 0.72, 0.12);
+	if(chance < 0.25) return lerp(red, orange, chance / 0.25);
+	if(chance < 0.5) return lerp(orange, yellow, (chance - 0.25) / 0.25);
+	if(chance < 0.75) return lerp(yellow, lime, (chance - 0.5) / 0.25);
+	return lerp(lime, green, (chance - 0.75) / 0.25);
+}
+
+float3 LiveArmorColor(float armor, float3 viewVec, float3 normal)
+{
+	if(armor <= 0.0)
+		return float3(0.0, 0.7, 1.0);
+
+	float cosine = abs(dot(normalize(viewVec), normalize(normal)));
+	float angle = degrees(acos(saturate(cosine)));
+
+	float normalization = liveNormalization;
+	bool overmatch3 = false;
+	if(liveNormalizes)
+	{
+		if(liveCaliber >= armor * 3.0)
+		{
+			overmatch3 = true;
+			normalization *= 1.4 * liveCaliber / armor;
+		}
+		else if(liveCaliber >= armor * 2.0)
+		{
+			normalization *= 1.4 * liveCaliber / armor;
+		}
+	}
+
+	if(!overmatch3 && angle > liveRicochetAngle)
+		return float3(0.92, 0.12, 0.85);   // ricochet
+
+	float effectiveAngle = angle;
+	if(liveNormalizes)
+		effectiveAngle = max(angle - normalization, 0.0);
+
+	float effective = armor / max(cos(radians(effectiveAngle)), 0.02);
+	float low = livePenetration * (1.0 - livePenRandom);
+	float high = livePenetration * (1.0 + livePenRandom);
+	float chance = smoothstep(0.0, 1.0, saturate((high - effective) / max(high - low, 0.001)));
+	return LiveChanceColor(chance);
+}
+
+float3 ArmorTone(float3 PackedArmor,float2 uv,float3 lookDirection,float3 normal,float3 viewVec)
 {
 	float3 outColor;
 	float armor;
@@ -442,7 +502,11 @@ float3 ArmorTone(float3 PackedArmor,float2 uv,float3 lookDirection,float3 normal
 	else if(PackedArmor.b < 0.5)
 	{		
 		armor = PackedArmor.r;
-		if(armor < regularArmorValueSelectionMin || armor > regularArmorValueSelectionMax)
+		if(liveArmor)
+		{
+			outColor = LiveArmorColor(armor, viewVec, normal);
+		}
+		else if(armor < regularArmorValueSelectionMin || armor > regularArmorValueSelectionMax)
 		{
 			outColor = 1;
 		}
@@ -452,7 +516,7 @@ float3 ArmorTone(float3 PackedArmor,float2 uv,float3 lookDirection,float3 normal
 			outColor = tex1D(armorColorSampler,armorIndex);
 		}
 
-		if(hasRegularArmorHintValue)
+		if(hasRegularArmorHintValue && !liveArmor)
 		{
 			if( abs(armor - regularArmorHintValue) < 0.5 )
 			{
@@ -483,7 +547,11 @@ float3 ArmorTone(float3 PackedArmor,float2 uv,float3 lookDirection,float3 normal
 	{
 		armor = PackedArmor.g;
 
-		if(armor < spacingArmorValueSelectionMin || armor > spacingArmorValueSelectionMax)
+		if(liveArmor)
+		{
+			outColor = float3(0.48, 0.48, 0.95);   // spaced armour / tracks
+		}
+		else if(armor < spacingArmorValueSelectionMin || armor > spacingArmorValueSelectionMax)
 		{
 			outColor = 1;
 		}
@@ -493,7 +561,7 @@ float3 ArmorTone(float3 PackedArmor,float2 uv,float3 lookDirection,float3 normal
 			outColor = tex1D(armorColorSampler,spacingIndex);
 		}
 
-		if (hasSpacingArmorHintValue)
+		if (hasSpacingArmorHintValue && !liveArmor)
 		{
 			if( abs(armor - spacingArmorHintValue) < 0.5 )
 			{
@@ -539,7 +607,7 @@ PixelShaderOutput ArmorTonePixelShaderFunction(VertexShaderOutput input)
 		specular.g = outfloat.a;
 	float lookDirection = length(position-cameraPosition);
 	outfloat = tex2D(diffuseSampler,input.UV);
-	float3 diffuse = 0.8*ArmorTone(outfloat.rgb,input.UV,lookDirection,normal); // 装甲模型色彩转换～
+	float3 diffuse = 0.8*ArmorTone(outfloat.rgb,input.UV,lookDirection,normal,position-cameraPosition); // 装甲模型色彩转换～
 		specular.r = outfloat.a;
 	Lighting mainLighting = GetDirectionalLight(mainLight,position-cameraPosition,normal);
 	Lighting sideLighting = GetDirectionalLight(sideLight,position-cameraPosition,normal);

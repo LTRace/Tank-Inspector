@@ -1,10 +1,12 @@
-using Smellyriver.TankInspector.Modeling;
-﻿using Smellyriver.TankInspector.DataAnalysis;
+﻿using Smellyriver.TankInspector.Modeling;
+using Smellyriver.TankInspector.DataAnalysis;
 using Smellyriver.Wpf.Input;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Text;
+using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 
@@ -28,12 +30,56 @@ namespace Smellyriver.TankInspector.UIComponents
         public bool HasTanks => this.Columns.Count > 0;
         public bool CanAddTank => this.Columns.Count < MaxTanks;
         public string StatusText => this.Columns.Count == 0
-            ? "Add the tank in the hangar with \"Add current tank\". Each tank keeps the modules, equipment, crew and shell it had when you added it."
+            ? "Search for a tank above, or add the hangar tank with \"Add current tank\". Each tank keeps the modules, equipment, crew and shell it had when you added it."
             : $"{this.Columns.Count} of {MaxTanks} tanks. The first tank is the base; green = better, red = worse.";
 
         public ICommand AddCurrentTankCommand { get; }
         public ICommand AddReferenceTankCommand { get; }
         public ICommand ClearCommand { get; }
+        public ICommand CopyCommand { get; }
+
+        // ---- search box: add any tank without loading it in the hangar first ----
+        public ObservableCollection<CompareSearchItem> SearchResults { get; } = new ObservableCollection<CompareSearchItem>();
+
+        public bool HasSearchResults => this.SearchResults.Count > 0;
+
+        private string _searchText = string.Empty;
+        public string SearchText
+        {
+            get => _searchText;
+            set
+            {
+                _searchText = value ?? string.Empty;
+                this.RaisePropertyChanged(() => this.SearchText);
+                this.UpdateSearchResults();
+            }
+        }
+
+        private bool _showDifferencesOnly;
+        /// <summary>Hide rows where every tank has the same value.</summary>
+        public bool ShowDifferencesOnly
+        {
+            get => _showDifferencesOnly;
+            set
+            {
+                _showDifferencesOnly = value;
+                this.RaisePropertyChanged(() => this.ShowDifferencesOnly);
+                this.Rebuild();
+            }
+        }
+
+        private string _copyStatus = string.Empty;
+        public string CopyStatus
+        {
+            get => _copyStatus;
+            private set
+            {
+                _copyStatus = value;
+                this.RaisePropertyChanged(() => this.CopyStatus);
+            }
+        }
+
+        private bool _restoredSavedTanks;
 
         public CompareViewModel(MainWindowViewModel owner)
             : base(owner)
@@ -41,11 +87,123 @@ namespace Smellyriver.TankInspector.UIComponents
             this.AddCurrentTankCommand = new RelayCommand(() => this.AddTank(this.Owner.Hangar?.Tank));
             this.AddReferenceTankCommand = new RelayCommand(() => this.AddTank(this.Owner.Hangar?.ReferenceTank));
             this.ClearCommand = new RelayCommand(this.Clear);
+            this.CopyCommand = new RelayCommand(this.CopyTable);
+        }
+
+        public override void Hide()
+        {
+            this.SearchText = string.Empty;   // the results popup would otherwise float over the hangar
+            base.Hide();
+        }
+
+        private void UpdateSearchResults()
+        {
+            this.SearchResults.Clear();
+            var text = _searchText.Trim();
+            if (text.Length >= 2 && Database.Current != null)
+            {
+                try
+                {
+                    foreach (var info in Database.Current.Search(text)
+                                 .OrderBy(t => (t.ShortName ?? t.Name ?? string.Empty).StartsWith(text, StringComparison.OrdinalIgnoreCase) ? 0 : 1)
+                                 .ThenByDescending(t => t.Tier)
+                                 .Take(12))
+                        this.SearchResults.Add(new CompareSearchItem(this, info));
+                }
+                catch (Exception)
+                {
+                    // search is best-effort
+                }
+            }
+            this.RaisePropertyChanged(() => this.HasSearchResults);
+        }
+
+        internal void AddSearchResult(CompareSearchItem item)
+        {
+            if (item == null || !this.CanAddTank)
+                return;
+            var tank = this.Owner.Hangar?.CreateCompareTank(item.Info);
+            if (tank != null)
+                this.AddTank(tank);
+            this.SearchText = string.Empty;
+        }
+
+        private void RestoreSavedTanks()
+        {
+            if (_restoredSavedTanks)
+                return;
+            _restoredSavedTanks = true;
+            try
+            {
+                var keys = (ApplicationSettings.Default.CompareTankKeys ?? string.Empty)
+                    .Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries);
+                foreach (var key in keys.Take(MaxTanks))
+                {
+                    var info = Database.Current?.GetTank(key) as ITankInfo;
+                    if (info == null)
+                        continue;
+                    var tank = this.Owner.Hangar?.CreateCompareTank(info);
+                    if (tank != null && this.Columns.Count < MaxTanks)
+                        this.Columns.Add(new CompareColumn(this, tank));
+                }
+            }
+            catch (Exception)
+            {
+                // a stale key list must never stop the Compare view from opening
+            }
+        }
+
+        private void SaveTanks()
+        {
+            try
+            {
+                ApplicationSettings.Default.CompareTankKeys = string.Join("|",
+                    this.Columns.Select(c => (c.Tank?.Tank as ITankInfo)?.ColonFullKey).Where(k => !string.IsNullOrEmpty(k)));
+                ApplicationSettings.Default.Save();
+            }
+            catch (Exception)
+            {
+            }
+        }
+
+        /// <summary>Copies the table as tab-separated text (pastes straight into Excel, Google Sheets or Discord).</summary>
+        private void CopyTable()
+        {
+            if (this.Columns.Count == 0)
+                return;
+            var builder = new StringBuilder();
+            builder.Append("Stat");
+            foreach (var column in this.Columns)
+                builder.Append('\t').Append(column.Name);
+            builder.AppendLine();
+            foreach (var row in this.Rows)
+            {
+                if (row.IsHeader || row.IsSubHeader)
+                {
+                    builder.AppendLine(row.Name);
+                    continue;
+                }
+                builder.Append(row.Name.Trim());
+                foreach (var cell in row.Cells)
+                    builder.Append('\t').Append(cell.Text);
+                builder.AppendLine();
+            }
+            try
+            {
+                Clipboard.SetText(builder.ToString());
+                this.CopyStatus = "Copied";
+            }
+            catch (Exception)
+            {
+                this.CopyStatus = "Couldn't copy";
+            }
         }
 
         public override void Show()
         {
-            // first time: start with the hangar tank against its reference tank
+            // first time: restore the tanks from last session, else start with the hangar tank against its reference tank
+            if (this.Columns.Count == 0)
+                this.RestoreSavedTanks();
             if (this.Columns.Count == 0)
             {
                 var hangar = this.Owner.Hangar;
@@ -56,6 +214,7 @@ namespace Smellyriver.TankInspector.UIComponents
             }
 
             // the current tank may have been reconfigured since the table was built
+            this.CopyStatus = string.Empty;
             this.Rebuild();
             base.Show();
         }
@@ -112,6 +271,9 @@ namespace Smellyriver.TankInspector.UIComponents
                         foreach (var item in group.DataGroup.Items)
                             this.AddRows(rows, item, tanks, false);
 
+                        if (_showDifferencesOnly && tanks.Length > 1)
+                            rows = FilterDifferences(rows);
+
                         if (rows.Count == 0)
                             continue;
 
@@ -125,6 +287,34 @@ namespace Smellyriver.TankInspector.UIComponents
             this.RaisePropertyChanged(() => this.HasTanks);
             this.RaisePropertyChanged(() => this.CanAddTank);
             this.RaisePropertyChanged(() => this.StatusText);
+            this.SaveTanks();
+        }
+
+        /// <summary>Drops rows whose cells are all the same, and sub-headers left with no rows under them.</summary>
+        private static List<CompareRow> FilterDifferences(List<CompareRow> rows)
+        {
+            var kept = new List<CompareRow>();
+            CompareRow pendingSubHeader = null;
+            foreach (var row in rows)
+            {
+                if (row.IsSubHeader)
+                {
+                    pendingSubHeader = row;
+                    continue;
+                }
+                var same = row.Cells.All(c => c.Text == row.Cells[0].Text);
+                if (same)
+                    continue;
+                if (pendingSubHeader != null && row.IsSubItem)
+                {
+                    kept.Add(pendingSubHeader);
+                    pendingSubHeader = null;
+                }
+                if (!row.IsSubItem)
+                    pendingSubHeader = null;
+                kept.Add(row);
+            }
+            return kept;
         }
 
         private void AddRows(List<CompareRow> rows, DataItemViewModelBase item, TankViewModelBase[] tanks, bool isSubItem)
@@ -199,6 +389,22 @@ namespace Smellyriver.TankInspector.UIComponents
                 Cells = cells,
             });
         }
+    }
+
+    public sealed class CompareSearchItem
+    {
+        internal CompareSearchItem(CompareViewModel owner, ITankInfo info)
+        {
+            this.Info = info;
+            this.Name = info.Name ?? info.ShortName ?? "?";
+            this.Details = $"Tier {info.Tier} · {info.Class}";
+            this.AddCommand = new RelayCommand(() => owner.AddSearchResult(this));
+        }
+
+        internal ITankInfo Info { get; }
+        public string Name { get; }
+        public string Details { get; }
+        public ICommand AddCommand { get; }
     }
 
     public sealed class CompareColumn : NotificationObject
