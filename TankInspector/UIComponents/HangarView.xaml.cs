@@ -551,7 +551,7 @@ namespace Smellyriver.TankInspector.UIComponents
             }
         }
 
-        /// <summary>Saves a high-resolution render of the 3D view (PrintScreen, F12 or the Screenshot button).</summary>
+        /// <summary>Saves a high-resolution render of the 3D view (PrintScreen or F12).</summary>
         private void TakePhoto()
         {
             if (this.ViewModel == null || !this.ViewModel.IsModelViewShown || this.ViewModel.IsTakingPhoto)
@@ -578,11 +578,6 @@ namespace Smellyriver.TankInspector.UIComponents
             }
 
             this.ViewModel.IsTakingPhoto = false;
-        }
-
-        private void ScreenshotButton_Click(object sender, RoutedEventArgs e)
-        {
-            this.TakePhoto();
         }
 
         private void HangarView_KeyUp(object sender, KeyEventArgs e)

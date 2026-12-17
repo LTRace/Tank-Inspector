@@ -274,4 +274,4 @@ spot-checked match the game XML.
 - **Tech tree:** new Preferences options to hide Steel Hunter tanks, bunkers / Spectator / map-training dummies
   (on by default) and event / special-mode tanks. Tanks added by a game patch get a red NEW badge for that patch
   (starts tracking from the first run with this version).
-- **Screenshot:** F12 works like PrintScreen, and there is a Screenshot button next to the style / armor pickers.
+- **Screenshot:** F12 works like PrintScreen.
