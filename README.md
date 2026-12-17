@@ -16,6 +16,7 @@ This is an updated version of [smellyriver/tankinspector](https://github.com/sme
 - **Mir Tankov support:** also reads Lesta's Mir Tankov client (tested with 1.46), including its extra nation and shell types, with names in English.
 - **Live armor view:** tanks.gg-style penetration colours for any shell, from any angle and distance.
 - **Compare tab:** up to 4 tanks side by side, every stat, green/red against the base tank; search, differences only, copy as text.
+- **Dark tech tree:** optional dark theme for the tech trees (Preferences).
 - **Tech tree extras:** NEW badge for tanks added by a patch, options to hide Steel Hunter, bunkers/Spectator and event tanks.
 - **2D camouflages:** every camouflage in the game, in a dropdown next to 3D Style.
 - **Tech tree filters:** options to hide 7x7 and Frontline tanks.
