@@ -13,7 +13,9 @@ This is an updated version of [smellyriver/tankinspector](https://github.com/sme
 - **New zoom:** smooth zoom with no limit, so you can get right up close to the tank. Sniper view (Shift) zooms from 0.7x to 60x.
 - **Shell icons:** every shell type has its icon again, including premium ammo.
 - **More 3D styles:** re-paint styles like Snow Leopard and Winged Hussar now show up too.
-- **Compare tab:** up to 4 tanks side by side, every stat, green/red against the base tank.
+- **Live armor view:** tanks.gg-style penetration colours for any shell, from any angle and distance.
+- **Compare tab:** up to 4 tanks side by side, every stat, green/red against the base tank; search, differences only, copy as text.
+- **Tech tree extras:** NEW badge for tanks added by a patch, options to hide Steel Hunter, bunkers/Spectator and event tanks.
 - **2D camouflages:** every camouflage in the game, in a dropdown next to 3D Style.
 - **Tech tree filters:** options to hide 7x7 and Frontline tanks.
 - **Quit** link in the top menu.
