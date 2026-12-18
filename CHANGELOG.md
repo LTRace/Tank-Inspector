@@ -1,6 +1,6 @@
 # Tank Inspector changelog: 14–17 December 2026
 
-Tank Inspector, updated by LTRace for World of Tanks 2.4.2 (EU) and Mir Tankov 1.46. Source and releases: github.com/LTRace/Tank-Inspector
+Tank Inspector, updated by LTRace for World of Tanks 2.4.2 (EU) and Mir Tankov 1.47. Source and releases: github.com/LTRace/Tank-Inspector
 
 ## Sunday, 14 December: works with World of Tanks 2.4.2
 
@@ -89,7 +89,7 @@ Tank Inspector, updated by LTRace for World of Tanks 2.4.2 (EU) and Mir Tankov 1
 - New poster with the new features.
 
 ### Mir Tankov support (new)
-- Reads Lesta's Mir Tankov client (tested with 1.46): all 12 nations including Lesta's Combined Nations, 1,291 vehicles.
+- Reads Lesta's Mir Tankov client (tested with 1.46 and 1.47): all 12 nations including Lesta's Combined Nations, 1,295 vehicles in 1.47.
 - Supports Mir Tankov's APFSDS and flamethrower shells.
 - Mir Tankov in English (on by default): tank, module, shell and equipment names in English. Texts World of Tanks also has come from your World of Tanks client's English files; Lesta-only names are translated or transliterated (Т-34 → T-34, Объект 279 → Object 279). Long descriptions without an English version stay in Russian.
 - Tech tree hide options and NEW badges also cover Mir Tankov (its supply bunkers, airship, portal-mode and clan-wars copies), and NEW badges work when a newer Mir Tankov version is installed in another folder.

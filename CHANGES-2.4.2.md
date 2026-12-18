@@ -318,3 +318,8 @@ spot-checked match the game XML.
 - New poster (docs/poster.jpg) with the Live armor view, Compare tab, 2D camouflages, Mir Tankov support and the
   quality-of-life features.
 - Dark tech tree readability: names have a dark outline and the premium (gold) and obsolete (silver) stripes are dimmed, so names over them stay readable.
+
+## Update 32: Mir Tankov 1.47
+- Checked against Mir Tankov 1.47 (v.1.47.0.0 #2337, launcher 1.47.0.8889): all 1,295 vehicles, equipment,
+  consumables, 1,769 camouflages, 3D styles and battle tiers load without errors; all 1,295 tank names come out in
+  English; tier XI model files use the same format. No code changes were needed.
