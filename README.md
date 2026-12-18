@@ -1,8 +1,8 @@
-# Tank Inspector — updated for World of Tanks 2.4.2
+# Tank Inspector for World of Tanks and Mir Tankov
 
-![Tank Inspector 2.4.2](docs/poster.jpg)
+![Tank Inspector for World of Tanks and Mir Tankov](docs/poster.jpg)
 
-This is an updated version of [smellyriver/tankinspector](https://github.com/smellyriver/tankinspector), maintained by **LTRace**. It works with the current World of Tanks EU client (2.4.2) again.
+This is an updated version of [smellyriver/tankinspector](https://github.com/smellyriver/tankinspector), maintained by **LTRace**. It works with the current World of Tanks EU client (2.4.2) and with Lesta's Mir Tankov (1.47).
 
 **What's new**
 - **Updated to the latest game version:** the new split game packages, all 1,277 vehicles, tier XI, the current equipment and the crew rework.
