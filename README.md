@@ -13,7 +13,7 @@ This is an updated version of [smellyriver/tankinspector](https://github.com/sme
 - **New zoom:** smooth zoom with no limit, so you can get right up close to the tank. Sniper view (Shift) zooms from 0.7x to 60x.
 - **Shell icons:** every shell type has its icon again, including premium ammo.
 - **More 3D styles:** re-paint styles like Snow Leopard and Winged Hussar now show up too.
-- **Mir Tankov support:** also reads Lesta's Mir Tankov client (tested with 1.46), including its extra nation and shell types, with names in English.
+- **Mir Tankov support:** also reads Lesta's Mir Tankov client (tested with 1.46 and 1.47), including its extra nation and shell types, with names in English.
 - **Live armor view:** tanks.gg-style penetration colours for any shell, from any angle and distance.
 - **Compare tab:** up to 4 tanks side by side, every stat, green/red against the base tank; search, differences only, copy as text.
 - **Dark tech tree:** optional dark theme for the tech trees (Preferences).
