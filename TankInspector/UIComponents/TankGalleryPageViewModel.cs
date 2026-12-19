@@ -14,6 +14,8 @@ namespace Smellyriver.TankInspector.UIComponents
             _owner = owner;
         }
 
+        protected CommandBindingCollection CommandBindings => _commandBindings;
+
         internal void LoadTank(Tank tank)
         {
             _owner.LoadTank(tank);

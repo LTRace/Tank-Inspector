@@ -10,8 +10,8 @@ namespace Smellyriver.TankInspector.UIComponents
     {
         private const int TankTiers = Modeling.Database.MaxTankTier;
 
-        public int Rows { get; }
-        public int Columns { get; }
+        public int Rows { get; private set; }
+        public int Columns { get; private set; }
 
         private bool _isLoading;
         public bool IsLoading
@@ -24,7 +24,7 @@ namespace Smellyriver.TankInspector.UIComponents
             }
         }
 
-        private readonly List<NationalTechTreeNodeViewModel> _nodes;
+        private List<NationalTechTreeNodeViewModel> _nodes = new List<NationalTechTreeNodeViewModel>();
         public IEnumerable<NationalTechTreeNodeViewModel> Nodes => _nodes;
 
 	    public NationalDatabase Nation { get; }
@@ -65,15 +65,36 @@ namespace Smellyriver.TankInspector.UIComponents
             => HasTag(tank, "event_battles", "bot_hunter", "fallout", "bob",
                       "portal", "mode_hidden", "hidden_in_hangar", "clanWarsBattles");   // Mir Tankov: portal / event modes, clan-wars copies
 
-        public NationalTechTreePageViewModel(CommandBindingCollection commandBindings, TankGalleryViewModel owner, TechTreeLayout layout, NationalDatabase nation)
+        /// <summary>The Favorites page (right-click a tank → Add to Favorites): saved tanks of every nation, by tier.</summary>
+        public bool IsFavoritesPage { get; }
+
+        public bool IsEmpty => _nodes.Count == 0;
+
+        public NationalTechTreePageViewModel(CommandBindingCollection commandBindings, TankGalleryViewModel owner, TechTreeLayout layout, NationalDatabase nation,
+                                             IEnumerable<Tank> customTanks = null)
             : base(commandBindings, owner)
         {
             this.Nation = nation;
+            this.IsFavoritesPage = customTanks != null;
+            this.Build(commandBindings, layout, nation, customTanks);
+        }
+
+        /// <summary>Rebuilds the Favorites page after a tank was added or removed.</summary>
+        internal void ReloadCustomTanks(IEnumerable<Tank> customTanks)
+        {
+            this.Build(this.CommandBindings, null, null, customTanks ?? new Tank[0]);
+            this.RaisePropertyChanged(() => this.Rows);
+            this.RaisePropertyChanged(() => this.Nodes);
+            this.RaisePropertyChanged(() => this.IsEmpty);
+        }
+
+        private void Build(CommandBindingCollection commandBindings, TechTreeLayout layout, NationalDatabase nation, IEnumerable<Tank> customTanks)
+        {
             this.IsLoading = true;
 
             const int columns = TankTiers;
 
-            _nodes = new List<NationalTechTreeNodeViewModel>();
+            var nodes = new List<NationalTechTreeNodeViewModel>();
 
             var nodeTankMap = new Dictionary<TechTreeLayoutNode, Tank>();
 
@@ -160,30 +181,18 @@ namespace Smellyriver.TankInspector.UIComponents
             var hideSteelHunter = ApplicationSettings.Default.HideSteelHunterTanks;
             var hideNonTank = ApplicationSettings.Default.HideNonTankVehicles;
             var hideEvent = ApplicationSettings.Default.HideEventTanks;
-            foreach (var tank in nation.Tanks.Values)
-                if (!tanksInTechTree.Contains(tank) && tank.IsValid
+            var candidates = customTanks ?? (nation != null ? (IEnumerable<Tank>)nation.Tanks.Values : new Tank[0]);
+            var isCustom = customTanks != null;
+            foreach (var tank in candidates)
+                if (isCustom && tank != null && tank.IsValid && tank.Tier >= 1 && tank.Tier <= columns)
+                    PlaceTank(occupiedCells, nodeTankMap, tank, techTreeRowCount, columns);
+                else if (!isCustom && !tanksInTechTree.Contains(tank) && tank.IsValid
                     && !(hide7x7 && NationalTechTreePageViewModel.Is7x7(tank))
                     && !(hideFrontline && NationalTechTreePageViewModel.IsFrontline(tank))
                     && !(hideSteelHunter && NationalTechTreePageViewModel.IsSteelHunter(tank))
                     && !(hideNonTank && NationalTechTreePageViewModel.IsNonTankVehicle(tank))
                     && !(hideEvent && NationalTechTreePageViewModel.IsEventTank(tank)))
-                {
-                    var row = techTreeRowCount;
-                    while (true)
-                    {
-                        if (occupiedCells.Count <= row)
-                            occupiedCells.Insert(row, new TechTreeLayoutNode[columns]);
-                        else if (occupiedCells[row][tank.Tier - 1] != null)
-                            ++row;
-                        else
-                        {
-                            var node = new TechTreeLayoutNode(tank.Key, row, tank.Tier - 1, null);
-                            occupiedCells[row][tank.Tier - 1] = node;
-                            nodeTankMap[node] = tank;
-                            break;
-                        }
-                    }
-                }
+                    PlaceTank(occupiedCells, nodeTankMap, tank, techTreeRowCount, columns);
 
 
             this.Rows = occupiedCells.Count;
@@ -195,13 +204,36 @@ namespace Smellyriver.TankInspector.UIComponents
                 {
                     var node = occupiedCells[row][column];
                     if (node != null)
-                        _nodes.Add(new NationalTechTreeNodeViewModel(commandBindings, nodeTankMap[node], row, column, node.UnlockTanks));
+                        nodes.Add(new NationalTechTreeNodeViewModel(commandBindings, nodeTankMap[node], row, column, node.UnlockTanks));
                 }
 
+
+            _nodes = nodes;
+            if (_nodes.Count == 0)
+                this.IsLoading = false;     // nothing for the view to lay out (empty Favorites page)
 
             // IsLoading will be set by the view, after all controls are populated
             //this.IsLoading = false;
 
+        }
+
+        private static void PlaceTank(List<TechTreeLayoutNode[]> occupiedCells, Dictionary<TechTreeLayoutNode, Tank> nodeTankMap, Tank tank, int firstRow, int columns)
+        {
+            var row = firstRow;
+            while (true)
+            {
+                if (occupiedCells.Count <= row)
+                    occupiedCells.Insert(row, new TechTreeLayoutNode[columns]);
+                else if (occupiedCells[row][tank.Tier - 1] != null)
+                    ++row;
+                else
+                {
+                    var node = new TechTreeLayoutNode(tank.Key, row, tank.Tier - 1, null);
+                    occupiedCells[row][tank.Tier - 1] = node;
+                    nodeTankMap[node] = tank;
+                    break;
+                }
+            }
         }
 
     }

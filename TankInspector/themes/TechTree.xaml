@@ -106,6 +106,12 @@
                                 Visibility="{Binding IsNew, Converter={StaticResource BoolToVisibleCollapsedConverter}}">
                             <TextBlock Text="NEW" Foreground="White" FontSize="9" FontWeight="Bold" />
                         </Border>
+                        <Path HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8,3,0,0" Width="13" Height="13" Stretch="Uniform"
+                              Fill="#FFFFC83D" Stroke="#FF8A5A00" StrokeThickness="0.8" IsHitTestVisible="False"
+                              Data="M 50,0 L 61,35 L 98,35 L 68,57 L 79,91 L 50,70 L 21,91 L 32,57 L 2,35 L 39,35 Z"
+                              Visibility="{Binding IsFavorite, Converter={StaticResource BoolToVisibleCollapsedConverter}}">
+                            <Path.ToolTip>In your Favorites</Path.ToolTip>
+                        </Path>
                         <Grid.Effect>
                             <effects:BrightContrastEffect x:Name="BrightnessEffect" Brightness="0.0" />
                         </Grid.Effect>

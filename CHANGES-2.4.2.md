@@ -323,3 +323,15 @@ spot-checked match the game XML.
 - Checked against Mir Tankov 1.47 (v.1.47.0.0 #2337, launcher 1.47.0.8889): all 1,295 vehicles, equipment,
   consumables, 1,769 camouflages, 3D styles and battle tiers load without errors; all 1,295 tank names come out in
   English; tier XI model files use the same format. No code changes were needed.
+
+## Update 33: right-click menu, Favorites and export to Blender
+- Right-click any tank in a tech tree: Open in hangar, Add to / Remove from Favorites, Add to Compare,
+  Set as reference tank, Export 3D model for Blender (.glb).
+- New Favorites page at the top of the nation list (star instead of a flag): your saved tanks from every nation,
+  sorted by tier. Favorite tanks get a small gold star in the tech trees. Favorites are saved between sessions,
+  separately for World of Tanks and Mir Tankov.
+- Export 3D model: writes a binary glTF (.glb) that Blender opens with File → Import → glTF 2.0. Chassis, hull,
+  turret and gun are separate objects at their in-game positions, with the modules and 3D style shown in the hangar,
+  and the textures (HD when enabled) embedded as PNG: colour, normal map and metal/roughness. Optionally the armor
+  (collision) model is added as a separate set of objects, coloured by thickness. Ctrl+E exports the tank in the hangar.
+  Exported models are Wargaming's/Lesta's, read from your own game install: for personal renders, not for re-uploading.

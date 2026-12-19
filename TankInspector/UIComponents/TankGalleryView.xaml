@@ -44,7 +44,17 @@
                 <TabControl Style="{StaticResource TechTreeTabControl}" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory, Mode=TwoWay}">
                     <TabControl.ItemTemplate>
                         <DataTemplate>
-                            <Image Source="{Binding Key, Converter={StaticResource NationalFlagConverter}}" Stretch="None" />
+                            <Image Source="{Binding Key, Converter={StaticResource NationalFlagConverter}}" Stretch="None">
+                                <Image.Style>
+                                    <Style TargetType="Image">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Key}" Value="favorites">
+                                                <Setter Property="ToolTip" Value="Favorites (right-click any tank → Add to Favorites)" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Image.Style>
+                            </Image>
                         </DataTemplate>
                     </TabControl.ItemTemplate>
                     <TabControl.ContentTemplate>

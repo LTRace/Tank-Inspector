@@ -1,4 +1,4 @@
-# Tank Inspector changelog: 14–17 December 2026
+# Tank Inspector changelog: 14–19 December 2026
 
 Tank Inspector, updated by LTRace for World of Tanks 2.4.2 (EU) and Mir Tankov 1.47. Source and releases: github.com/LTRace/Tank-Inspector
 
@@ -94,3 +94,13 @@ Tank Inspector, updated by LTRace for World of Tanks 2.4.2 (EU) and Mir Tankov 1
 - Mir Tankov in English (on by default): tank, module, shell and equipment names in English. Texts World of Tanks also has come from your World of Tanks client's English files; Lesta-only names are translated or transliterated (Т-34 → T-34, Объект 279 → Object 279). Long descriptions without an English version stay in Russian.
 - Tech tree hide options and NEW badges also cover Mir Tankov (its supply bunkers, airship, portal-mode and clan-wars copies), and NEW badges work when a newer Mir Tankov version is installed in another folder.
 - To switch: Preferences → Game folder → pick the Mir Tankov folder.
+
+## Friday, 19 December: Favorites and export to Blender
+
+### Tech tree
+- Right-click a tank for a menu: Open in hangar, Add to / Remove from Favorites, Add to Compare, Set as reference tank, Export 3D model.
+- New Favorites page at the top of the nation list, with a star instead of a flag: your saved tanks from every nation, by tier. Saved between sessions, separately for World of Tanks and Mir Tankov.
+
+### Export to Blender
+- Export 3D model saves a .glb file that Blender imports with File → Import → glTF 2.0: chassis, hull, turret and gun as separate objects, with textures (colour, normal, metal/roughness) and optionally the armour model. Ctrl+E exports the tank in the hangar.
+- Exported models belong to Wargaming/Lesta: use them for your own renders, not for re-uploading.

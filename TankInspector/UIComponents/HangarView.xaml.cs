@@ -547,7 +547,15 @@ namespace Smellyriver.TankInspector.UIComponents
                     }
                     break;
 
-
+                case Key.E:
+                    // Ctrl+E: export the tank shown in the hangar to .glb (Blender)
+                    if ((Keyboard.Modifiers & ModifierKeys.Control) != 0 && this.ViewModel != null && this.ViewModel.Tank != null
+                        && !(e.OriginalSource is TextBox))
+                    {
+                        e.Handled = true;
+                        TankActions.ExportCurrentTank();
+                    }
+                    break;
             }
         }
 

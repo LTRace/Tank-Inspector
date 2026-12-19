@@ -170,7 +170,7 @@ namespace Smellyriver.TankInspector.Graphics
         /// The game ships higher-resolution copies of most vehicle textures as separate "_hd" files
         /// (e.g. CS_67_Szakal_hull_01_AM_hd.dds in vehicles_level_11_hd-part*.pkg). Use them when enabled.
         /// </summary>
-        private static string ResolveHdTexture(IPackageIndexer packageIndexer, string path)
+        internal static string ResolveHdTexture(IPackageIndexer packageIndexer, string path)
         {
             if (path == null || !ApplicationSettings.Default.HdTexturesEnabled)
                 return path;
@@ -184,7 +184,7 @@ namespace Smellyriver.TankInspector.Graphics
             return packageIndexer.GetPackagePath(hd) != null ? hd : path;
         }
 
-        private static PackageStream OpenTexture(IPackageIndexer packageIndexer, string path)
+        internal static PackageStream OpenTexture(IPackageIndexer packageIndexer, string path)
         {
             var packagePath = packageIndexer.GetPackagePath(path);
 

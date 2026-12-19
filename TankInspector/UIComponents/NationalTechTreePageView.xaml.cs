@@ -99,6 +99,9 @@ namespace Smellyriver.TankInspector.UIComponents
             {
                 this.LineCanvas.Children.Clear();
                 _updateConnectorsPending = false;
+                this.IsEnabled = true;
+                if (this.ViewModel != null)
+                    this.ViewModel.IsLoading = false;
                 return;
             }
 	        if (this.TanksContainer.ItemContainerGenerator.ContainerFromIndex(0) == null

@@ -47,6 +47,9 @@ namespace Smellyriver.TankInspector.Design
                 case "italy":
                     prefix = "Italy";
                     break;
+                case "favorites":   // the Favorites page of the tech tree
+                    prefix = "Favorites";
+                    break;
                 case "intunion":   // Mir Tankov (Lesta) "International Union" nation
                     prefix = "Intunion";
                     break;

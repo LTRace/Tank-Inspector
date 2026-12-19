@@ -647,5 +647,29 @@ namespace Smellyriver.TankInspector {
                 this["DarkTechTree"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string FavoriteTanksWot {
+            get {
+                return ((string)(this["FavoriteTanksWot"]));
+            }
+            set {
+                this["FavoriteTanksWot"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string FavoriteTanksMirTankov {
+            get {
+                return ((string)(this["FavoriteTanksMirTankov"]));
+            }
+            set {
+                this["FavoriteTanksMirTankov"] = value;
+            }
+        }
     }
 }

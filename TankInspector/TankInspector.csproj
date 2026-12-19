@@ -364,6 +364,12 @@
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
       <DependentUpon>AppState.settings</DependentUpon>
     </Compile>
+    <Compile Include="Export\PngEncoder.cs" />
+    <Compile Include="Export\GlbWriter.cs" />
+    <Compile Include="Export\GlbTextures.cs" />
+    <Compile Include="Export\TankModelExporter.cs" />
+    <Compile Include="UIComponents\FavoriteTanks.cs" />
+    <Compile Include="UIComponents\TankActions.cs" />
     <Compile Include="SafeLog.cs" />
     <Compile Include="UIComponents\AccessoryViewModelBase.cs" />
     <Compile Include="UIComponents\AmmoBayViewModel.cs" />
@@ -1210,9 +1216,11 @@
     <Resource Include="Resources\Images\Flags\PolandSmall.bmp" />
     <Resource Include="Resources\Images\Flags\SwedenLargeBlurred.png" />
     <Resource Include="Resources\Images\Flags\IntunionLargeBlurred.png" />
+    <Resource Include="Resources\Images\Flags\FavoritesLargeBlurred.png" />
     <Resource Include="Resources\Images\GameElements\Crystal.png" />
     <Resource Include="Resources\Images\Flags\SwedenSmall.bmp" />
     <Resource Include="Resources\Images\Flags\IntunionSmall.bmp" />
+    <Resource Include="Resources\Images\Flags\FavoritesSmall.bmp" />
     <Resource Include="Resources\Images\Flags\CzechLargeBlurred.png" />
     <Resource Include="Resources\Images\Flags\CzechSmall.bmp" />
     <SplashScreen Include="Resources\Images\UIElements\Splash.jpg" />

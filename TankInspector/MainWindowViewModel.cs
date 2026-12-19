@@ -210,6 +210,7 @@ namespace Smellyriver.TankInspector
 
             this.CompareViewModel = new CompareViewModel(this);
             this.RegisterPopupViewModel(this.CompareViewModel);
+            TankActions.Owner = this;
 
             this.ShowCreditsCommand = new RelayCommand(this.ShowCredits);
             this.DonateCommand = new RelayCommand(this.NavigateToDonatePage);
