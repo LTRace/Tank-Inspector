@@ -17,6 +17,8 @@ This is an updated version of [smellyriver/tankinspector](https://github.com/sme
 - **Live armor view:** tanks.gg-style penetration colours for any shell, from any angle and distance.
 - **Compare tab:** up to 4 tanks side by side, every stat, green/red against the base tank; search, differences only, copy as text.
 - **Dark tech tree:** optional dark theme for the tech trees (Preferences).
+- **Right-click menu and Favorites:** right-click a tank in the tech tree to add it to Favorites (a star page at the top of the nation list), compare it, or set it as reference.
+- **Export to Blender:** save any tank's 3D model with textures as a .glb file for Blender (right-click a tank, or Ctrl+E in the hangar).
 - **Tech tree extras:** NEW badge for tanks added by a patch, options to hide Steel Hunter, bunkers/Spectator and event tanks.
 - **2D camouflages:** every camouflage in the game, in a dropdown next to 3D Style.
 - **Tech tree filters:** options to hide 7x7 and Frontline tanks.
