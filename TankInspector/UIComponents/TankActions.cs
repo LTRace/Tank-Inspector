@@ -25,7 +25,7 @@ namespace Smellyriver.TankInspector.UIComponents
             private readonly Action<Tank> _execute;
             public TankCommand(Action<Tank> execute) { _execute = execute; }
             public event EventHandler CanExecuteChanged { add { CommandManager.RequerySuggested += value; } remove { CommandManager.RequerySuggested -= value; } }
-            public bool CanExecute(object parameter) => parameter is Tank && Owner != null;
+            public bool CanExecute(object parameter) => true;
             public void Execute(object parameter)
             {
                 if (!(parameter is Tank tank) || Owner == null)

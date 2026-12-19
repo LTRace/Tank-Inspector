@@ -325,7 +325,7 @@ spot-checked match the game XML.
   English; tier XI model files use the same format. No code changes were needed.
 
 ## Update 33: right-click menu, Favorites and export to Blender
-- Right-click any tank in a tech tree: Open in hangar, Add to / Remove from Favorites, Add to Compare,
+- Right-click any tank in a tech tree (dark menu, readable on both tech tree themes): Open in hangar, Add to / Remove from Favorites, Add to Compare,
   Set as reference tank, Export 3D model for Blender (.glb).
 - New Favorites page at the top of the nation list (star instead of a flag): your saved tanks from every nation,
   sorted by tier. Favorite tanks get a small gold star in the tech trees. Favorites are saved between sessions,

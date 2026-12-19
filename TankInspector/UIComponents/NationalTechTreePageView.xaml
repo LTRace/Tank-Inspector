@@ -33,22 +33,23 @@
                                     <TextBlock x:Uid="TechTreeTankButtonToolTip">Select this tank (right-click for more)</TextBlock>
                                 </Button.ToolTip>
                                 <Button.ContextMenu>
-                                    <ContextMenu>
+                                    <ContextMenu Style="{StaticResource TankContextMenu}"
+                                                 DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
                                         <MenuItem Header="Open in hangar" FontWeight="Bold"
                                                   Command="{x:Static ui:TankActions.OpenCommand}" CommandParameter="{Binding Tank}" />
-                                        <Separator />
+                                        <Separator Style="{StaticResource TankMenuSeparator}" />
                                         <MenuItem Header="★ Add to Favorites"
                                                   Command="{x:Static ui:TankActions.ToggleFavoriteCommand}" CommandParameter="{Binding Tank}"
                                                   Visibility="{Binding IsFavorite, Converter={StaticResource BoolToCollapsedVisibleConverter}}" />
                                         <MenuItem Header="☆ Remove from Favorites"
                                                   Command="{x:Static ui:TankActions.ToggleFavoriteCommand}" CommandParameter="{Binding Tank}"
                                                   Visibility="{Binding IsFavorite, Converter={StaticResource BoolToVisibleCollapsedConverter}}" />
-                                        <Separator />
+                                        <Separator Style="{StaticResource TankMenuSeparator}" />
                                         <MenuItem Header="Add to Compare"
                                                   Command="{x:Static ui:TankActions.CompareCommand}" CommandParameter="{Binding Tank}" />
                                         <MenuItem Header="Set as reference tank"
                                                   Command="{x:Static ui:TankActions.ReferenceCommand}" CommandParameter="{Binding Tank}" />
-                                        <Separator />
+                                        <Separator Style="{StaticResource TankMenuSeparator}" />
                                         <MenuItem Header="Export 3D model for Blender (.glb)…"
                                                   Command="{x:Static ui:TankActions.ExportModelCommand}" CommandParameter="{Binding Tank}" />
                                     </ContextMenu>
