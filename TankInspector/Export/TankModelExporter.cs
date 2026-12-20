@@ -279,7 +279,8 @@ namespace Smellyriver.TankInspector.Export
                 }
                 var png = GlbTextures.ToPng(data, kind);
                 if (png != null)
-                    index = _writer.AddPngTexture(png, Path.GetFileNameWithoutExtension(resolved));
+                    index = _writer.AddPngTexture(png, Path.GetFileNameWithoutExtension(resolved)
+                                                           + (kind == GlbTextures.Kind.MetallicGloss ? " linear" : ""));
                 else
                     Log.InfoFormat("export: unsupported texture format {0}", resolved);
             }

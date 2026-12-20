@@ -353,3 +353,5 @@ spot-checked match the game XML.
 - Exported .glb models had their triangles wound backwards (a side effect of converting the game's left-handed
   coordinates), so Blender's Cycles shaded them from behind and tanks rendered almost black. The exporter now
   checks each part against its normals and writes the winding glTF expects.
+- Exported metal/roughness textures now decode WoT's metalness (stored with the sRGB curve), so painted armour no
+  longer renders like bare steel in Blender. These textures are named "... linear" in the .glb.

@@ -85,7 +85,7 @@ namespace Smellyriver.TankInspector.Export
                     for (var i = 0; i < p.Length; i += 4)
                     {
                         var gloss = p[i + 2];
-                        var metal = p[i + 1];
+                        var metal = SrgbToLinear[p[i + 1]];   // stored with the sRGB curve: 60 on painted armour is ~0.05
                         p[i] = metal;
                         p[i + 1] = (byte)(255 - gloss);
                         p[i + 2] = 255;
@@ -97,6 +97,20 @@ namespace Smellyriver.TankInspector.Export
                 default:
                     return PngEncoder.EncodeBgra(p, w, h, false);
             }
+        }
+
+        private static readonly byte[] SrgbToLinear = BuildSrgbToLinear();
+
+        private static byte[] BuildSrgbToLinear()
+        {
+            var table = new byte[256];
+            for (var i = 0; i < 256; ++i)
+            {
+                var c = i / 255.0;
+                var l = c <= 0.04045 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
+                table[i] = (byte)Math.Round(l * 255.0);
+            }
+            return table;
         }
 
         private static byte ToByte(double v) => (byte)Math.Max(0, Math.Min(255, Math.Round((v + 1.0) * 127.5)));
