@@ -24,9 +24,58 @@ namespace Smellyriver.TankInspector.UIComponents
                 {
                     _selectedCategory = value;
                     this.RaisePropertyChanged(() => this.SelectedCategory);
+                    this.RaisePropertyChanged(() => this.IsFavoritesSelected);
 
                     ApplicationSettings.Default.PreviousTankGalleryPageKey = _selectedCategory.Key;
                     ApplicationSettings.Default.Save();
+                }
+            }
+        }
+
+        /// <summary>The Favorites page is shown (the sort buttons appear).</summary>
+        public bool IsFavoritesSelected => _selectedCategory.Key == FavoritesKey;
+
+        /// <summary>Favorites layout: "tier", "nation" or "class".</summary>
+        public string FavoritesSortMode
+        {
+            get => FavoriteTanks.Current.SortMode;
+            set
+            {
+                FavoriteTanks.Current.SortMode = value;
+                this.RaisePropertyChanged(() => this.FavoritesSortMode);
+            }
+        }
+
+        /// <summary>Enter in the search box: go to the next nation with matching tanks; with a single match, open it.</summary>
+        internal void JumpToNextMatch()
+        {
+            var filter = TechTreeFilter.Current;
+            if (!filter.IsActive)
+                return;
+            var pages = this.Categories.Where(kv => kv.Key != FavoritesKey).ToList();
+            var matching = pages.Where(kv => (kv.Value as NationalTechTreePageViewModel)?.MatchCount > 0).ToList();
+            if (matching.Count == 0)
+                return;
+
+            if (filter.HasSearch && matching.Count == 1)
+            {
+                var page = (NationalTechTreePageViewModel)matching[0].Value;
+                var tanks = page.Nodes.Select(n => n.Tank).Where(filter.Matches).ToList();
+                if (tanks.Count == 1 && _selectedCategory.Key == matching[0].Key)
+                {
+                    this.LoadTank(tanks[0]);
+                    return;
+                }
+            }
+
+            var current = pages.FindIndex(kv => kv.Key == _selectedCategory.Key);
+            for (var i = 1; i <= pages.Count; ++i)
+            {
+                var candidate = pages[(Math.Max(current, -1) + i + pages.Count) % pages.Count];
+                if ((candidate.Value as NationalTechTreePageViewModel)?.MatchCount > 0)
+                {
+                    this.SelectedCategory = candidate;
+                    return;
                 }
             }
         }

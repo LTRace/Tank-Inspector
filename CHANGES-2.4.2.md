@@ -335,3 +335,16 @@ spot-checked match the game XML.
   and the textures (HD when enabled) embedded as PNG: colour, normal map and metal/roughness. Optionally the armor
   (collision) model is added as a separate set of objects, coloured by thickness. Ctrl+E exports the tank in the hangar.
   Exported models are Wargaming's/Lesta's, read from your own game install: for personal renders, not for re-uploading.
+
+## Update 34: tech tree search and filters, Favorites grouping, photo mode, armour image
+- Tech tree search bar: type part of a name ("is7" finds IS-7); matching tanks get an orange frame, the rest are dimmed,
+  nation flags show how many matches they have and nations without matches are dimmed. Enter jumps to the next nation
+  with matches (and opens the tank if it's the only match), Esc clears.
+- Filters: tank class (LT, MT, HT, TD, SPG) and type (all, tech tree only, premium and special only); Reset clears everything.
+- Favorites: group by tier, nation or class (each group gets its own rows); the cards show their nation's flag. Remembered.
+- Photo mode (P or the "Photo mode" button in the hangar): hides the panels, previews the background behind the tank,
+  and takes PNG photos up to 8K with a transparent, dark, light, warm, white or green-screen background, in the view's
+  shape or 16:9, 21:9, 1:1 or 9:16 (phone wallpaper). F12 takes the photo, Esc leaves photo mode.
+- Armour image (button in the hangar): saves the armour from the front, side, rear, top and both 3/4 angles as one
+  picture, all at the same scale, with the thickness colour scale in mm (or the Live armour legend when Live is on).
+- Photos are saved much faster (the old one-pixel-at-a-time PNG writer is gone).

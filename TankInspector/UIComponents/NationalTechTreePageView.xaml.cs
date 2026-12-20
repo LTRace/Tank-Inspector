@@ -51,7 +51,25 @@ namespace Smellyriver.TankInspector.UIComponents
 
             this.CalculateNodeMargin();
             this.TanksContainer.ItemContainerGenerator.ItemsChanged += ItemContainerGenerator_ItemsChanged;
-            this.TanksContainer.LayoutUpdated += TanksContainer_LayoutUpdated;          
+            this.TanksContainer.LayoutUpdated += TanksContainer_LayoutUpdated;
+
+            // the drag snapshot must show the current search dimming and favorite stars
+            this.Loaded += (s, e) =>
+            {
+                TechTreeFilter.Current.Changed += this.OnLookChanged;
+                FavoriteTanks.Current.Changed += this.OnLookChanged;
+            };
+            this.Unloaded += (s, e) =>
+            {
+                TechTreeFilter.Current.Changed -= this.OnLookChanged;
+                FavoriteTanks.Current.Changed -= this.OnLookChanged;
+            };
+        }
+
+        private void OnLookChanged(object sender, EventArgs e)
+        {
+            if (!_updateConnectorsPending && !_takeContentSnapshotPending)
+                this.Dispatcher.BeginInvoke(new Action(this.PendContentSnapshot), System.Windows.Threading.DispatcherPriority.Background);
         }
 
         private void CalculateNodeMargin()

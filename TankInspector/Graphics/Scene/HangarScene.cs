@@ -896,13 +896,57 @@ namespace Smellyriver.TankInspector.Graphics.Scene
 
         public void HdShot(int width, int height, string filename)
         {
+            var pixels = this.RenderShot(width, height);
+            SaveBgraPng(pixels, width, height, filename);
+        }
+
+        /// <summary>Renders the current camera view off-screen; returns BGRA pixels (top row first), transparent background.</summary>
+        public byte[] RenderShot(int width, int height)
+            => this.RenderShot(width, height, _view, this.CreateProjection(width, height), this.TrackBallTransform, this.CameraPosition);
+
+        /// <summary>
+        /// Renders an orthographic view of the tank, as it sits in the tank's own axes (front = +Z), for the armour export.
+        /// <paramref name="direction"/> points from the tank towards the camera.
+        /// </summary>
+        public byte[] RenderOrthographicShot(int width, int height, Vector3 direction, Vector3 up, float viewWidth, Vector3 center)
+        {
+            direction.Normalize();
+            var eye = center + direction * 50.0f;
+            var view = Matrix.LookAtLH(eye, center, up);
+            var proj = Matrix.OrthoLH(viewWidth, viewWidth * height / width, 0.1f, 120.0f);
+            return this.RenderShot(width, height, view, proj, Matrix.Identity, eye);
+        }
+
+        internal static void SaveBgraPng(byte[] pixels, int width, int height, string filename)
+        {
+            using (var output = new Bitmap(width, height, System.Drawing.Imaging.PixelFormat.Format32bppArgb))
+            {
+                var data = output.LockBits(new System.Drawing.Rectangle(0, 0, width, height), System.Drawing.Imaging.ImageLockMode.WriteOnly,
+                                           System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+                for (var y = 0; y < height; ++y)
+                    System.Runtime.InteropServices.Marshal.Copy(pixels, y * width * 4, data.Scan0 + y * data.Stride, width * 4);
+                output.UnlockBits(data);
+                output.Save(filename, System.Drawing.Imaging.ImageFormat.Png);
+            }
+        }
+
+        private byte[] RenderShot(int width, int height, Matrix view, Matrix proj, Matrix trackBall, Vector3 cameraPosition)
+        {
             Log.InfoFormat("hangar scene shot to picture ({0},{1}) ", width, height);
 
             var device = Renderer.Device;
             this.SelectLightingEffects();
+            _lightingTankEffect.SetValue("cameraPosition", cameraPosition);
 
-            var proj = this.CreateProjection(width, height);
-            var viewProj = Matrix.Multiply(_view, proj);
+            if (ModelType == Model.ModelType.Collision && (_armorColorMapDirty || _armorColorMap == null))
+            {
+                var previousTarget = device.GetRenderTarget(0);
+                this.UpdateArmorColorMap();
+                device.SetRenderTarget(0, previousTarget);
+                previousTarget.Dispose();
+            }
+
+            var viewProj = Matrix.Multiply(view, proj);
 
             var normalMap = new Texture(device, width, height, 1, Usage.RenderTarget, Format.A16B16G16R16F, Pool.Default);
             var positionMap = new Texture(device, width, height, 1, Usage.RenderTarget, Format.A16B16G16R16F, Pool.Default);
@@ -951,7 +995,7 @@ namespace Smellyriver.TankInspector.Graphics.Scene
 
             _renderGBufferEffect.Technique = _renderGBufferEffect.GetTechnique(0);
             _renderGBufferEffect.SetValue("viewProj", viewProj);
-            _renderGBufferEffect.SetValue("world", TrackBallTransform);
+            _renderGBufferEffect.SetValue("world", trackBall);
             _renderGBufferEffect.SetValue("maxAnisotropy", 16);
 
             if (ModelType == Model.ModelType.Collision)
@@ -964,28 +1008,28 @@ namespace Smellyriver.TankInspector.Graphics.Scene
             }
 
             _turretTrans = Matrix.Identity * Matrix.RotationY((float)DxUtils.ConvertDegreesToRadians(-TurretYaw));
-            _renderGBufferEffect.SetValue("world", _turretTrans * TrackBallTransform);
+            _renderGBufferEffect.SetValue("world", _turretTrans * trackBall);
 
             this.ApplyCamouflage(_renderGBufferEffect, Turret, "TURRET");
             if (_turretMesh != null)
                 _turretMesh.Render(_renderGBufferEffect, ref triangleCount, ModelType);
 
             _gunTrans = Matrix.RotationX((float)DxUtils.ConvertDegreesToRadians(-GunPitch)) * Matrix.Translation(GunPosition) * _turretTrans;
-            _renderGBufferEffect.SetValue("world", _gunTrans * TrackBallTransform);
+            _renderGBufferEffect.SetValue("world", _gunTrans * trackBall);
 
             this.ApplyCamouflage(_renderGBufferEffect, Gun, "GUN");
             if (_gunMesh != null)
                 _gunMesh.Render(_renderGBufferEffect, ref triangleCount, ModelType);
 
             _hullTrans = Matrix.Translation(-TurretPosition);
-            _renderGBufferEffect.SetValue("world", _hullTrans * TrackBallTransform);
+            _renderGBufferEffect.SetValue("world", _hullTrans * trackBall);
 
             this.ApplyCamouflage(_renderGBufferEffect, Hull, "HULL");
             if (_hullMesh != null)
                 _hullMesh.Render(_renderGBufferEffect, ref triangleCount, ModelType);
 
             _chassisTrans = _hullTrans * Matrix.Translation(-HullPosition);
-            _renderGBufferEffect.SetValue("world", _chassisTrans * TrackBallTransform);
+            _renderGBufferEffect.SetValue("world", _chassisTrans * trackBall);
 
             this.ApplyCamouflage(_renderGBufferEffect, Chassis, null);
             if (_chassisMesh != null)
@@ -1065,20 +1109,10 @@ namespace Smellyriver.TankInspector.Graphics.Scene
             device.GetRenderTargetData(dstSurface, shootMapSurface);
 
 
-			shootMap.LockRectangle(0, LockFlags.ReadOnly, out DataStream data);
-
-			using (Bitmap output = new Bitmap(width,height))
-            {
-                for (int h = 0; h != height; ++h)
-                {
-                    for (int w = 0; w != width; ++w)
-                    {
-						output.SetPixel(w, h, System.Drawing.Color.FromArgb(data.Read<int>()));
-                    }
-                }
-                output.Save(filename, System.Drawing.Imaging.ImageFormat.Png);
-            }
-
+            var pixels = new byte[width * height * 4];
+            var locked = shootMap.LockRectangle(0, LockFlags.ReadOnly);
+            for (var y = 0; y < height; ++y)
+                System.Runtime.InteropServices.Marshal.Copy(locked.DataPointer + y * locked.Pitch, pixels, y * width * 4, width * 4);
             shootMap.UnlockRectangle(0);
 
             device.DepthStencilSurface = _depthStencil;
@@ -1098,6 +1132,7 @@ namespace Smellyriver.TankInspector.Graphics.Scene
             Disposer.RemoveAndDispose(ref colorMap);
             Disposer.RemoveAndDispose(ref positionMap);
             Disposer.RemoveAndDispose(ref normalMap);
+            return pixels;
         }
 
         private void RenderGBuffer()

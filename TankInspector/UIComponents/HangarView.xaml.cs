@@ -538,12 +538,30 @@ namespace Smellyriver.TankInspector.UIComponents
             switch (e.Key)
             {
                 case Key.LeftShift:
-                    if (this.ViewModel != null && this.ViewModel.IsModelViewShown)
+                    if (this.ViewModel != null && this.ViewModel.IsModelViewShown && !this.ViewModel.IsPhotoMode)
                     {
                         this.ViewModel.IsInSniperMode = !this.ViewModel.IsInSniperMode;
                         if (this.ViewModel.IsInSniperMode)
                             this.SniperModeDecorator.Focus();
                         e.Handled = true;
+                    }
+                    break;
+
+                case Key.P:
+                    // P: photo mode on/off
+                    if (Keyboard.Modifiers == ModifierKeys.None && this.ViewModel != null && this.ViewModel.Tank != null
+                        && !(e.OriginalSource is TextBox))
+                    {
+                        e.Handled = true;
+                        this.SetPhotoMode(!this.ViewModel.IsPhotoMode);
+                    }
+                    break;
+
+                case Key.Escape:
+                    if (this.ViewModel != null && this.ViewModel.IsPhotoMode)
+                    {
+                        e.Handled = true;
+                        this.SetPhotoMode(false);
                     }
                     break;
 
@@ -564,6 +582,12 @@ namespace Smellyriver.TankInspector.UIComponents
         {
             if (this.ViewModel == null || !this.ViewModel.IsModelViewShown || this.ViewModel.IsTakingPhoto)
                 return;
+
+            if (this.ViewModel.IsPhotoMode)
+            {
+                this.TakePhotoModePhoto();
+                return;
+            }
 
             this.ViewModel.IsTakingPhoto = true;
 

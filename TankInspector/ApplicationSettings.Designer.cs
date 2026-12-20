@@ -671,5 +671,53 @@ namespace Smellyriver.TankInspector {
                 this["FavoriteTanksMirTankov"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("tier")]
+        public string FavoritesSortMode {
+            get {
+                return ((string)(this["FavoritesSortMode"]));
+            }
+            set {
+                this["FavoritesSortMode"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("dark")]
+        public string PhotoModeBackground {
+            get {
+                return ((string)(this["PhotoModeBackground"]));
+            }
+            set {
+                this["PhotoModeBackground"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("view")]
+        public string PhotoModeAspect {
+            get {
+                return ((string)(this["PhotoModeAspect"]));
+            }
+            set {
+                this["PhotoModeAspect"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("3840")]
+        public int PhotoModeWidth {
+            get {
+                return ((int)(this["PhotoModeWidth"]));
+            }
+            set {
+                this["PhotoModeWidth"] = value;
+            }
+        }
     }
 }

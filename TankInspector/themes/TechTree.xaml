@@ -7,6 +7,7 @@
 
     <design:TankIconConverter x:Key="TankSmallIconConverter" Type="Small" />
     <design:TankColorIconConverter x:Key="TankColorIconConverter" />
+    <design:NationalFlagConverter x:Key="SmallFlagConverter" Type="Small" />
 
     <Thickness x:Key="NodeButtonPadding">6,3,6,9</Thickness>
     <Thickness x:Key="NodeButtonMarginInTechTree">15,5</Thickness>
@@ -170,6 +171,15 @@
                               Visibility="{Binding IsFavorite, Converter={StaticResource BoolToVisibleCollapsedConverter}}">
                             <Path.ToolTip>In your Favorites</Path.ToolTip>
                         </Path>
+                        <Image Source="{Binding Tank.NationKey, Converter={StaticResource SmallFlagConverter}}" Width="21" Height="14" Stretch="Fill"
+                               HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="9,0,0,6" IsHitTestVisible="False"
+                               Visibility="{Binding ShowNation, Converter={StaticResource BoolToVisibleCollapsedConverter}}" />
+                        <Border BorderBrush="#FFFF8A1C" BorderThickness="2" CornerRadius="2" Margin="2,1,2,7" IsHitTestVisible="False"
+                                Visibility="{Binding IsSearchMatch, Converter={StaticResource BoolToVisibleCollapsedConverter}}">
+                            <Border.Effect>
+                                <DropShadowEffect ShadowDepth="0" BlurRadius="10" Color="#FFFF8A1C" Opacity="1" />
+                            </Border.Effect>
+                        </Border>
                         <Grid.Effect>
                             <effects:BrightContrastEffect x:Name="BrightnessEffect" Brightness="0.0" />
                         </Grid.Effect>
@@ -177,6 +187,11 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsDimmed}" Value="True">
+                <Setter Property="Opacity" Value="0.18" />
+            </DataTrigger>
+        </Style.Triggers>
     </Style>
 
     <!--<Style TargetType="RadioButton" x:Key="SelectByNationButton">

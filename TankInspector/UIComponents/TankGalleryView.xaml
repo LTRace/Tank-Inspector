@@ -15,6 +15,43 @@
                 <ResourceDictionary Source="pack://application:,,,/Smellyriver.TankInspector;component/themes/TechTree.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <design:NationalFlagConverter x:Key="NationalFlagConverter" Type="Small" />
+            <design:ValueEqualsConverter x:Key="ValueEqualsConverter" />
+
+            <!-- search/filter bar: dark, so it reads the same on the light and the dark tech tree -->
+            <Style TargetType="ToggleButton" x:Key="FilterToggle">
+                <Setter Property="OverridesDefaultStyle" Value="True" />
+                <Setter Property="Foreground" Value="#FFC9CDD2" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Margin" Value="2,0" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ToggleButton">
+                            <Border x:Name="Bd" Background="#FF2A2E34" BorderBrush="#FF4A5058" BorderThickness="1" CornerRadius="3" Padding="8,3" MinWidth="34">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextBlock.Foreground="{TemplateBinding Foreground}" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="#FF8A2E14" />
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#FFE0662A" />
+                                    <Setter Property="Foreground" Value="White" />
+                                </Trigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#FFE0662A" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style TargetType="RadioButton" x:Key="FilterRadio" BasedOn="{StaticResource FilterToggle}" />
+            <Style TargetType="TextBlock" x:Key="FilterLabel">
+                <Setter Property="Foreground" Value="#FF9AA0A8" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Margin" Value="10,0,4,0" />
+            </Style>
         </ResourceDictionary>
     </UserControl.Resources>
 
@@ -44,6 +81,7 @@
                 <TabControl Style="{StaticResource TechTreeTabControl}" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory, Mode=TwoWay}">
                     <TabControl.ItemTemplate>
                         <DataTemplate>
+                            <Grid>
                             <Image Source="{Binding Key, Converter={StaticResource NationalFlagConverter}}" Stretch="None">
                                 <Image.Style>
                                     <Style TargetType="Image">
@@ -55,6 +93,15 @@
                                     </Style>
                                 </Image.Style>
                             </Image>
+                            <Rectangle Fill="#C0101214" IsHitTestVisible="False"
+                                       Visibility="{Binding Value.HasNoMatches, Converter={StaticResource BoolToVisibleCollapsedConverter}}" />
+                            <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,-8,0" MinWidth="18" Height="18" CornerRadius="9"
+                                    Background="#FFE0662A" BorderBrush="White" BorderThickness="1" Padding="4,0" IsHitTestVisible="False"
+                                    Visibility="{Binding Value.ShowMatchCount, Converter={StaticResource BoolToVisibleCollapsedConverter}}">
+                                <TextBlock Text="{Binding Value.MatchCount}" Foreground="White" FontSize="11" FontWeight="Bold"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            </Grid>
                         </DataTemplate>
                     </TabControl.ItemTemplate>
                     <TabControl.ContentTemplate>
@@ -65,6 +112,67 @@
                 </TabControl>
                 
             </Grid>
+
+            <!-- search and filters -->
+            <Border HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,18,0,0" Padding="8,5" CornerRadius="5"
+                    Background="#E61A1D22" BorderBrush="#FF5A3A28" BorderThickness="1"
+                    DataContext="{x:Static ui:TechTreeFilter.Current}">
+                <StackPanel Orientation="Horizontal">
+                    <Grid Width="230" VerticalAlignment="Center">
+                        <TextBox x:Name="SearchBox" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" KeyDown="SearchBox_KeyDown"
+                                 Background="#FF101215" Foreground="White" CaretBrush="White" BorderBrush="#FF4A5058" FontSize="13"
+                                 Padding="24,3,22,3" VerticalContentAlignment="Center" />
+                        <TextBlock Text="⌕" Foreground="#FF9AA0A8" FontSize="16" Margin="7,0,0,1" VerticalAlignment="Center" IsHitTestVisible="False" />
+                        <TextBlock Text="Search tanks (Enter = next nation)" Foreground="#FF6E747C" FontSize="13" Margin="26,0,0,0" VerticalAlignment="Center"
+                                   IsHitTestVisible="False"
+                                   Visibility="{Binding HasSearch, Converter={StaticResource BoolToCollapsedVisibleConverter}}" />
+                        <Button HorizontalAlignment="Right" Margin="0,0,4,0" Click="ClearSearch_Click" Cursor="Hand" ToolTip="Clear search (Esc)"
+                                Visibility="{Binding HasSearch, Converter={StaticResource BoolToVisibleCollapsedConverter}}">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <TextBlock Text="✕" Foreground="#FFC9CDD2" FontSize="12" VerticalAlignment="Center" Background="Transparent" />
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </Grid>
+
+                    <TextBlock Text="Class" Style="{StaticResource FilterLabel}" />
+                    <ToggleButton Style="{StaticResource FilterToggle}" Content="LT" ToolTip="Light tanks" IsChecked="{Binding ShowLight}" />
+                    <ToggleButton Style="{StaticResource FilterToggle}" Content="MT" ToolTip="Medium tanks" IsChecked="{Binding ShowMedium}" />
+                    <ToggleButton Style="{StaticResource FilterToggle}" Content="HT" ToolTip="Heavy tanks" IsChecked="{Binding ShowHeavy}" />
+                    <ToggleButton Style="{StaticResource FilterToggle}" Content="TD" ToolTip="Tank destroyers" IsChecked="{Binding ShowTankDestroyer}" />
+                    <ToggleButton Style="{StaticResource FilterToggle}" Content="SPG" ToolTip="Artillery" IsChecked="{Binding ShowArtillery}" />
+
+                    <TextBlock Text="Type" Style="{StaticResource FilterLabel}" />
+                    <RadioButton Style="{StaticResource FilterRadio}" GroupName="TechTreePremium" Content="All"
+                                 IsChecked="{Binding PremiumMode, Converter={StaticResource ValueEqualsConverter}, ConverterParameter=0}" />
+                    <RadioButton Style="{StaticResource FilterRadio}" GroupName="TechTreePremium" Content="Tech tree" ToolTip="Researchable tanks only"
+                                 IsChecked="{Binding PremiumMode, Converter={StaticResource ValueEqualsConverter}, ConverterParameter=1}" />
+                    <RadioButton Style="{StaticResource FilterRadio}" GroupName="TechTreePremium" Content="Premium" ToolTip="Premium and special tanks only"
+                                 IsChecked="{Binding PremiumMode, Converter={StaticResource ValueEqualsConverter}, ConverterParameter=2}" />
+
+                    <Button Margin="10,0,0,0" Click="ResetFilters_Click" Cursor="Hand" ToolTip="Clear search and filters"
+                            Visibility="{Binding IsActive, Converter={StaticResource BoolToVisibleCollapsedConverter}}">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <TextBlock Text="Reset" Foreground="#FFE0662A" FontSize="12" TextDecorations="Underline" VerticalAlignment="Center" Background="Transparent" />
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <StackPanel Orientation="Horizontal"
+                                Visibility="{Binding DataContext.IsFavoritesSelected, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibleCollapsedConverter}}">
+                        <Border Width="1" Margin="12,2,2,2" Background="#FF4A5058" />
+                        <TextBlock Text="★ Group by" Style="{StaticResource FilterLabel}" Foreground="#FFFFC83D" />
+                        <RadioButton Style="{StaticResource FilterRadio}" GroupName="FavoritesSort" Content="Tier"
+                                     IsChecked="{Binding DataContext.FavoritesSortMode, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource ValueEqualsConverter}, ConverterParameter=tier}" />
+                        <RadioButton Style="{StaticResource FilterRadio}" GroupName="FavoritesSort" Content="Nation"
+                                     IsChecked="{Binding DataContext.FavoritesSortMode, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource ValueEqualsConverter}, ConverterParameter=nation}" />
+                        <RadioButton Style="{StaticResource FilterRadio}" GroupName="FavoritesSort" Content="Class"
+                                     IsChecked="{Binding DataContext.FavoritesSortMode, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource ValueEqualsConverter}, ConverterParameter=class}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
 
             <Image Source="pack://application:,,,/Smellyriver.TankInspector;component/Resources/Images/UIElements/TechTreeFooter.png" VerticalAlignment="Bottom" HorizontalAlignment="Center" Stretch="None" />
             <Button Style="{StaticResource ContentButton}" Command="{Binding CloseTankGalleryCommand}" VerticalAlignment="Bottom" Margin="1017,0,191,18"

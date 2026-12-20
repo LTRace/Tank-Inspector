@@ -1,4 +1,4 @@
-# Tank Inspector changelog: 14–19 December 2026
+# Tank Inspector changelog: 14–20 December 2026
 
 Tank Inspector, updated by LTRace for World of Tanks 2.4.2 (EU) and Mir Tankov 1.47. Source and releases: github.com/LTRace/Tank-Inspector
 
@@ -104,3 +104,14 @@ Tank Inspector, updated by LTRace for World of Tanks 2.4.2 (EU) and Mir Tankov 1
 ### Export to Blender
 - Export 3D model saves a .glb file that Blender imports with File → Import → glTF 2.0: chassis, hull, turret and gun as separate objects, with textures (colour, normal, metal/roughness) and optionally the armour model. Ctrl+E exports the tank in the hangar.
 - Exported models belong to Wargaming/Lesta: use them for your own renders, not for re-uploading.
+
+## Sunday, 20 December: search, photo mode and armour image
+
+### Tech tree
+- Search bar: matches get an orange frame, other tanks are dimmed, and each nation flag shows its number of matches. Enter jumps to the next nation with matches.
+- Filters by class (LT, MT, HT, TD, SPG) and by type (tech tree or premium).
+- Favorites can be grouped by tier, nation or class, with a small nation flag on each card.
+
+### Hangar
+- Photo mode (P): hides the panels, lets you pick a background (transparent, dark, light, warm, white, green screen), a shape (16:9, 21:9, 1:1, 9:16) and a size up to 8K, then F12 takes the photo.
+- Armour image: one picture of the armour from six angles at the same scale, with the mm colour scale.

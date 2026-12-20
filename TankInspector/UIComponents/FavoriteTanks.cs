@@ -93,6 +93,59 @@ namespace Smellyriver.TankInspector.UIComponents
             return result.OrderBy(t => t.Tier).ThenBy(t => t.ShortName ?? t.Name).ToList();
         }
 
+        /// <summary>How the Favorites page is laid out: "tier" (all together), "nation" or "class" (a band of rows per group).</summary>
+        public string SortMode
+        {
+            get
+            {
+                try
+                {
+                    var mode = ApplicationSettings.Default.FavoritesSortMode;
+                    return mode == "nation" || mode == "class" ? mode : "tier";
+                }
+                catch (Exception)
+                {
+                    return "tier";
+                }
+            }
+            set
+            {
+                if (value == this.SortMode)
+                    return;
+                try
+                {
+                    ApplicationSettings.Default.FavoritesSortMode = value;
+                    ApplicationSettings.Default.Save();
+                }
+                catch (Exception)
+                {
+                }
+                this.Changed?.Invoke(this, EventArgs.Empty);
+            }
+        }
+
+        /// <summary>Splits the favourites into the groups shown on the Favorites page, in display order.</summary>
+        internal static IEnumerable<IEnumerable<Tank>> GroupForDisplay(IList<Tank> tanks)
+        {
+            var byTier = tanks.OrderBy(t => t.Tier).ThenBy(t => t.ShortName ?? t.Name);
+            switch (Current.SortMode)
+            {
+                case "nation":
+                    var nationOrder = Database.Current == null ? new List<string>() : Database.Current.Nations.Select(kv => kv.Key).ToList();
+                    return byTier.GroupBy(t => t.NationKey)
+                                 .OrderBy(g => nationOrder.IndexOf(g.Key) < 0 ? int.MaxValue : nationOrder.IndexOf(g.Key))
+                                 .Select(g => (IEnumerable<Tank>)g.ToList())
+                                 .ToList();
+                case "class":
+                    return byTier.GroupBy(t => t.Class)
+                                 .OrderBy(g => (int)g.Key)
+                                 .Select(g => (IEnumerable<Tank>)g.ToList())
+                                 .ToList();
+                default:
+                    return new[] { (IEnumerable<Tank>)byTier.ToList() };
+            }
+        }
+
         private void Save()
         {
             try

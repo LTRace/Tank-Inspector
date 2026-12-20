@@ -34,6 +34,7 @@ namespace Smellyriver.TankInspector.UIComponents
             {
                 _isInSniperMode = value;
                 this.RaisePropertyChanged(() => this.IsInSniperMode);
+                this.RaisePropertyChanged(() => this.IsHangarUiHidden);
 
                 if (_isInSniperMode)
                     this.ModelView.CameraMode = Design.CameraMode.Sniper;

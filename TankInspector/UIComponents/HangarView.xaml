@@ -47,12 +47,66 @@
                 </Setter>
             </Style>
 
+            <design:PhotoBackgroundBrushConverter x:Key="PhotoBackgroundBrushConverter" />
+            <design:ValueEqualsConverter x:Key="ValueEqualsConverter" />
+            <Style TargetType="RadioButton" x:Key="PhotoOption">
+                <Setter Property="OverridesDefaultStyle" Value="True" />
+                <Setter Property="Foreground" Value="#FFC9CDD2" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Margin" Value="2,0" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="RadioButton">
+                            <Border x:Name="Bd" Background="#FF2A2E34" BorderBrush="#FF4A5058" BorderThickness="1" CornerRadius="3" Padding="8,3">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextBlock.Foreground="{TemplateBinding Foreground}" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="#FF8A2E14" />
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#FFE0662A" />
+                                    <Setter Property="Foreground" Value="White" />
+                                </Trigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#FFE0662A" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style TargetType="Button" x:Key="PhotoButton">
+                <Setter Property="OverridesDefaultStyle" Value="True" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bd" Background="#E61A1D22" BorderBrush="#FF5A3A28" BorderThickness="1" CornerRadius="4" Padding="10,4">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextBlock.Foreground="#FFE6E8EB" TextBlock.FontSize="12" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#FFE0662A" />
+                                    <Setter TargetName="Bd" Property="Background" Value="#FF8A2E14" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style TargetType="TextBlock" x:Key="PhotoLabel">
+                <Setter Property="Foreground" Value="#FF9AA0A8" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Margin" Value="10,0,4,0" />
+            </Style>
+
             <Style TargetType="FrameworkElement" x:Key="HideDirectlyOnSniperMode">
-                <Setter Property="Visibility" Value="{Binding IsInSniperMode, Converter={StaticResource BoolToCollapsedVisibleConverter}}" />
+                <Setter Property="Visibility" Value="{Binding IsHangarUiHidden, Converter={StaticResource BoolToCollapsedVisibleConverter}}" />
             </Style>
 
             <Style TargetType="FrameworkElement" x:Key="HideOnSniperMode" BasedOn="{StaticResource BriefFadeShowHideTransition}">
-                <Setter Property="anim:ShowHideAnimation.Visibility" Value="{Binding IsInSniperMode, Converter={StaticResource BoolToCollapsedVisibleConverter}}" />
+                <Setter Property="anim:ShowHideAnimation.Visibility" Value="{Binding IsHangarUiHidden, Converter={StaticResource BoolToCollapsedVisibleConverter}}" />
             </Style>
 
             <Style TargetType="FrameworkElement" x:Key="ShowOnSniperMode" BasedOn="{StaticResource BriefFadeShowHideTransition}">
@@ -159,7 +213,10 @@
 
                                 <Grid Name="ModelViewContainer" IsHitTestVisible="True">
                                     <Grid>
-                                       
+                                        <!-- photo mode: preview of the photo's background (the 3D view is transparent around the tank) -->
+                                        <Rectangle x:Name="PhotoBackdrop" IsHitTestVisible="False" Fill="{Binding PhotoBackground, Converter={StaticResource PhotoBackgroundBrushConverter}}"
+                                                   Visibility="{Binding IsPhotoMode, Converter={StaticResource BoolToVisibleCollapsedConverter}}" />
+
                                         <ui:SniperModeDecorator x:Name="SniperModeDecorator" IsInSniperMode="{Binding IsInSniperMode}">
                                             <ui:ModelView DataContext="{Binding ModelView}" />
                                         </ui:SniperModeDecorator>
@@ -401,6 +458,55 @@
                                             </Grid>
                                         </StackPanel>
                                     </Viewbox>
+
+                                    <!-- photo mode and armour image buttons -->
+                                    <StackPanel x:Name="PhotoButtons" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,48,40,0" Style="{StaticResource HideOnSniperMode}">
+                                        <Button Style="{StaticResource PhotoButton}" Click="EnterPhotoMode_Click" Margin="0,0,0,6" HorizontalAlignment="Right"
+                                                ToolTip="Hide the panels, pick a background and take a high-resolution photo">
+                                            <TextBlock Text="📷  Photo mode (P)" />
+                                        </Button>
+                                        <Button Style="{StaticResource PhotoButton}" Click="ExportArmour_Click" HorizontalAlignment="Right"
+                                                ToolTip="Save the tank's armour from the front, side, rear and top as one picture">
+                                            <TextBlock Text="🛡  Armour image" />
+                                        </Button>
+                                    </StackPanel>
+
+                                    <!-- photo mode panel -->
+                                    <Border x:Name="PhotoModePanel" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,16" Padding="10,8" CornerRadius="6"
+                                            Background="#EB1A1D22" BorderBrush="#FFB4501E" BorderThickness="1"
+                                            Visibility="{Binding IsPhotoMode, Converter={StaticResource BoolToVisibleCollapsedConverter}}">
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                                <TextBlock Text="PHOTO MODE" Foreground="#FFE0662A" FontWeight="Bold" FontSize="13" VerticalAlignment="Center" Margin="2,0,8,0" />
+                                                <TextBlock Text="Background" Style="{StaticResource PhotoLabel}" />
+                                                <RadioButton Style="{StaticResource PhotoOption}" GroupName="PhotoBg" Content="Transparent" IsChecked="{Binding PhotoBackground, Converter={StaticResource ValueEqualsConverter}, ConverterParameter=transparent}" />
+                                                <RadioButton Style="{StaticResource PhotoOption}" GroupName="PhotoBg" Content="Dark" IsChecked="{Binding PhotoBackground, Converter={StaticResource ValueEqualsConverter}, ConverterParameter=dark}" />
+                                                <RadioButton Style="{StaticResource PhotoOption}" GroupName="PhotoBg" Content="Light" IsChecked="{Binding PhotoBackground, Converter={StaticResource ValueEqualsConverter}, ConverterParameter=light}" />
+                                                <RadioButton Style="{StaticResource PhotoOption}" GroupName="PhotoBg" Content="Warm" IsChecked="{Binding PhotoBackground, Converter={StaticResource ValueEqualsConverter}, ConverterParameter=warm}" />
+                                                <RadioButton Style="{StaticResource PhotoOption}" GroupName="PhotoBg" Content="White" IsChecked="{Binding PhotoBackground, Converter={StaticResource ValueEqualsConverter}, ConverterParameter=white}" />
+                                                <RadioButton Style="{StaticResource PhotoOption}" GroupName="PhotoBg" Content="Green screen" IsChecked="{Binding PhotoBackground, Converter={StaticResource ValueEqualsConverter}, ConverterParameter=green}" />
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="Shape" Style="{StaticResource PhotoLabel}" Margin="2,0,4,0" />
+                                                <RadioButton Style="{StaticResource PhotoOption}" GroupName="PhotoAspect" Content="As view" IsChecked="{Binding PhotoAspect, Converter={StaticResource ValueEqualsConverter}, ConverterParameter=view}" />
+                                                <RadioButton Style="{StaticResource PhotoOption}" GroupName="PhotoAspect" Content="16:9" IsChecked="{Binding PhotoAspect, Converter={StaticResource ValueEqualsConverter}, ConverterParameter=16:9}" />
+                                                <RadioButton Style="{StaticResource PhotoOption}" GroupName="PhotoAspect" Content="21:9" IsChecked="{Binding PhotoAspect, Converter={StaticResource ValueEqualsConverter}, ConverterParameter=21:9}" />
+                                                <RadioButton Style="{StaticResource PhotoOption}" GroupName="PhotoAspect" Content="1:1" IsChecked="{Binding PhotoAspect, Converter={StaticResource ValueEqualsConverter}, ConverterParameter=1:1}" />
+                                                <RadioButton Style="{StaticResource PhotoOption}" GroupName="PhotoAspect" Content="9:16 phone" IsChecked="{Binding PhotoAspect, Converter={StaticResource ValueEqualsConverter}, ConverterParameter=9:16}" />
+                                                <TextBlock Text="Width" Style="{StaticResource PhotoLabel}" />
+                                                <RadioButton Style="{StaticResource PhotoOption}" GroupName="PhotoWidth" Content="1920" IsChecked="{Binding PhotoWidth, Converter={StaticResource ValueEqualsConverter}, ConverterParameter=1920}" />
+                                                <RadioButton Style="{StaticResource PhotoOption}" GroupName="PhotoWidth" Content="2560" IsChecked="{Binding PhotoWidth, Converter={StaticResource ValueEqualsConverter}, ConverterParameter=2560}" />
+                                                <RadioButton Style="{StaticResource PhotoOption}" GroupName="PhotoWidth" Content="4K" IsChecked="{Binding PhotoWidth, Converter={StaticResource ValueEqualsConverter}, ConverterParameter=3840}" />
+                                                <RadioButton Style="{StaticResource PhotoOption}" GroupName="PhotoWidth" Content="8K" IsChecked="{Binding PhotoWidth, Converter={StaticResource ValueEqualsConverter}, ConverterParameter=7680}" />
+                                                <Button Style="{StaticResource PhotoButton}" Click="TakePhoto_Click" Margin="14,0,0,0">
+                                                    <TextBlock Text="Take photo (F12)" FontWeight="Bold" />
+                                                </Button>
+                                                <Button Style="{StaticResource PhotoButton}" Click="ExitPhotoMode_Click" Margin="6,0,0,0">
+                                                    <TextBlock Text="Exit (Esc)" />
+                                                </Button>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
 
                                 </Grid>
 

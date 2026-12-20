@@ -165,5 +165,17 @@
     <Setting Name="FavoriteTanksMirTankov" Type="System.String" Scope="User">
       <Value Profile="(Default)"></Value>
     </Setting>
+    <Setting Name="FavoritesSortMode" Type="System.String" Scope="User">
+      <Value Profile="(Default)">tier</Value>
+    </Setting>
+    <Setting Name="PhotoModeBackground" Type="System.String" Scope="User">
+      <Value Profile="(Default)">dark</Value>
+    </Setting>
+    <Setting Name="PhotoModeAspect" Type="System.String" Scope="User">
+      <Value Profile="(Default)">view</Value>
+    </Setting>
+    <Setting Name="PhotoModeWidth" Type="System.Int32" Scope="User">
+      <Value Profile="(Default)">3840</Value>
+    </Setting>
   </Settings>
 </SettingsFile>

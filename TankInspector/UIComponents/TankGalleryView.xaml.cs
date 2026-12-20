@@ -19,5 +19,27 @@ namespace Smellyriver.TankInspector.UIComponents
             InitializeComponent();
         }
 
+        private void SearchBox_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                this.ViewModel?.JumpToNextMatch();
+                e.Handled = true;
+            }
+            else if (e.Key == Key.Escape)
+            {
+                TechTreeFilter.Current.SearchText = string.Empty;
+                e.Handled = true;
+            }
+        }
+
+        private void ClearSearch_Click(object sender, RoutedEventArgs e)
+        {
+            TechTreeFilter.Current.SearchText = string.Empty;
+            this.SearchBox.Focus();
+        }
+
+        private void ResetFilters_Click(object sender, RoutedEventArgs e) => TechTreeFilter.Current.Reset();
+
     }
 }

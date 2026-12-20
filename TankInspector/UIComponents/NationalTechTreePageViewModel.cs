@@ -77,7 +77,26 @@ namespace Smellyriver.TankInspector.UIComponents
             this.Nation = nation;
             this.IsFavoritesPage = customTanks != null;
             this.Build(commandBindings, layout, nation, customTanks);
+            System.Windows.WeakEventManager<TechTreeFilter, EventArgs>.AddHandler(TechTreeFilter.Current, nameof(TechTreeFilter.Changed), this.OnFilterChanged);
         }
+
+        private void OnFilterChanged(object sender, EventArgs e) => this.RaiseMatchesChanged();
+
+        private void RaiseMatchesChanged()
+        {
+            this.RaisePropertyChanged(() => this.MatchCount);
+            this.RaisePropertyChanged(() => this.ShowMatchCount);
+            this.RaisePropertyChanged(() => this.HasNoMatches);
+        }
+
+        /// <summary>Tanks on this page matching the tech tree search and filters.</summary>
+        public int MatchCount => TechTreeFilter.Current.IsActive ? _nodes.Count(n => TechTreeFilter.Current.Matches(n.Tank)) : _nodes.Count;
+
+        /// <summary>A search is typed and this page has matches: the nation tab shows the count.</summary>
+        public bool ShowMatchCount => TechTreeFilter.Current.HasSearch && this.MatchCount > 0;
+
+        /// <summary>Search/filters are on and nothing on this page matches: the nation tab is dimmed.</summary>
+        public bool HasNoMatches => TechTreeFilter.Current.IsActive && this.MatchCount == 0;
 
         /// <summary>Rebuilds the Favorites page after a tank was added or removed.</summary>
         internal void ReloadCustomTanks(IEnumerable<Tank> customTanks)
@@ -86,6 +105,7 @@ namespace Smellyriver.TankInspector.UIComponents
             this.RaisePropertyChanged(() => this.Rows);
             this.RaisePropertyChanged(() => this.Nodes);
             this.RaisePropertyChanged(() => this.IsEmpty);
+            this.RaiseMatchesChanged();
         }
 
         private void Build(CommandBindingCollection commandBindings, TechTreeLayout layout, NationalDatabase nation, IEnumerable<Tank> customTanks)
@@ -183,10 +203,20 @@ namespace Smellyriver.TankInspector.UIComponents
             var hideEvent = ApplicationSettings.Default.HideEventTanks;
             var candidates = customTanks ?? (nation != null ? (IEnumerable<Tank>)nation.Tanks.Values : new Tank[0]);
             var isCustom = customTanks != null;
+            if (isCustom)
+            {
+                // Favorites: one band of rows per group (nation or class), or all together by tier
+                var valid = candidates.Where(t => t != null && t.IsValid && t.Tier >= 1 && t.Tier <= columns).ToList();
+                foreach (var group in FavoriteTanks.GroupForDisplay(valid))
+                {
+                    var firstRow = Math.Max(techTreeRowCount, occupiedCells.Count);
+                    foreach (var tank in group)
+                        PlaceTank(occupiedCells, nodeTankMap, tank, firstRow, columns);
+                }
+            }
+            else
             foreach (var tank in candidates)
-                if (isCustom && tank != null && tank.IsValid && tank.Tier >= 1 && tank.Tier <= columns)
-                    PlaceTank(occupiedCells, nodeTankMap, tank, techTreeRowCount, columns);
-                else if (!isCustom && !tanksInTechTree.Contains(tank) && tank.IsValid
+                if (!isCustom && !tanksInTechTree.Contains(tank) && tank.IsValid
                     && !(hide7x7 && NationalTechTreePageViewModel.Is7x7(tank))
                     && !(hideFrontline && NationalTechTreePageViewModel.IsFrontline(tank))
                     && !(hideSteelHunter && NationalTechTreePageViewModel.IsSteelHunter(tank))
@@ -204,7 +234,10 @@ namespace Smellyriver.TankInspector.UIComponents
                 {
                     var node = occupiedCells[row][column];
                     if (node != null)
-                        nodes.Add(new NationalTechTreeNodeViewModel(commandBindings, nodeTankMap[node], row, column, node.UnlockTanks));
+                        nodes.Add(new NationalTechTreeNodeViewModel(commandBindings, nodeTankMap[node], row, column, node.UnlockTanks)
+                        {
+                            ShowNation = customTanks != null,
+                        });
                 }
 
 

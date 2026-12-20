@@ -164,6 +164,8 @@
     <Compile Include="DataAnalysis\IValueTipContentProvider.cs" />
     <Compile Include="DataAnalysis\IUnitProvider.cs" />
     <Compile Include="Design\CameraMode.cs" />
+    <Compile Include="Design\ValueEqualsConverter.cs" />
+    <Compile Include="UIComponents\TechTreeFilter.cs" />
     <Compile Include="Design\ComparedTankIconConverter.cs" />
     <Compile Include="Design\CrewRoleIconConverter.cs" />
     <Compile Include="Design\CrewRoleIconType.cs" />
@@ -365,6 +367,9 @@
       <DependentUpon>AppState.settings</DependentUpon>
     </Compile>
     <Compile Include="Export\PngEncoder.cs" />
+    <Compile Include="Export\PhotoComposer.cs" />
+    <Compile Include="Export\ArmourSheet.cs" />
+    <Compile Include="Design\PhotoBackgroundBrushConverter.cs" />
     <Compile Include="Export\GlbWriter.cs" />
     <Compile Include="Export\GlbTextures.cs" />
     <Compile Include="Export\TankModelExporter.cs" />
@@ -579,6 +584,7 @@
     </Compile>
     <Compile Include="UIComponents\HangarViewModel.Search.cs" />
     <Compile Include="UIComponents\HangarViewModel.UIStates.cs" />
+    <Compile Include="UIComponents\HangarViewModel.Photo.cs" />
     <Compile Include="UIComponents\PricePerDamageViewModel.cs" />
     <Compile Include="UIComponents\FuelTankView.xaml.cs">
       <DependentUpon>FuelTankView.xaml</DependentUpon>
@@ -592,6 +598,9 @@
       <DependentUpon>GunView.xaml</DependentUpon>
     </Compile>
     <Compile Include="UIComponents\GunViewModel.cs" />
+    <Compile Include="UIComponents\HangarView.Photo.cs">
+      <DependentUpon>HangarView.xaml</DependentUpon>
+    </Compile>
     <Compile Include="UIComponents\HangarView.xaml.cs">
       <DependentUpon>HangarView.xaml</DependentUpon>
     </Compile>
