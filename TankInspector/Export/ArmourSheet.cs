@@ -70,7 +70,7 @@ namespace Smellyriver.TankInspector.Export
             scale = Math.Min(scale, 1.5);
 
             using (var sheet = new Bitmap(width, height, PixelFormat.Format32bppArgb))
-            using (var g = Graphics.FromImage(sheet))
+            using (var g = System.Drawing.Graphics.FromImage(sheet))
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.InterpolationMode = InterpolationMode.HighQualityBicubic;
@@ -121,7 +121,7 @@ namespace Smellyriver.TankInspector.Export
             }
         }
 
-        private void DrawLegend(Graphics g, int x, int y, int width, Font font, Font bold, Brush white, Brush grey)
+        private void DrawLegend(System.Drawing.Graphics g, int x, int y, int width, Font font, Font bold, Brush white, Brush grey)
         {
             if (this.IsLive)
             {
@@ -152,7 +152,7 @@ namespace Smellyriver.TankInspector.Export
                 this.DrawBar(g, x + width / 2, y, barWidth, "Spaced armour", this.SpacedStops, this.ThinnestSpaced, this.ThickestSpaced, font, bold, white, grey);
         }
 
-        private void DrawBar(Graphics g, int x, int y, int width, string label, List<ColorStop> stops, double min, double max,
+        private void DrawBar(System.Drawing.Graphics g, int x, int y, int width, string label, List<ColorStop> stops, double min, double max,
                              Font font, Font bold, Brush white, Brush grey)
         {
             g.DrawString(label, bold, white, x, y);
