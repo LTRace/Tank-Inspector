@@ -119,11 +119,11 @@
                     DataContext="{x:Static ui:TechTreeFilter.Current}">
                 <StackPanel Orientation="Horizontal">
                     <Grid Width="230" VerticalAlignment="Center">
-                        <TextBox x:Name="SearchBox" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" KeyDown="SearchBox_KeyDown"
+                        <TextBox x:Name="SearchBox" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" KeyDown="SearchBox_KeyDown" ToolTip="Type a tank name. Enter: next nation with matches (opens the tank if it is the only match). Esc: clear."
                                  Background="#FF101215" Foreground="White" CaretBrush="White" BorderBrush="#FF4A5058" FontSize="13"
                                  Padding="24,3,22,3" VerticalContentAlignment="Center" />
                         <TextBlock Text="⌕" Foreground="#FF9AA0A8" FontSize="16" Margin="7,0,0,1" VerticalAlignment="Center" IsHitTestVisible="False" />
-                        <TextBlock Text="Search tanks (Enter = next nation)" Foreground="#FF6E747C" FontSize="13" Margin="26,0,0,0" VerticalAlignment="Center"
+                        <TextBlock Text="Search tanks…" Foreground="#FF6E747C" FontSize="13" Margin="26,0,0,0" VerticalAlignment="Center"
                                    IsHitTestVisible="False"
                                    Visibility="{Binding HasSearch, Converter={StaticResource BoolToCollapsedVisibleConverter}}" />
                         <Button HorizontalAlignment="Right" Margin="0,0,4,0" Click="ClearSearch_Click" Cursor="Hand" ToolTip="Clear search (Esc)"

@@ -133,6 +133,16 @@ namespace Smellyriver.TankInspector
 
 		private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
 		{
+			// typing in a text box (tech tree search, Compare search...) keeps the keyboard there
+			var typingBox = Keyboard.FocusedElement as System.Windows.Controls.TextBox;
+			if (typingBox != null && !this.HangarView.IsKeyboardFocusWithin)
+			{
+				if (e.Key == Key.Escape && typingBox.Text.Length > 0)
+					return;     // Esc clears the search first; a second Esc closes the view
+				if (e.Key != Key.Escape)
+					return;
+			}
+
 			switch (e.Key)
 			{
 				case Key.Escape:
@@ -166,6 +176,8 @@ namespace Smellyriver.TankInspector
 
 		private void Window_PreviewKeyUp(object sender, KeyEventArgs e)
 		{
+			if (Keyboard.FocusedElement is System.Windows.Controls.TextBox && !this.HangarView.IsKeyboardFocusWithin)
+				return;
 			if (!e.Handled)
 			{
 				if (!this.HangarView.IsKeyboardFocusWithin)
