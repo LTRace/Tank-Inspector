@@ -136,7 +136,8 @@
                         <TextBlock Text="{design:RomanNumber 10}" Grid.Column="9" Style="{StaticResource AlternatingTier}" />
                         <TextBlock Text="{design:RomanNumber 11}" Grid.Column="10" />
                     </UniformGrid>
-                    <ItemsControl x:Name="TanksContainer" ItemsSource="{Binding Nodes, IsAsync=True}" Style="{StaticResource TankList}" Margin="0,30,0,0">
+                    <!-- MinWidth = 11 tiers x (card 186 + margins 30): keeps empty tiers (Favorites, filtered pages) as wide as the tier numbers above -->
+                    <ItemsControl x:Name="TanksContainer" ItemsSource="{Binding Nodes, IsAsync=True}" Style="{StaticResource TankList}" Margin="0,30,0,0" MinWidth="2376">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <Grid wpfUtils:GridHelper.GeneratedColumnWidth="*" wpfUtils:GridHelper.GeneratedRowHeight="*"
