@@ -111,6 +111,16 @@ namespace Smellyriver.TankInspector.Export
                     if (tri.Count == 0)
                         continue;
 
+                    // mirroring x (game space is left-handed) reverses the triangles' winding; glTF wants
+                    // counter-clockwise fronts that agree with the normals, or renderers like Cycles shade them black
+                    if (WindingDisagreesWithNormals(vdata, tri))
+                        for (var i = 0; i < tri.Count; i += 3)
+                        {
+                            var swap = tri[i + 1];
+                            tri[i + 1] = tri[i + 2];
+                            tri[i + 2] = swap;
+                        }
+
                     primitives.Add(new GlbPrimitive
                     {
                         Vertices = vdata,
@@ -121,6 +131,27 @@ namespace Smellyriver.TankInspector.Export
             }
 
             return _writer.AddMesh(name, primitives);
+        }
+
+        private static bool WindingDisagreesWithNormals(GlbVertexData v, List<uint> tri)
+        {
+            var p = v.Positions;
+            var n = v.Normals;
+            if (n == null)
+                return false;
+            double total = 0;
+            for (var i = 0; i < tri.Count; i += 3)
+            {
+                int a = (int)tri[i] * 3, b = (int)tri[i + 1] * 3, c = (int)tri[i + 2] * 3;
+                double ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2];
+                double vx = p[c] - p[a], vy = p[c + 1] - p[a + 1], vz = p[c + 2] - p[a + 2];
+                double fx = uy * vz - uz * vy, fy = uz * vx - ux * vz, fz = ux * vy - uy * vx;
+                double nx = n[a] + n[b] + n[c], ny = n[a + 1] + n[b + 1] + n[c + 1], nz = n[a + 2] + n[b + 2] + n[c + 2];
+                var len = Math.Sqrt(fx * fx + fy * fy + fz * fz);
+                if (len > 1e-12)
+                    total += (fx * nx + fy * ny + fz * nz) / len;
+            }
+            return total < 0;
         }
 
         private static GlbVertexData ConvertVertices(IList<Vertex> vertices)

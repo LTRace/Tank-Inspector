@@ -348,3 +348,8 @@ spot-checked match the game XML.
 - Armour image (button in the hangar): saves the armour from the front, side, rear, top and both 3/4 angles as one
   picture, all at the same scale, with the thickness colour scale in mm (or the Live armour legend when Live is on).
 - Photos are saved much faster (the old one-pixel-at-a-time PNG writer is gone).
+
+## Update 35: Blender export renders correctly
+- Exported .glb models had their triangles wound backwards (a side effect of converting the game's left-handed
+  coordinates), so Blender's Cycles shaded them from behind and tanks rendered almost black. The exporter now
+  checks each part against its normals and writes the winding glTF expects.
