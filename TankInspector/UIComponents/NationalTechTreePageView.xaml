@@ -136,8 +136,7 @@
                         <TextBlock Text="{design:RomanNumber 10}" Grid.Column="9" Style="{StaticResource AlternatingTier}" />
                         <TextBlock Text="{design:RomanNumber 11}" Grid.Column="10" />
                     </UniformGrid>
-                    <!-- Width = 11 tiers x (card 186 + margins 30). A fixed width makes every tier column the same, also empty ones (Favorites): with unlimited width WPF shrinks empty star columns to nothing -->
-                    <ItemsControl x:Name="TanksContainer" ItemsSource="{Binding Nodes, IsAsync=True}" Style="{StaticResource TankList}" Margin="0,30,0,0" Width="2376">
+                    <ItemsControl x:Name="TanksContainer" ItemsSource="{Binding Nodes, IsAsync=True}" Style="{StaticResource TankList}" Margin="0,30,0,0">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <Grid wpfUtils:GridHelper.GeneratedColumnWidth="*" wpfUtils:GridHelper.GeneratedRowHeight="*"

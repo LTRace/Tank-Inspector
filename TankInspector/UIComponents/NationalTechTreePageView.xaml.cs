@@ -84,8 +84,43 @@ namespace Smellyriver.TankInspector.UIComponents
 
 	    private void TanksContainer_LayoutUpdated(object sender, EventArgs e)
         {
+            this.EnsureTierColumnWidths();
             if (_updateConnectorsPending)
                 this.UpdateConnectors();
+        }
+
+        // card MinWidth 186 + left/right margins 15 each
+        private const double TierColumnWidth = 216;
+
+        /// <summary>
+        /// Every tier column keeps its width, also when no tank sits in it (Favorites, or a nation without a tier),
+        /// so cards stay under their tier number. The generated star columns shrink to nothing when empty.
+        /// </summary>
+        private void EnsureTierColumnWidths()
+        {
+            var panel = FindItemsHostGrid(this.TanksContainer);
+            if (panel == null)
+                return;
+            foreach (var column in panel.ColumnDefinitions)
+                if (column.MinWidth < TierColumnWidth)
+                    column.MinWidth = TierColumnWidth;
+        }
+
+        private static Grid FindItemsHostGrid(DependencyObject parent)
+        {
+            if (parent == null)
+                return null;
+            var count = VisualTreeHelper.GetChildrenCount(parent);
+            for (var i = 0; i < count; ++i)
+            {
+                var child = VisualTreeHelper.GetChild(parent, i);
+                if (child is Grid grid && grid.IsItemsHost)
+                    return grid;
+                var found = FindItemsHostGrid(child);
+                if (found != null)
+                    return found;
+            }
+            return null;
         }
 
 
