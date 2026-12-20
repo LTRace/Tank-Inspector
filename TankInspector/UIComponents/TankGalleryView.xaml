@@ -114,7 +114,7 @@
             </Grid>
 
             <!-- search and filters -->
-            <Border HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,18,0,0" Padding="8,5" CornerRadius="5"
+            <Border HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,112,0,0" Padding="8,5" CornerRadius="5"
                     Background="#E61A1D22" BorderBrush="#FF5A3A28" BorderThickness="1"
                     DataContext="{x:Static ui:TechTreeFilter.Current}">
                 <StackPanel Orientation="Horizontal">
