@@ -201,6 +201,14 @@
                                     </ToolTip>
                                 </CheckBox.ToolTip>
                             </CheckBox>
+                            <CheckBox IsChecked="{Binding ShadowsEnabled, Mode=TwoWay}" HorizontalAlignment="Left">
+                                <TextBlock>Shadows</TextBlock>
+                                <CheckBox.ToolTip>
+                                    <ToolTip>
+                                        The main light casts soft shadows: under the gun and turret, the fenders over the tracks. Works with PBR lighting. Turn it off if Tank Inspector runs slowly.
+                                    </ToolTip>
+                                </CheckBox.ToolTip>
+                            </CheckBox>
                         </UniformGrid>
                         <TextBlock x:Uid="DisplaySubSection" Text="DISPLAY" Style="{StaticResource SubTitle}" Margin="0,10,0,5"/>
                         <UniformGrid Style="{StaticResource TwoColumnOptionGrid}" Height="75">

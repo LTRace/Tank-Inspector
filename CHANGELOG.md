@@ -124,3 +124,7 @@ Tank Inspector, updated by LTRace for World of Tanks 2.4.2 (EU) and Mir Tankov 1
 
 ### Export to Blender
 - Tanks with 3D styles ask which look to export; the .glb gets the style's model and textures.
+
+### Graphics
+- Soft shadows from the main light (under the gun and turret, fenders over the tracks); Preferences > Shadows.
+- Lighting rebalanced against tanks.gg: light from the upper left, less flat ambient, paint keeps its colour instead of turning pale.

@@ -177,5 +177,8 @@
     <Setting Name="PhotoModeWidth" Type="System.Int32" Scope="User">
       <Value Profile="(Default)">3840</Value>
     </Setting>
+    <Setting Name="ShadowsEnabled" Type="System.Boolean" Scope="User">
+      <Value Profile="(Default)">True</Value>
+    </Setting>
   </Settings>
 </SettingsFile>

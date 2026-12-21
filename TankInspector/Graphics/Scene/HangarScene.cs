@@ -990,6 +990,7 @@ namespace Smellyriver.TankInspector.Graphics.Scene
             device.BeginScene();
 
             var backupSurface = device.GetRenderTarget(0);
+            this.RenderShadowMap(trackBall);
 
             device.SetRenderTarget(0, colorSurface);
             device.SetRenderTarget(1, normalSurface);
@@ -1104,6 +1105,7 @@ namespace Smellyriver.TankInspector.Graphics.Scene
                 _lightingTankEffect.Technique = _lightingTankEffect.GetTechnique(0);
             }
 
+            this.ApplyShadowParameters();
             _lightingTankEffect.SetValue("useSSAO", ApplicationSettings.Default.SSAOEnabled);
 
             _lightingTankEffect.Begin();
@@ -1155,8 +1157,134 @@ namespace Smellyriver.TankInspector.Graphics.Scene
             return pixels;
         }
 
+        // ---- key-light shadow map ------------------------------------------------------------------------------
+        // The PBR lighting's key light casts shadows: each frame the tank's depth is drawn from the light into a
+        // 2048x2048 float texture (orthographic), and LightingTank.fx compares against it with soft PCF.
+        private const int ShadowMapSize = 2048;
+        private const float ShadowExtent = 20.0f;    // metres covered by the shadow map: the biggest tanks with their guns
+        // must match pbrKeyDir in LightingTank.fx
+        private static readonly Vector3 KeyLightDirection = Vector3.Normalize(new Vector3(0.8f, -0.9f, 0.45f));
+
+        private Texture _shadowMap;
+        private Surface _shadowSurface;
+        private Surface _shadowDepth;
+        private Matrix _lightViewProj;
+        private bool _shadowMapValid;
+
+        private bool ShadowsActive
+            => ModelType == Model.ModelType.Undamaged
+               && _renderGBufferEffect != null && _renderGBufferEffect == _renderGBufferEffectPbr
+               && _lightingTankEffect == _lightingTankEffectPbr
+               && ApplicationSettings.Default.ShadowsEnabled;
+
+        private void EnsureShadowResources(Device device)
+        {
+            if (_shadowMap != null)
+                return;
+            _shadowMap = new Texture(device, ShadowMapSize, ShadowMapSize, 1, Usage.RenderTarget, Format.R32F, Pool.Default);
+            _shadowSurface = _shadowMap.GetSurfaceLevel(0);
+            _shadowDepth = Surface.CreateDepthStencil(device, ShadowMapSize, ShadowMapSize, Format.D24S8, MultisampleType.None, 0, true);
+        }
+
+        private void DisposeShadowResources()
+        {
+            Disposer.RemoveAndDispose(ref _shadowSurface);
+            Disposer.RemoveAndDispose(ref _shadowDepth);
+            Disposer.RemoveAndDispose(ref _shadowMap);
+            _shadowMapValid = false;
+        }
+
+        /// <summary>Draws the tank's depth as seen from the key light. Call inside BeginScene, before the G-buffer.</summary>
+        private void RenderShadowMap(Matrix trackBall)
+        {
+            _shadowMapValid = false;
+            var device = Renderer.Device;
+            device.SetTexture(6, null);     // last frame's shadow map may not stay bound while we draw into it
+            if (!this.ShadowsActive)
+                return;
+
+            Surface previousTarget = null;
+            Surface previousDepth = null;
+            try
+            {
+                this.EnsureShadowResources(device);
+
+                // the light looks at the middle of the tank (the orbit point sits on the turret ring, the hull below it)
+                var centre = Vector3.TransformCoordinate(new Vector3(0, -1.0f, 0), trackBall);
+                var up = Math.Abs(KeyLightDirection.Y) < 0.95f ? Vector3.UnitY : Vector3.UnitZ;
+                var lightView = Matrix.LookAtLH(centre - KeyLightDirection * 40.0f, centre, up);
+                var lightProj = Matrix.OrthoLH(ShadowExtent, ShadowExtent, 1.0f, 80.0f);
+                _lightViewProj = lightView * lightProj;
+
+                previousTarget = device.GetRenderTarget(0);
+                previousDepth = device.DepthStencilSurface;
+                device.SetRenderTarget(0, _shadowSurface);
+                device.SetRenderTarget(1, null);
+                device.SetRenderTarget(2, null);
+                device.DepthStencilSurface = _shadowDepth;
+                device.Clear(ClearFlags.Target | ClearFlags.ZBuffer, new SharpDX.Color(1.0f, 1.0f, 1.0f, 1.0f), 1.0f, 0);
+                device.SetRenderState(RenderState.CullMode, Cull.None);
+
+                var effect = _renderGBufferEffect;
+                effect.Technique = effect.GetTechnique("ShadowDepth");
+                effect.SetValue("viewProj", _lightViewProj);
+                effect.SetValue("useCamouflage", false);
+
+                int triangles = 0;
+                var turretTrans = Matrix.RotationY((float)DxUtils.ConvertDegreesToRadians(-TurretYaw));
+                var gunTrans = Matrix.RotationX((float)DxUtils.ConvertDegreesToRadians(-GunPitch)) * Matrix.Translation(GunPosition) * turretTrans;
+                var hullTrans = Matrix.Translation(-TurretPosition);
+                var chassisTrans = hullTrans * Matrix.Translation(-HullPosition);
+
+                effect.SetValue("world", turretTrans * trackBall);
+                _turretMesh?.Render(effect, ref triangles, ModelType);
+                effect.SetValue("world", gunTrans * trackBall);
+                _gunMesh?.Render(effect, ref triangles, ModelType);
+                effect.SetValue("world", hullTrans * trackBall);
+                _hullMesh?.Render(effect, ref triangles, ModelType);
+                effect.SetValue("world", chassisTrans * trackBall);
+                _chassisMesh?.Render(effect, ref triangles, ModelType);
+
+                _shadowMapValid = true;
+            }
+            catch (SharpDXException ex)
+            {
+                // no float render targets (very old GPUs) or a lost device: render without shadows
+                Log.Info("shadow map unavailable: " + ex.Message);
+                this.DisposeShadowResources();
+            }
+            finally
+            {
+                device.SetRenderState(RenderState.CullMode, Cull.Counterclockwise);
+                if (previousTarget != null)
+                {
+                    device.SetRenderTarget(0, previousTarget);
+                    previousTarget.Dispose();
+                }
+                if (previousDepth != null)
+                {
+                    device.DepthStencilSurface = previousDepth;
+                    previousDepth.Dispose();
+                }
+                _renderGBufferEffect.Technique = _renderGBufferEffect.GetTechnique(0);
+            }
+        }
+
+        /// <summary>Hands the shadow map to the lighting pass (texture slot 6).</summary>
+        private void ApplyShadowParameters()
+        {
+            var use = _shadowMapValid && this.ShadowsActive && _shadowMap != null;
+            _lightingTankEffect.SetValue("useShadows", use);
+            if (!use)
+                return;
+            Renderer.Device.SetTexture(6, _shadowMap);
+            _lightingTankEffect.SetValue("lightViewProj", _lightViewProj);
+            _lightingTankEffect.SetValue("shadowTexel", 1.0f / ShadowMapSize);
+        }
+
         private void RenderGBuffer()
         {
+            this.RenderShadowMap(TrackBallTransform);
             SetGBuffer();
             ClearGBuffer();
             var device = Renderer.Device;
@@ -1353,6 +1481,7 @@ namespace Smellyriver.TankInspector.Graphics.Scene
         protected override void Detach()
         {
             //reset 
+            this.DisposeShadowResources();
             Disposer.RemoveAndDispose(ref _depthStencil);
             Disposer.RemoveAndDispose(ref _quadRender);
             Disposer.RemoveAndDispose(ref _finalColorSurface);
@@ -1478,6 +1607,7 @@ namespace Smellyriver.TankInspector.Graphics.Scene
                 _lightingTankEffect.Technique = _lightingTankEffect.GetTechnique(0);
             }
 
+            this.ApplyShadowParameters();
             _lightingTankEffect.SetValue("useSSAO",ApplicationSettings.Default.SSAOEnabled);
 
             _lightingTankEffect.Begin();
