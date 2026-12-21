@@ -37,8 +37,70 @@ namespace Smellyriver.TankInspector.UIComponents
             this.CancelDrag(PreviousVelocity);
         }
 
+        // ---- smooth mouse-wheel scrolling: the wheel sets a target, each frame glides towards it ----
+        public double WheelStep { get; set; } = 1.0;   // pixels per wheel delta unit (one notch = 120)
+
+        private double? _wheelTargetX;
+        private double? _wheelTargetY;
+        private TimeSpan _lastRenderingTime;
+
+        protected override void OnMouseWheel(MouseWheelEventArgs e)
+        {
+            if (e.Handled)
+                return;
+
+            bool canVertical = this.ScrollableHeight > 0.5;
+            bool canHorizontal = this.ScrollableWidth > 0.5;
+            bool horizontal = canHorizontal && (!canVertical || Keyboard.Modifiers.HasFlag(ModifierKeys.Shift));
+            if (!horizontal && !canVertical)
+            {
+                base.OnMouseWheel(e);
+                return;
+            }
+
+            e.Handled = true;
+            this.Momentum = new Vector(0, 0);
+            double step = -e.Delta * this.WheelStep;
+            if (horizontal)
+                _wheelTargetX = Math.Max(0, Math.Min(this.ScrollableWidth, (_wheelTargetX ?? this.HorizontalOffset) + step));
+            else
+                _wheelTargetY = Math.Max(0, Math.Min(this.ScrollableHeight, (_wheelTargetY ?? this.VerticalOffset) + step));
+
+            _lastRenderingTime = TimeSpan.Zero;
+            this.DragScroll();
+        }
+
+        // returns true while still gliding
+        private bool StepWheelScroll(EventArgs e)
+        {
+            if (!_wheelTargetX.HasValue && !_wheelTargetY.HasValue)
+                return false;
+
+            var now = (e as RenderingEventArgs)?.RenderingTime ?? TimeSpan.Zero;
+            double dt = _lastRenderingTime == TimeSpan.Zero ? 1.0 / 60 : (now - _lastRenderingTime).TotalSeconds;
+            if (dt <= 0)
+                return true;            // Rendering can fire twice for one frame
+            _lastRenderingTime = now;
+            double k = 1.0 - Math.Exp(-Math.Min(dt, 0.1) / 0.07);   // ~0.2 s to settle, same speed at any fps
+
+            if (_wheelTargetX.HasValue)
+            {
+                double x = this.HorizontalOffset + (_wheelTargetX.Value - this.HorizontalOffset) * k;
+                if (Math.Abs(_wheelTargetX.Value - x) < 0.5) { x = _wheelTargetX.Value; _wheelTargetX = null; }
+                this.ScrollToHorizontalOffset(x);
+            }
+            if (_wheelTargetY.HasValue)
+            {
+                double y = this.VerticalOffset + (_wheelTargetY.Value - this.VerticalOffset) * k;
+                if (Math.Abs(_wheelTargetY.Value - y) < 0.5) { y = _wheelTargetY.Value; _wheelTargetY = null; }
+                this.ScrollToVerticalOffset(y);
+            }
+            return _wheelTargetX.HasValue || _wheelTargetY.HasValue;
+        }
+
         protected override void OnPreviewMouseLeftButtonDown(MouseButtonEventArgs e)
         {
+            _wheelTargetX = _wheelTargetY = null;
             _beginPoint = _currentPoint = _previousPoint = _previousPreviousPoint = e.GetPosition(this);
             this.Momentum = new Vector(0, 0);
             _mouseDown = true;
@@ -117,6 +179,9 @@ namespace Smellyriver.TankInspector.UIComponents
 
 	    private void CompositionTarget_Rendering(object sender, EventArgs e)
         {
+            if (!_isDragging && StepWheelScroll(e))
+                return;
+
             if (_isDragging)
             {
 

@@ -90,7 +90,7 @@
             <Grid VerticalAlignment="Center" Margin="150,70">
                 <Image x:Name="TechTreeContentSnapshot" Visibility="Collapsed" />
                 <Grid x:Name="TechTreeContent">
-                    <Canvas x:Name="LineCanvas" />
+                    <Canvas x:Name="LineCanvas" ui:PerfCache.Enabled="True" />
                     <UniformGrid Columns="11" Visibility="{Binding IsLoading, Converter={StaticResource BoolToHiddenVisibleConverter}}">
                         <UniformGrid.Resources>
                             <LinearGradientBrush x:Key="AlternatingColumnBackground" StartPoint="0,0" EndPoint="0,1">

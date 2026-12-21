@@ -205,7 +205,7 @@ namespace Smellyriver.TankInspector.UIComponents
         {
             if (_takeContentSnapshotPending)
             {
-                this.TechTreeContentSnapshot.Source = this.TechTreeContent.RenderToBitmap();
+                // (no snapshot any more: the cards are bitmap-cached, so the live tree scrolls smoothly)
                 _takeContentSnapshotPending = false;
                 CompositionTarget.Rendering -= CompositionTarget_Rendering;
                 this.IsEnabled = true;
@@ -292,16 +292,15 @@ namespace Smellyriver.TankInspector.UIComponents
 
         }
 
+        // Dragging used to swap the tree for a snapshot picture; collapsing and re-showing the whole tree
+        // re-laid it out at the start and end of every drag (a visible hitch), and the picture went stale
+        // after search or favorites changes. The tree is cheap to scroll live now, so it stays visible.
         private void OnDragBegin(object sender, EventArgs e)
         {
-            this.TechTreeContent.Visibility = Visibility.Collapsed;
-            this.TechTreeContentSnapshot.Visibility = Visibility.Visible;
         }
 
         private void OnSlideEnd(object sender, EventArgs e)
         {
-            this.TechTreeContent.Visibility = Visibility.Visible;
-            this.TechTreeContentSnapshot.Visibility = Visibility.Collapsed;
         }
     }
 }

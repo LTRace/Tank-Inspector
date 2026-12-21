@@ -230,6 +230,7 @@
     </Style>
 
     <Style TargetType="MenuItem" x:Key="ServiceMenuTopLevelHeaderItem">
+        <Setter Property="ui:PerfCache.Enabled" Value="True" />
         <Setter Property="Cursor" Value="{x:Static ui:Cursors.Hand}" />
         <Setter Property="OverridesDefaultStyle" Value="True"/>
         <Setter Property="ItemsSource"  Value="{Binding Replacements, Converter={StaticResource ReversedEnumerableConverter}}" />
@@ -384,6 +385,7 @@
 
 
     <Style TargetType="MenuItem" x:Key="ServiceMenuSecondLevelCrewItemBase" BasedOn="{StaticResource ServiceMenuTopLevelItemBase}">
+        <Setter Property="ui:PerfCache.Enabled" Value="True" />
         <Setter Property="Command" Value="{Binding ToggleCommand}" />
         <Setter Property="ItemsSource" Value="{x:Null}" />
         <Setter Property="StaysOpenOnClick" Value="True" />
@@ -454,6 +456,7 @@
 
 
     <Style TargetType="MenuItem" x:Key="ServiceMenuTopLevelCrewItemBase">
+        <Setter Property="ui:PerfCache.Enabled" Value="True" />
         <Setter Property="Cursor" Value="{x:Static ui:Cursors.Hand}" />
         <Setter Property="OverridesDefaultStyle" Value="True"/>
         <Setter Property="ItemsSource" Value="{Binding AvailableSkills.Values}" />
@@ -646,6 +649,7 @@
 
 
     <Style TargetType="MenuItem" x:Key="ServiceMenuTopLevelCrewHeaderBase">
+        <Setter Property="ui:PerfCache.Enabled" Value="True" />
         <Setter Property="Cursor" Value="{x:Static ui:Cursors.Hand}" />
         <Setter Property="ItemsSource"  Value="{Binding}" />
         <Setter Property="OverridesDefaultStyle" Value="True"/>

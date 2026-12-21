@@ -157,6 +157,7 @@
 
 
     <Style TargetType="Button" x:Key="ContentButton">
+        <Setter Property="ui:PerfCache.Enabled" Value="True" />
         <Setter Property="OverridesDefaultStyle" Value="true" />
         <Setter Property="Cursor" Value="{x:Static ui:Cursors.Hand}" />
         <Setter Property="Template">
@@ -199,6 +200,7 @@
 
 
     <Style TargetType="Button" x:Key="ContentButtonWithDisabledEffect">
+        <Setter Property="ui:PerfCache.Enabled" Value="True" />
         <Setter Property="OverridesDefaultStyle" Value="true" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
         <Setter Property="Template">
@@ -281,6 +283,7 @@
     </Style>
 
     <Style TargetType="ToggleButton" x:Key="ContentToggleButton">
+        <Setter Property="ui:PerfCache.Enabled" Value="True" />
         <Setter Property="Cursor" Value="{x:Static ui:Cursors.Hand}" />
         <Setter Property="Template">
             <Setter.Value>
@@ -336,6 +339,7 @@
     </Style>
 
     <Style TargetType="ToggleButton" x:Key="SaturationToggleButton">
+        <Setter Property="ui:PerfCache.Enabled" Value="True" />
         <Setter Property="Cursor" Value="{x:Static ui:Cursors.Hand}" />
         <Setter Property="Template">
             <Setter.Value>
@@ -392,6 +396,7 @@
 
 
     <Style x:Key="SaturationRadioButton" TargetType="{x:Type RadioButton}">
+        <Setter Property="ui:PerfCache.Enabled" Value="True" />
         <Setter Property="SnapsToDevicePixels" Value="true" />
         <Setter Property="OverridesDefaultStyle" Value="true" />
         <Setter Property="Cursor" Value="{x:Static ui:Cursors.Hand}" />
@@ -478,6 +483,7 @@
     </Style>
 
     <Style x:Key="{x:Type CheckBox}" TargetType="{x:Type CheckBox}">
+        <Setter Property="ui:PerfCache.Enabled" Value="True" />
         <Setter Property="SnapsToDevicePixels"  Value="true" />
         <Setter Property="OverridesDefaultStyle" Value="true" />
         <Setter Property="Cursor" Value="{x:Static ui:Cursors.Hand}" />
@@ -556,6 +562,7 @@
     </Style>
 
     <Style x:Key="SliderThumbStyle" TargetType="{x:Type Thumb}">
+        <Setter Property="ui:PerfCache.Enabled" Value="True" />
         <Setter Property="SnapsToDevicePixels" Value="true" />
         <Setter Property="OverridesDefaultStyle" Value="true" />
         <Setter Property="Height" Value="16" />

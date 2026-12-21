@@ -403,7 +403,7 @@
                                     <Viewbox HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="250" Margin="30,0,0,20" Style="{StaticResource HideOnSniperMode}"
                                              StretchDirection="DownOnly">
                                         <Grid>
-                                            <ToggleButton Cursor="{x:Static ui:Cursors.Hand}" HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                                            <ToggleButton ui:PerfCache.Enabled="True" Cursor="{x:Static ui:Cursors.Hand}" HorizontalAlignment="Center" VerticalAlignment="Bottom"
                                                           IsChecked="{Binding IsShowingCollisionModel, Mode=TwoWay}" >
                                                 <ToggleButton.Template>
                                                     <ControlTemplate>

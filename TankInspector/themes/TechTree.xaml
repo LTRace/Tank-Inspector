@@ -74,6 +74,7 @@
     </Style>
 
     <Style TargetType="Button" x:Key="NodeButton">
+        <Setter Property="ui:PerfCache.Enabled" Value="True" />
         <Setter Property="OverridesDefaultStyle" Value="true" />
         <Setter Property="MinHeight" Value="45" />
         <Setter Property="MinWidth" Value="186" />
@@ -195,6 +196,7 @@
     </Style>
 
     <!--<Style TargetType="RadioButton" x:Key="SelectByNationButton">
+        <Setter Property="ui:PerfCache.Enabled" Value="True" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
@@ -244,6 +246,7 @@
 
 
     <Style TargetType="RadioButton" x:Key="SelectByClassButton">
+        <Setter Property="ui:PerfCache.Enabled" Value="True" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">

@@ -124,3 +124,7 @@ Tank Inspector, updated by LTRace for World of Tanks 2.4.2 (EU) and Mir Tankov 1
 
 ### Export to Blender
 - Tanks with 3D styles ask which look to export; the .glb gets the style's model and textures.
+
+### Performance
+- Much smoother tech tree: dragging and mouse-wheel scrolling (the wheel now glides instead of jumping).
+- Smoother hangar: button effects are drawn once and reused instead of being recalculated every frame.

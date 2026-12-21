@@ -363,3 +363,13 @@ spot-checked match the game XML.
   (Ctrl + Numpad for rear, the other side and bottom).
 - Export 3D model: tanks with 3D styles now ask which look to export (standard or a style). The hangar switches to it
   and the .glb gets the style's own model and textures; the file name includes the style.
+
+## Update 37: smoother tech tree and hangar
+- Buttons with hover/greyscale effects (tech tree cards, module, crew and equipment slots, menus, checkboxes) are now
+  cached as bitmaps at the monitor's DPI (UIComponents/PerfCache.cs). WPF used to re-run every one of these pixel
+  shaders on every frame the window redrew: each frame of the 3D view, each frame of tech tree scrolling.
+- The hangar UI is hidden once the tech tree has slid over it. WPF has no occlusion culling, so the covered hangar
+  was being redrawn underneath the tech tree.
+- Tech tree: dragging no longer swaps the tree for a snapshot picture (that re-laid out the whole tree at the start
+  and end of every drag, and the picture went stale after search/favorites changes).
+- Tech tree: smooth mouse-wheel scrolling (glides instead of jumping; Shift+wheel scrolls sideways).
