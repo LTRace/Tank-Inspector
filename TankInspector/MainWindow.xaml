@@ -101,7 +101,7 @@
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding DataContext.TankGallery.IsShown, ElementName=RootContainer}" Value="True">
                                         <DataTrigger.EnterActions>
-                                            <BeginStoryboard x:Name="HideHangarBehindGallery">
+                                            <BeginStoryboard>
                                                 <Storyboard>
                                                     <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="Visibility">
                                                         <DiscreteObjectKeyFrame KeyTime="0:0:1.1" Value="{x:Static Visibility.Hidden}" />
@@ -110,7 +110,14 @@
                                             </BeginStoryboard>
                                         </DataTrigger.EnterActions>
                                         <DataTrigger.ExitActions>
-                                            <StopStoryboard BeginStoryboardName="HideHangarBehindGallery" />
+                                            <!-- replaces the hide animation at once (a named StopStoryboard isn't allowed inside a UserControl tag) -->
+                                            <BeginStoryboard>
+                                                <Storyboard>
+                                                    <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="Visibility">
+                                                        <DiscreteObjectKeyFrame KeyTime="0:0:0" Value="{x:Static Visibility.Visible}" />
+                                                    </ObjectAnimationUsingKeyFrames>
+                                                </Storyboard>
+                                            </BeginStoryboard>
                                         </DataTrigger.ExitActions>
                                     </DataTrigger>
                                 </Style.Triggers>
