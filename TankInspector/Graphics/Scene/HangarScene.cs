@@ -670,12 +670,32 @@ namespace Smellyriver.TankInspector.Graphics.Scene
         // sniper view: the camera stays put and Zoom is the scope magnification (narrower field of view)
         private const float SniperCameraDistance = 14.0f;
 
+        /// <summary>Orthographic camera (O / Numpad 5): no perspective, everything at one scale like a blueprint.</summary>
+        public bool IsOrthographic
+        {
+            get => (bool)GetValue(IsOrthographicProperty);
+            set => SetValue(IsOrthographicProperty, value);
+        }
+
+        public static readonly DependencyProperty IsOrthographicProperty =
+            DependencyProperty.Register("IsOrthographic", typeof(bool), typeof(HangarScene), new PropertyMetadata(false,
+                (d, e) => ((HangarScene)d).UpdateView()));
+
+        private bool UsesOrthographic => this.IsOrthographic && this.CameraMode != CameraMode.Sniper;
+
         private Matrix CreateProjection(int width, int height)
         {
             var fov = (float)Math.PI / 4.0f;
             var near = 0.1f;
 
             var zoom = Math.Max(this.Zoom, 0.01);
+            if (this.UsesOrthographic)
+            {
+                // same framing as the perspective view at the orbit point, so switching doesn't jump
+                var viewHeight = (float)(2.0 * (14.0 / zoom) * Math.Tan(fov / 2.0));
+                // the near plane sits behind the camera: zooming far in never cuts into the tank
+                return Matrix.OrthoLH(viewHeight * width / height, viewHeight, -300.0f, 400.0f);
+            }
             if (this.CameraMode == CameraMode.Sniper)
             {
                 fov = (float)(2.0 * Math.Atan(Math.Tan(Math.PI / 8.0) / zoom));
@@ -1717,7 +1737,10 @@ namespace Smellyriver.TankInspector.Graphics.Scene
             var px = xn / _proj[0, 0];
             var py = yn / _proj[1, 1];
 
-            var ray = new Ray(Vector3.Zero, new Vector3(px, py, 1.0f));
+            // orthographic: parallel rays, starting from the pixel's place on a plane well behind the camera
+            var ray = this.UsesOrthographic
+                ? new Ray(new Vector3(px, py, -300.0f), new Vector3(0, 0, 1.0f))
+                : new Ray(Vector3.Zero, new Vector3(px, py, 1.0f));
 
             ray.Position = _invView.TransformCoord(ray.Position);
             ray.Direction = _invView.TransformNormal(ray.Direction);

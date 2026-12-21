@@ -94,6 +94,48 @@
                     </Setter.Value>
                 </Setter>
             </Style>
+            <Style TargetType="ToggleButton" x:Key="ViewToggle">
+                <Setter Property="OverridesDefaultStyle" Value="True" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ToggleButton">
+                            <Border x:Name="Bd" Background="#E61A1D22" BorderBrush="#FF5A3A28" BorderThickness="1" CornerRadius="4" Padding="10,4">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextBlock.Foreground="#FFE6E8EB" TextBlock.FontSize="12" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="#FF8A2E14" />
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#FFE0662A" />
+                                </Trigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#FFE0662A" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style TargetType="Button" x:Key="ViewSnapButton">
+                <Setter Property="OverridesDefaultStyle" Value="True" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Margin" Value="3,0,0,0" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bd" Background="#E61A1D22" BorderBrush="#FF4A5058" BorderThickness="1" CornerRadius="3" Padding="7,2">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextBlock.Foreground="#FFC9CDD2" TextBlock.FontSize="11" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#FFE0662A" />
+                                    <Setter TargetName="Bd" Property="Background" Value="#FF8A2E14" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
             <Style TargetType="TextBlock" x:Key="PhotoLabel">
                 <Setter Property="Foreground" Value="#FF9AA0A8" />
                 <Setter Property="FontSize" Value="12" />
@@ -469,6 +511,17 @@
                                                 ToolTip="Save the tank's armour from the front, side, rear and top as one picture">
                                             <TextBlock Text="🛡  Armour image" />
                                         </Button>
+                                        <ToggleButton Style="{StaticResource ViewToggle}" Margin="0,6,0,0" HorizontalAlignment="Right"
+                                                      IsChecked="{Binding ModelView.IsOrthographic}"
+                                                      ToolTip="Orthographic camera: no perspective, everything at the same scale like a blueprint (O or Numpad 5)">
+                                            <TextBlock Text="⬚  Orthographic (O)" />
+                                        </ToggleButton>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
+                                            <Button Style="{StaticResource ViewSnapButton}" Tag="front" Click="SnapView_Click" Content="Front" ToolTip="Front view (Numpad 1)" />
+                                            <Button Style="{StaticResource ViewSnapButton}" Tag="side" Click="SnapView_Click" Content="Side" ToolTip="Side view (Numpad 3, Ctrl for the other side)" />
+                                            <Button Style="{StaticResource ViewSnapButton}" Tag="rear" Click="SnapView_Click" Content="Rear" ToolTip="Rear view (Ctrl+Numpad 1)" />
+                                            <Button Style="{StaticResource ViewSnapButton}" Tag="top" Click="SnapView_Click" Content="Top" ToolTip="Top view (Numpad 7)" />
+                                        </StackPanel>
                                     </StackPanel>
 
                                     <!-- photo mode panel -->

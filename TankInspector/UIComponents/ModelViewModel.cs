@@ -247,6 +247,21 @@ namespace Smellyriver.TankInspector.UIComponents
         /// <summary>The 3D style model set used for new models (null = the tank's standard models).</summary>
         public string ModelSet { get; private set; }
 
+        private bool _isOrthographic;
+
+        /// <summary>Orthographic (blueprint) camera instead of perspective.</summary>
+        public bool IsOrthographic
+        {
+            get => _isOrthographic;
+            set
+            {
+                if (_isOrthographic == value)
+                    return;
+                _isOrthographic = value;
+                this.RaisePropertyChanged(() => this.IsOrthographic);
+            }
+        }
+
         private StyleOption _selectedStyle;
         public StyleOption SelectedStyle
         {

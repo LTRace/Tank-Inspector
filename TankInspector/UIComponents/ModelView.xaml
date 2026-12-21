@@ -227,6 +227,7 @@
                     IsHitTestEnabled="{Binding DataContext.IsHitTestEnabled, Source={StaticResource ProxyElement}}"
                     TestShell="{Binding DataContext.TestShell, Source={StaticResource ProxyElement}}"
                     CameraMode="{Binding DataContext.CameraMode, Source={StaticResource ProxyElement}}"
+                    IsOrthographic="{Binding DataContext.IsOrthographic, Source={StaticResource ProxyElement}}"
                     TrackBallTransform="{Binding DataContext.TrackBallTransform, Source={StaticResource ProxyElement},Converter={StaticResource SharpDXConverter}}"
                     LookDirection="{Binding DataContext.LookDirection, Source={StaticResource ProxyElement},Converter={StaticResource SharpDXConverter}}"
                     Zoom="{Binding DataContext.Zoom, Source={StaticResource ProxyElement}}"  

@@ -355,3 +355,11 @@ spot-checked match the game XML.
   checks each part against its normals and writes the winding glTF expects.
 - Exported metal/roughness textures now decode WoT's metalness (stored with the sRGB curve), so painted armour no
   longer renders like bare steel in Blender. These textures are named "... linear" in the .glb.
+
+## Update 36: orthographic camera and 3D styles in the Blender export
+- Orthographic camera (O or Numpad 5, or the button in the hangar): no perspective, everything at the same scale like
+  a blueprint. The mouse wheel zooms as before; armour hover, Live armour and photos work in it too.
+- Exact views: Front, Side, Rear and Top buttons in the hangar, or Numpad 1 / 3 / 7 like Blender
+  (Ctrl + Numpad for rear, the other side and bottom).
+- Export 3D model: tanks with 3D styles now ask which look to export (standard or a style). The hangar switches to it
+  and the .glb gets the style's own model and textures; the file name includes the style.

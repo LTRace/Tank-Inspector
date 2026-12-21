@@ -547,6 +547,30 @@ namespace Smellyriver.TankInspector.UIComponents
                     }
                     break;
 
+                case Key.O:
+                case Key.NumPad5:
+                    // orthographic camera on/off (Numpad 5 like Blender)
+                    if (Keyboard.Modifiers == ModifierKeys.None && this.ViewModel != null && this.ViewModel.Tank != null
+                        && !(e.OriginalSource is TextBox))
+                    {
+                        e.Handled = true;
+                        this.ToggleOrthographic();
+                    }
+                    break;
+
+                case Key.NumPad1:
+                case Key.NumPad3:
+                case Key.NumPad7:
+                    if (this.ViewModel != null && this.ViewModel.Tank != null && !(e.OriginalSource is TextBox))
+                    {
+                        var ctrl = (Keyboard.Modifiers & ModifierKeys.Control) != 0;
+                        e.Handled = true;
+                        this.SnapTo(e.Key == Key.NumPad1 ? (ctrl ? "rear" : "front")
+                                  : e.Key == Key.NumPad3 ? (ctrl ? "otherside" : "side")
+                                  : (ctrl ? "bottom" : "top"));
+                    }
+                    break;
+
                 case Key.P:
                     // P: photo mode on/off
                     if (Keyboard.Modifiers == ModifierKeys.None && this.ViewModel != null && this.ViewModel.Tank != null

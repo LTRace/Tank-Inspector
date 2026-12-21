@@ -364,6 +364,19 @@ namespace Smellyriver.TankInspector.Graphics
         }
 
 
+        /// <summary>Jump to an exact view (front/side/top...): stops any spin and centres the tank again.</summary>
+        public void SnapTo(double yaw, double pitch)
+        {
+            // keep the yaw within a turn of where it is now, so the angle stays small
+            var current = _yawInertia.Value;
+            yaw += Math.Round((current - yaw) / 360.0) * 360.0;
+            _yawInertia.Reset(yaw);
+            _pitchInertia.Reset(pitch);
+            _yawInertia.UpdateInertia(0.0);
+            _pitchInertia.UpdateInertia(0.0);
+            this.ResetPan();
+        }
+
         private void Yaw(object sender, EventArgs e)
         {
             _yawRotation.Angle = _yawInertia.Value;

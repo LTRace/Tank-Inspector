@@ -375,6 +375,7 @@
     <Compile Include="Export\TankModelExporter.cs" />
     <Compile Include="UIComponents\FavoriteTanks.cs" />
     <Compile Include="UIComponents\TankActions.cs" />
+    <Compile Include="UIComponents\StyleChoiceWindow.cs" />
     <Compile Include="SafeLog.cs" />
     <Compile Include="UIComponents\AccessoryViewModelBase.cs" />
     <Compile Include="UIComponents\AmmoBayViewModel.cs" />

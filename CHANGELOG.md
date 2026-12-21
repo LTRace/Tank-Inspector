@@ -1,4 +1,4 @@
-# Tank Inspector changelog: 14–20 December 2026
+# Tank Inspector changelog: 14–21 December 2026
 
 Tank Inspector, updated by LTRace for World of Tanks 2.4.2 (EU) and Mir Tankov 1.47. Source and releases: github.com/LTRace/Tank-Inspector
 
@@ -115,3 +115,12 @@ Tank Inspector, updated by LTRace for World of Tanks 2.4.2 (EU) and Mir Tankov 1
 ### Hangar
 - Photo mode (P): hides the panels, lets you pick a background (transparent, dark, light, warm, white, green screen), a shape (16:9, 21:9, 1:1, 9:16) and a size up to 8K, then F12 takes the photo.
 - Armour image: one picture of the armour from six angles at the same scale, with the mm colour scale.
+
+## Monday, 21 December: orthographic camera, exact views, styled exports
+
+### Hangar
+- Orthographic camera (O or Numpad 5): a blueprint-style view without perspective.
+- Front, Side, Rear and Top buttons, also on Numpad 1 / 3 / 7 (Ctrl for the opposite side).
+
+### Export to Blender
+- Tanks with 3D styles ask which look to export; the .glb gets the style's model and textures.

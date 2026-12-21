@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -23,6 +23,35 @@ namespace Smellyriver.TankInspector.UIComponents
         private void TakePhoto_Click(object sender, RoutedEventArgs e) => this.TakePhoto();
 
         private void ExportArmour_Click(object sender, RoutedEventArgs e) => this.ExportArmourImage();
+
+        // yaw/pitch of the trackball for exact views: the camera looks along +Z, the tank's front is +Z
+        private static readonly Dictionary<string, Tuple<double, double>> SnapViews = new Dictionary<string, Tuple<double, double>>
+        {
+            { "front", Tuple.Create(180.0, 0.0) },
+            { "rear", Tuple.Create(0.0, 0.0) },
+            { "side", Tuple.Create(90.0, 0.0) },          // front pointing right
+            { "otherside", Tuple.Create(-90.0, 0.0) },
+            { "top", Tuple.Create(90.0, -90.0) },         // seen from above, front pointing right
+            { "bottom", Tuple.Create(90.0, 90.0) },
+        };
+
+        private void SnapView_Click(object sender, RoutedEventArgs e) => this.SnapTo((sender as FrameworkElement)?.Tag as string);
+
+        internal void SnapTo(string view)
+        {
+            if (view == null || !SnapViews.TryGetValue(view, out var angles) || this.ViewModel?.Tank == null)
+                return;
+            Capture3DInputBorder.SnapView(angles.Item1, angles.Item2);
+            this.Focus();
+        }
+
+        internal void ToggleOrthographic()
+        {
+            var model = this.ViewModel?.ModelView;
+            if (model != null)
+                model.IsOrthographic = !model.IsOrthographic;
+            this.Focus();
+        }
 
         private void SetPhotoMode(bool on)
         {

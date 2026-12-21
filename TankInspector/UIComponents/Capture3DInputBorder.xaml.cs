@@ -87,12 +87,21 @@ namespace Smellyriver.TankInspector.UIComponents
         private void UserControl_Loaded(object sender, RoutedEventArgs e)
         {
             CompositionTarget.Rendering += CompositionTarget_Rendering;
+            ViewSnapRequested += this.OnViewSnapRequested;
         }
 
         private void UserControl_Unloaded(object sender, RoutedEventArgs e)
         {
             CompositionTarget.Rendering -= CompositionTarget_Rendering;
+            ViewSnapRequested -= this.OnViewSnapRequested;
         }
+
+        /// <summary>Front/side/rear/top view buttons and Numpad keys of the hangar (yaw, pitch in degrees).</summary>
+        internal static event Action<double, double> ViewSnapRequested;
+
+        internal static void SnapView(double yaw, double pitch) => ViewSnapRequested?.Invoke(yaw, pitch);
+
+        private void OnViewSnapRequested(double yaw, double pitch) => _trackball.SnapTo(yaw, pitch);
 
         // sniper scope magnifications, one per mouse-wheel notch
         private static readonly double[] SniperZoomSteps = { 0.7, 1, 2, 4, 8, 16, 25, 40, 60 };

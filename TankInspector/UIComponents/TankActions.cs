@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -100,12 +100,21 @@ namespace Smellyriver.TankInspector.UIComponents
             _exporting = true;
 
             // wait for the hangar to load the tank's models, then export what it shows (modules, 3D style)
+            WaitForModels(tank, null, parts => ChooseStyleThenExport(tank, parts));
+        }
+
+        /// <summary>
+        /// Polls until the hangar shows <paramref name="tank"/> with all four part models loaded (and, after a style
+        /// change, models other than <paramref name="previous"/>), then calls <paramref name="ready"/> on the UI thread.
+        /// </summary>
+        private static void WaitForModels(Tank tank, Model[] previous, Action<List<TankModelExporter.Part>> ready)
+        {
             var started = DateTime.Now;
             var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
             timer.Tick += (s, e) =>
             {
                 var parts = GetParts(tank);
-                if (parts == null)
+                if (parts == null || (previous != null && parts.Any(p => previous.Contains(p.Model))))
                 {
                     if ((DateTime.Now - started).TotalSeconds > 90)
                     {
@@ -118,9 +127,48 @@ namespace Smellyriver.TankInspector.UIComponents
                 timer.Stop();
                 var tasks = parts.Select(p => p.Model.LoadingTask).Where(t => t != null).ToArray();
                 Task.WhenAll(tasks).ContinueWith(_ =>
-                    Application.Current.Dispatcher.BeginInvoke(new Action(() => FinishExport(tank, GetParts(tank) ?? parts))));
+                    Application.Current.Dispatcher.BeginInvoke(new Action(() => ready(GetParts(tank) ?? parts))));
             };
             timer.Start();
+        }
+
+        /// <summary>Tanks with 3D styles: ask which one to export, switch the hangar to it, then export.</summary>
+        private static void ChooseStyleThenExport(Tank tank, List<TankModelExporter.Part> parts)
+        {
+            try
+            {
+                var mv = Owner.Hangar?.ModelView;
+                var styles = mv?.AvailableStyles;
+                if (mv == null || styles == null || styles.Count < 2)
+                {
+                    FinishExport(tank, parts, null);
+                    return;
+                }
+
+                var chosen = StyleChoiceWindow.Ask(tank.Name ?? tank.Key, styles, mv.SelectedStyle);
+                if (chosen == null)
+                {
+                    _exporting = false;
+                    return;
+                }
+                var styleName = chosen.ModelSet == null ? null : chosen.Name;
+                if (chosen == mv.SelectedStyle)
+                {
+                    FinishExport(tank, parts, styleName);
+                    return;
+                }
+
+                // the hangar switches to the chosen style (new part models); export once those have loaded
+                var previous = parts.Select(p => p.Model).ToArray();
+                mv.SelectedStyle = chosen;
+                WaitForModels(tank, previous, styled => FinishExport(tank, styled, styleName));
+            }
+            catch (Exception e)
+            {
+                _exporting = false;
+                Log.Error("model export failed", e);
+                MessageBox.Show("Export failed: " + e.Message, "Export 3D model", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
 
         private static List<TankModelExporter.Part> GetParts(Tank tank)
@@ -153,7 +201,7 @@ namespace Smellyriver.TankInspector.UIComponents
             }
         }
 
-        private static void FinishExport(Tank tank, List<TankModelExporter.Part> parts)
+        private static void FinishExport(Tank tank, List<TankModelExporter.Part> parts, string styleName)
         {
             try
             {
@@ -164,7 +212,7 @@ namespace Smellyriver.TankInspector.UIComponents
                     return;
                 }
 
-                var tankName = tank.Name ?? tank.Key;
+                var tankName = (tank.Name ?? tank.Key) + (string.IsNullOrEmpty(styleName) ? "" : " - " + styleName);
                 var dialog = new VistaSaveFileDialog
                 {
                     Filter = "glTF binary for Blender (*.glb)|*.glb",
