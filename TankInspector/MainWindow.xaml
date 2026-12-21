@@ -93,37 +93,7 @@
                     </Rectangle>
 
                     <!-- Content -->
-                    <ui:HangarView x:Name="HangarView" HorizontalAlignment="Center" DataContext="{Binding Hangar}">
-                        <!-- Hidden (not collapsed: keeps its layout) once the tech tree has slid over it. WPF has no
-                             occlusion culling, so the covered hangar UI was redrawn on every tech tree frame. -->
-                        <ui:HangarView.Style>
-                            <Style TargetType="ui:HangarView">
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding DataContext.TankGallery.IsShown, ElementName=RootContainer}" Value="True">
-                                        <DataTrigger.EnterActions>
-                                            <BeginStoryboard>
-                                                <Storyboard>
-                                                    <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="Visibility">
-                                                        <DiscreteObjectKeyFrame KeyTime="0:0:1.1" Value="{x:Static Visibility.Hidden}" />
-                                                    </ObjectAnimationUsingKeyFrames>
-                                                </Storyboard>
-                                            </BeginStoryboard>
-                                        </DataTrigger.EnterActions>
-                                        <DataTrigger.ExitActions>
-                                            <!-- replaces the hide animation at once (a named StopStoryboard isn't allowed inside a UserControl tag) -->
-                                            <BeginStoryboard>
-                                                <Storyboard>
-                                                    <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="Visibility">
-                                                        <DiscreteObjectKeyFrame KeyTime="0:0:0" Value="{x:Static Visibility.Visible}" />
-                                                    </ObjectAnimationUsingKeyFrames>
-                                                </Storyboard>
-                                            </BeginStoryboard>
-                                        </DataTrigger.ExitActions>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </ui:HangarView.Style>
-                    </ui:HangarView>
+                    <ui:HangarView x:Name="HangarView" HorizontalAlignment="Center" DataContext="{Binding Hangar}" />
 
                     <ui:TankGalleryView x:Name="TankGallery" DataContext="{Binding TankGallery}" HorizontalAlignment="Center" VerticalAlignment="Bottom"
 			            Width="{Binding ActualWidth, ElementName=ContentContainer}"
