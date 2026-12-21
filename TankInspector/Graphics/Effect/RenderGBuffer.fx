@@ -303,8 +303,7 @@ PS_OUT PixelShaderFunction(PS_IN input)
 		if(usePBS)
 		{
 			gloss = specularSample.r;
-			// metalness is stored with the sRGB curve: ~0.24 on painted armour is really ~0.05
-			metallic = pow(abs(specularSample.g), 2.2);
+			metallic = specularSample.g;
 		}
 		else
 		{
@@ -392,39 +391,4 @@ technique Technique1
         StencilPass = REPLACE;
         StencilRef = 1;
     }
-}
-
-
-// ---- key-light shadow map: depth of the tank seen from the light (orthographic, so depth is linear) ----
-struct SHADOW_PS_IN
-{
-	float4 pos : POSITION0;
-	float2 uv : TEXCOORD0;
-	float depth : TEXCOORD1;
-};
-
-SHADOW_PS_IN ShadowVertexShaderFunction(VS_IN input)
-{
-	SHADOW_PS_IN output = (SHADOW_PS_IN)0;
-	output.pos = mul(mul(input.pos, world), viewProj);
-	output.depth = output.pos.z / output.pos.w;
-	output.uv = input.uv;
-	return output;
-}
-
-float4 ShadowPixelShaderFunction(SHADOW_PS_IN input) : COLOR0
-{
-	// see-through parts (track links, nets) must not cast solid shadows
-	if (alphaTestEnable && useDiffuse && tex2D(diffuseSampler, input.uv).a < alphaReference)
-		discard;
-	return float4(input.depth, 0, 0, 1);
-}
-
-technique ShadowDepth
-{
-	pass Pass0
-	{
-		VertexShader = compile vs_3_0 ShadowVertexShaderFunction();
-		PixelShader = compile ps_3_0 ShadowPixelShaderFunction();
-	}
 }

@@ -240,72 +240,28 @@ struct PixelShaderOutput
 // ---------------------------------------------------------------------------------------------------------
 static const float PI = 3.14159265;
 
-// Rebalanced against tanks.gg with an offline reference render of these same maths (ti_shade.py): a strong key
-// light from the upper left that casts shadows, less flat ambient, lower exposure, so paint keeps its colour and
-// the tank's shape reads (lit top/left, shaded right side, shadows under the gun, turret and fenders).
-float exposure = 0.72;
-float environmentIntensity = 0.22;
-float environmentSpecularIntensity = 1.25;
+// rebalanced against tanks.gg / the game's hangar: less flat ambient, a stronger key light, darker undersides
+float exposure = 1.15;
+float environmentIntensity = 0.55;
+float environmentSpecularIntensity = 1.45;   // reflections keep most of their strength so metal still shines
 float directLightIntensity = 1.0;
 
-float3 envSkyColor     = float3(0.70, 0.75, 0.84);
+// studio environment colours (linear); tuned with an offline render of the same maths against real WoT
+// materials (Erlang Shen 3D style = mostly metal, CS-67 = painted) so both metal and paint look right
+float3 envSkyColor     = float3(0.70, 0.75, 0.84);   // slightly blue sky like tanks.gg / the game hangar
 float3 envHorizonColor = float3(0.80, 0.80, 0.80);
-float3 envGroundColor  = float3(0.05, 0.045, 0.04);
-float3 envSoftboxColor = float3(2.00, 1.90, 1.80);
+float3 envGroundColor  = float3(0.12, 0.11, 0.10);
+float3 envSoftboxColor = float3(3.20, 3.05, 2.85);
 
-// light travel directions (world space, Y up; the camera looks along +Z)
-float3 pbrKeyDir   = float3(0.8, -0.9, 0.45);     // from the upper left, a little from the camera side
-float3 pbrKeyColor = float3(6.0, 5.8, 5.4);
+// key / side / fill / front lights, travel directions as in the classic shader (world space, Y up)
+float3 pbrKeyDir   = float3(0.12, -1.1, 0.55);
+float3 pbrKeyColor = float3(3.95, 3.98, 4.02);
 float3 pbrSideDir   = float3(1.0, -0.5, 0.2);
-float3 pbrSideColor = float3(0.35, 0.36, 0.40);
+float3 pbrSideColor = float3(0.62, 0.63, 0.65);
 float3 pbrFillDir   = float3(-0.5, 0.1, 0.0);
-float3 pbrFillColor = float3(0.08, 0.10, 0.12);
+float3 pbrFillColor = float3(0.225, 0.25, 0.275);
 float3 pbrFrontDir   = float3(0.05, 0.0, 0.5);
-float3 pbrFrontColor = float3(0.15, 0.15, 0.16);
-
-// ---- key-light shadows: depth map rendered from the key light (orthographic) ----
-bool useShadows = false;
-float4x4 lightViewProj;
-float shadowTexel = 1.0 / 2048.0;
-
-sampler2D shadowSampler : register(S6) =
-	sampler_state
-{
-	MAGFILTER = POINT;
-	MINFILTER = POINT;
-	MIPFILTER = NONE;
-	AddressU = Clamp;
-	AddressV = Clamp;
-};
-
-const float2 shadowTaps[12] =
-{
-	float2(-0.94, -0.40), float2(0.95, -0.77), float2(-0.09, -0.93), float2(0.34, 0.29),
-	float2(-0.92, 0.46), float2(-0.38, 0.86), float2(0.44, -0.29), float2(0.53, 0.76),
-	float2(-0.38, -0.12), float2(0.97, 0.27), float2(0.18, -0.48), float2(-0.11, 0.30)
-};
-
-// 1 = lit by the key light, 0 = in its shadow; 12-tap PCF for soft edges
-float KeyLightShadow(float3 position, float3 N)
-{
-	if (!useShadows)
-		return 1.0;
-	float4 lp = mul(float4(position, 1.0), lightViewProj);
-	float2 uv = lp.xy / lp.w * float2(0.5, -0.5) + 0.5 + 0.5 * shadowTexel;
-	if (uv.x <= 0.0 || uv.y <= 0.0 || uv.x >= 1.0 || uv.y >= 1.0)
-		return 1.0;
-	float depth = lp.z / lp.w;
-	float NoL = saturate(dot(N, -normalize(pbrKeyDir)));
-	float bias = 0.0008 + 0.0025 * (1.0 - NoL);
-	float lit = 0.0;
-	[loop]
-	for (int i = 0; i < 12; ++i)
-	{
-		float stored = tex2Dlod(shadowSampler, float4(uv + shadowTaps[i] * 1.6 * shadowTexel, 0, 0)).r;
-		lit += (depth - bias <= stored) ? 1.0 : 0.0;
-	}
-	return lit / 12.0;
-}
+float3 pbrFrontColor = float3(0.35, 0.35, 0.36);
 
 float3 EnvironmentRadiance(float3 dir)
 {
@@ -417,10 +373,8 @@ PixelShaderOutput PixelShaderFunction(VertexShaderOutput input)
 	float3 f0 = lerp(float3(0.04, 0.04, 0.04), albedo, metallic);
 	float NoV = max(dot(N, V), 0.001);
 
-	float keyShadow = KeyLightShadow(position, N);
-
 	float3 direct = 0;
-	direct += DirectLight(pbrKeyDir, pbrKeyColor, N, V, albedo, metallic, roughness, f0) * keyShadow;
+	direct += DirectLight(pbrKeyDir, pbrKeyColor, N, V, albedo, metallic, roughness, f0);
 	direct += DirectLight(pbrSideDir, pbrSideColor, N, V, albedo, metallic, roughness, f0);
 	direct += DirectLight(pbrFillDir, pbrFillColor, N, V, albedo, metallic, roughness, f0);
 	direct += DirectLight(pbrFrontDir, pbrFrontColor, N, V, albedo, metallic, roughness, f0);
@@ -436,10 +390,7 @@ PixelShaderOutput PixelShaderFunction(VertexShaderOutput input)
 	if (useSSAO)
 		occlusion *= saturate(1.0 - 1.5 * ScreenSpaceAmbientOcclusion(input.UV, position, N));
 
-	// places the key light can't reach (under the gun, turret overhang, fenders) also see less of the sky
-	float ambientShadow = lerp(0.55, 1.0, keyShadow);
-
-	float3 color = direct * lerp(1.0, occlusion, 0.5) + (ambientDiffuse + ambientSpecular) * occlusion * ambientShadow;
+	float3 color = direct * lerp(1.0, occlusion, 0.5) + (ambientDiffuse + ambientSpecular) * occlusion;
 
 	output.Color.rgb = ToneMap(color);
 	output.Color.a = 1;

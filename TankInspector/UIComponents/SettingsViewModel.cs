@@ -32,16 +32,6 @@ namespace Smellyriver.TankInspector.UIComponents
             }
         }
 
-        public bool ShadowsEnabled
-        {
-            get => ApplicationSettings.Default.ShadowsEnabled;
-            set
-            {
-                ApplicationSettings.Default.ShadowsEnabled = value;
-                ApplicationSettings.Default.Save();
-            }
-        }
-
         public bool SsaoEnabled
         {
             get => ApplicationSettings.Default.SSAOEnabled;

@@ -363,12 +363,3 @@ spot-checked match the game XML.
   (Ctrl + Numpad for rear, the other side and bottom).
 - Export 3D model: tanks with 3D styles now ask which look to export (standard or a style). The hangar switches to it
   and the .glb gets the style's own model and textures; the file name includes the style.
-
-## Update 37: better PBR graphics (shadows, rebalanced lighting)
-- The key light now casts soft shadows (2048x2048 shadow map, 12-tap PCF): under the gun and turret, from the
-  fenders onto the tracks, from stowage onto the hull. Places in shadow also get less sky light. New option
-  Preferences > Shadows (on by default; PBR lighting only). Photos, photo mode and the armour image get them too.
-- Metalness is decoded like the game stores it (sRGB curve): painted armour no longer renders part-metal and pale.
-- Lighting rebalanced against tanks.gg with an offline reference render of the shader maths: a stronger key light
-  from the upper left, much less flat ambient light, lower exposure. Paint keeps its colour and the tank's shape
-  reads (lit top and left, shaded right side).
